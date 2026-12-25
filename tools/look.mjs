@@ -1,6 +1,6 @@
 /* Design: One look at the sources, started by hand. It stores nothing and prints names, numbers and counts, never a price or a key. Every market number,
    status number and name in worker/lines-sport.js was read with it, none was guessed.
-   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] */
+   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] */
 const rest = (ms) => new Promise((r) => setTimeout(r, ms)), what = process.argv.slice(2), on = (k) => !what.length || what.includes(k), top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + " " + v).join("; ");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 async function get(url, headers = {}) { const r = await fetch(url, { headers: Object.assign({ Accept: "application/json" }, headers), signal: AbortSignal.timeout(30000) }), text = await r.text(); let js = null; try { js = JSON.parse(text); } catch (_e) { /* shown as it came */ } return { status: r.status, size: text.length, js, head: text.replace(/\s+/g, " ").slice(0, 160) }; }
@@ -31,12 +31,14 @@ async function cloudbet() {
   const key = String(process.env.CLOUDBET_API_KEY || "").trim(); if (!key) { console.log("CLOUDBET_API_KEY is not saved in this repository yet: Cloudbet was not asked."); return; }
   const B = "https://sports-api.cloudbet.com/pub/v2/odds", ask = async (p) => { await rest(700); const r = await get(B + p, { "X-API-Key": key }); if (r.status !== 200) console.log("Cloudbet answered " + r.status + " to " + p.split("?")[0]); return r; };
   const S = await ask("/sports/soccer"), comps = ((S.js && S.js.categories) || []).flatMap((c) => (c.competitions || []).map((x) => ({ k: x.key, n: c.name + " - " + x.name, c: Number(x.eventCount) || 0 }))).filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
-  console.log(comps.length + " competitions with games, " + comps.reduce((s, x) => s + x.c, 0) + " entries"); comps.forEach((x) => console.log("  " + x.k + " | " + x.n + " | " + x.c)); if (!comps.length) return;
+  console.log(comps.length + " competitions with games, " + comps.reduce((s, x) => s + x.c, 0) + " entries"); if (what.includes("leagues")) comps.forEach((x) => console.log("  " + x.k + " | " + x.n + " | " + x.c)); if (!comps.length) return;
   const now = Math.floor(Date.now() / 1000), names = ["match_odds", "total_goals", "correct_score", "draw_no_bet", "asian_handicap", "both_teams_to_score"];
   for (const [a, b] of [[0, 6], [6, 24], [24, 48], [48, 96]]) {
     const r = await ask("/events?sport=soccer&from=" + (now + a * 3600) + "&to=" + (now + b * 3600) + names.map((m) => "&markets=soccer." + m).join("")), evs = ((r.js && r.js.competitions) || []).flatMap((c) => (c.events || []).map((e) => [c, e])), M = {}, st = {};
     for (const [, e] of evs) { st[e.status] = (st[e.status] || 0) + 1; for (const k of Object.keys(e.markets || {})) M[k] = (M[k] || 0) + 1; }
-    console.log("hours " + a + " to " + b + ": " + r.size + " characters, " + evs.length + " games, status " + top(st, 5) + "; games with each market: " + top(M, 12)); if (a !== 6 && a !== 24) continue;
+    /* does this key see prices? Only counted, never shown */
+    const c = {}; for (const [, e] of evs) { const box = (e.markets || {})["soccer.match_odds"], one = Object.values((box && box.submarkets) || {}).flatMap((x) => x.selections || []); if (one.length) { const k = (one.every((x) => x.status === "SELECTION_ENABLED") ? "open" : "closed") + (one.every((x) => Number(x.price) > 1) ? " with prices" : " without prices"); c[k] = (c[k] || 0) + 1; } } console.log("hours " + a + " to " + b + ", 1X2: " + top(c, 6));
+    console.log("hours " + a + " to " + b + ": " + r.size + " characters, " + evs.length + " games, status " + top(st, 5) + "; games with each market: " + top(M, 12)); if (a !== 6 || !what.includes("shape")) continue;
     for (const k of names) { const hit = evs.find(([, e]) => e.markets && e.markets["soccer." + k]); if (!hit) { console.log("  soccer." + k + ": none"); continue; }
       for (const [sub, box] of Object.entries(hit[1].markets["soccer." + k].submarkets || {})) console.log("  soccer." + k + " [" + sub + "] of " + hit[0].name + ": " + (box.selections || []).map((s) => s.outcome + "(" + s.params + ")" + (s.probability ? "" : " no chance") + " " + s.status).slice(0, 40).join(", ") + "; fields " + Object.keys((box.selections || [{}])[0] || {}).join(",")); }
   }

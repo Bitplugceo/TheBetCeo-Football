@@ -82,13 +82,8 @@ jobs:
           rc=$?
           sed -E 's#https://[a-z0-9.-]+\.workers\.dev#(the address of the server)#g' /tmp/deploy.txt
           set -e
-          if grep -qi "workers.dev subdomain" /tmp/deploy.txt && [ "$rc" != 0 ]; then echo "::error::This account has no workers.dev subdomain yet. Open Workers & Pages in the dashboard once and choose one, then re-run."; fi
-          [ "$rc" = 0 ] || exit "$rc"
-          URL="$(grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.txt | head -1)"
-          if [ -z "$URL" ]; then echo "::error::The server is up but has no address. Open Workers & Pages in the dashboard once and choose a workers.dev name, then re-run."; exit 1; fi
-          curl -s --retry 5 --retry-delay 6 --retry-all-errors "$URL/health" -o /tmp/health.txt || true
-          echo "health: $(head -c 700 /tmp/health.txt)"
-          grep -q '"store":true' /tmp/health.txt || echo "::warning::The server did not answer yet; the clock looks again."
+          if grep -qi "workers.dev subdomain" /tmp/deploy.txt && [ "$rc" != 0 ]; then echo "::error::This account has no workers.dev name yet. Open Workers & Pages in the dashboard once and choose one, then re-run."; fi
+          exit "$rc"
         env:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
