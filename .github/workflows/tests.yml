@@ -1,0 +1,22 @@
+name: Football tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Recorder (reads, pages, prices, results, hourly job, server)
+        run: node tests/recorder.test.mjs
+      - name: Price report, team names, clock
+        run: node tests/value.test.mjs
+      - name: Locked notes
+        run: node tests/locked-notes.test.mjs
+      - name: Locked inputs
+        run: node tests/locked-inputs.test.mjs

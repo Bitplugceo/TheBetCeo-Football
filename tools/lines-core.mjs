@@ -1,0 +1,141 @@
+/* LOCKED INPUT FILE. Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
+   change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
+   tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
+/* Design: Price history, second half (first half: worker/lines.js and worker/sporty.js). The answers the Worker put away unread are taken apart here and folded into
+   one file per game day, both bookmakers under the same game number. Football has its own file, because its markets have three and twenty-six outcomes.
+     games[id] = { t, h, a, l, c, li, hn, an, hi, ai, si, w, r: { s, ft, ht, end, extra, at }, void, st, sb | cb: BOOK }
+     BOOK = { id, first, last, seen, n, s: when it looked, in minutes, each as the difference to the one before,
+       w: [[minute, home, draw, away, own chance home, draw, away], ...]   every change of 1X2
+       o: [[minute, over 2.5, under 2.5, own chance over], ...]            every change of over/under 2.5
+       c: [[minute, [25 scores 0:0 1:0 ... 4:4, other], { more scores }]]  correct score, at most one an hour, the newest always
+       ol: [minute, [[line, over, under], ...]] }                          the newest list of all goal lines
+     A price is stored x1000; 0 means that nothing can be bet there: closed, suspended or not shown. A chance is in 1/10000, or null. */
+import * as S from "../worker/lines-sport.js"; import { findSame, candidates } from "./team-names.mjs"; import { ninety } from "./ninety.mjs";
+const HOUR = 3600e3, MIN = 60e3; export const OPEN_BEFORE_MS = 2 * HOUR, CLOSE_WITHIN_MS = 45 * MIN, SCORE_EVERY = 55;
+export const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10), SCORES = Array.from({ length: 25 }, (_, i) => (i % 5) + ":" + Math.floor(i / 5));
+const number = (x) => { const m = /(\d+)$/.exec(String(x == null ? "" : x)); return m ? Number(m[1]) : null; }, price = (x, on) => (on && Number(x) > 1 ? Math.round(Number(x) * 1000) : 0), chance = (x) => (Number(x) > 0 && Number(x) < 1 ? Math.round(Number(x) * 1e4) : null);
+const part = (text, name) => { const m = new RegExp("(?:^|[&|])" + name + "=([^&|]*)").exec(String(text || "")); return m ? m[1] : null; }, blocked = (league, h, a) => S.BLOCKED.test(league.join(" ").replace(/\//g, " ") + " " + h + " " + a);
+/* what could not be read, by kind: the job shows it, and keeps the pieces it stands in */
+const strange = (odd, what) => { odd[what] = (odd[what] || 0) + 1; };
+
+/* SportyBet's page */
+export function sportyMarkets(markets, odd = {}) {
+  const I = S.SPORTY_IDS, out = {};
+  for (const m of Array.isArray(markets) ? markets : []) {
+    if (!m) continue; const id = String(m.id), open = Number(m.status) === 0 && m.suspended !== true, by = new Map((m.outcomes || []).map((o) => [String(o.id), o])), P = (o) => (o ? price(o.odds, open && Number(o.isActive) === 1) : 0), C = (o) => chance(o && o.probability);
+    if (id === S.SPORTY.result) { const x = [I.home, I.draw, I.away].map((k) => by.get(k)); if (x.some((o) => !o)) { strange(odd, "sb 1X2 outcomes " + [...by.keys()].join(",")); continue; } out.w = x.map(P).concat(x.map(C)); }
+    else if (id === S.SPORTY.total) { const line = parseFloat(part(m.specifier, "total")), a = by.get(I.over), b = by.get(I.under); if (!Number.isFinite(line) || !a || !b) { strange(odd, "sb total " + m.specifier); continue; } (out.ol = out.ol || []).push([line, P(a), P(b)]); if (line === 2.5) out.o = [P(a), P(b), C(a)]; }
+    else if (id === S.SPORTY.score) {
+      const c = new Array(26).fill(0); let seen = 0;
+      for (const [k, o] of by) { const i = k === I.other ? 25 : (Number(k) - I.score0) / 2; if (!Number.isInteger(i) || i < 0 || i > 25 || (i < 25 && String(o.desc).replace(/\s/g, "") !== SCORES[i])) { strange(odd, "sb score " + k + "=" + o.desc); continue; } c[i] = P(o); seen++; }
+      if (seen) out.c = c;
+    }
+  }
+  if (out.ol) out.ol.sort((a, b) => a[0] - b[0]); return out;
+}
+export function packSporty(body, page, at) {
+  const d = body && body.data, tours = Array.isArray(d) ? d : (d && Array.isArray(d.tournaments) ? d.tournaments : []), g = [], odd = {};
+  for (const t of tours) for (const e of (t && Array.isArray(t.events) ? t.events : [])) { if (!e || typeof e !== "object") continue;
+    const c = (e.sport && e.sport.category) || {}, tour = c.tournament || {}, league = String(tour.name || t.name || ""), land = String(c.name || t.categoryName || ""), start = Number(e.estimateStartTime), id = number(e.eventId), h = String(e.homeTeamName || ""), a = String(e.awayTeamName || "");
+    if (!id || !(start > at) || Number(e.status) !== 0 || blocked([land, league], h, a)) continue;
+    const m = sportyMarkets(e.markets, odd); if (!Object.keys(m).length) continue;
+    g.push({ i: id, t: start, h, a, hi: number(e.homeTeamId), ai: number(e.awayTeamId), l: league, li: number(tour.id || t.id), c: land, m });
+  }
+  return { v: 1, src: "sb", at, page, g, odd };
+}
+
+/* Cloudbet's answer. Only the ninety minutes ("period=ft") count */
+const FT = (box) => { const subs = (box && box.submarkets) || {}, k = Object.keys(subs).find((x) => x === "period=ft" || x === "") ?? null; return k === null ? null : (subs[k] && subs[k].selections) || []; };
+export function cloudScore(s) {
+  const text = [s.outcome, s.params].filter(Boolean).join("&"), h = part(text, "home"), a = part(text, "away"); if (h !== null && a !== null && /^\d+$/.test(h) && /^\d+$/.test(a)) return h + ":" + a;
+  const m = /(?:^|[=&_ ])(\d{1,2})\s*[:\-_]\s*(\d{1,2})(?:$|&)/.exec(text); if (m) return Number(m[1]) + ":" + Number(m[2]); return /other/i.test(text) ? "other" : null;
+}
+export function packCloudbet(answer, at) {
+  const g = [], odd = {}, P = (s) => (s ? price(s.price, s.status === "SELECTION_ENABLED" && (!s.side || s.side === "BACK")) : 0), C = (s) => chance(s && s.probability);
+  for (const c of (answer && answer.competitions) || []) for (const e of (c && c.events) || []) {
+    const name = (x) => String((x && x.name) || "").trim(), start = Date.parse(e.cutoffTime || e.startTime), h = name(e.home), a = name(e.away), m = {}; if (!(e.id > 0) || !h || !a || !(start > at) || blocked([c.name, c.key], h, a)) continue;
+    const box = (k) => (e.markets || {})[S.CLOUDBET + "." + S.CLOUD[k]], take = (k) => { const b = box(k); if (!b) return null; const s = FT(b); if (!s) strange(odd, "cb " + k + " periods " + Object.keys(b.submarkets || {}).join(" ")); return s; };
+    const w = take("result"); if (w && w.length) { const x = ["home", "draw", "away"].map((k) => w.find((s) => s.outcome === k)); if (x.some((s) => !s)) strange(odd, "cb 1X2 outcomes " + w.map((s) => s.outcome).join(",")); else m.w = x.map(P).concat(x.map(C)); }
+    const o = take("total"); if (o && o.length) { const by = new Map(); for (const s of o) { const line = parseFloat(part(s.params, "total")); if (!Number.isFinite(line) || (s.outcome !== "over" && s.outcome !== "under")) { strange(odd, "cb total " + s.outcome + " " + s.params); continue; } if (!by.has(line)) by.set(line, {}); by.get(line)[s.outcome] = s; }
+      for (const [line, x] of [...by].sort((p, q) => p[0] - q[0])) if (x.over && x.under) { (m.ol = m.ol || []).push([line, P(x.over), P(x.under)]); if (line === 2.5) m.o = [P(x.over), P(x.under), C(x.over)]; } }
+    const z = take("score"); if (z && z.length) { const v = new Array(26).fill(0), more = {}; let seen = 0; for (const s of z) { const k = cloudScore(s), i = k === "other" ? 25 : SCORES.indexOf(k); if (!k) { strange(odd, "cb score " + s.outcome + " " + s.params); continue; } seen++; if (i >= 0) v[i] = P(s); else if (P(s)) more[k] = P(s); } if (seen) { m.c = v; if (Object.keys(more).length) m.cx = more; } }
+    if (Object.keys(m).length) g.push({ i: Number(e.id), t: start, h, a, l: String(c.name || ""), li: String(c.key || ""), m });
+  }
+  return { v: 1, src: "cb", at, g, odd };
+}
+/* a piece in which more is strange than readable is kept and not folded: the reading has to be repaired first */
+export const readable = (p) => Object.values(p.odd || {}).reduce((a, b) => a + b, 0) <= p.g.length / 4;
+
+/* Sportradar's list of every game of one UTC day */
+export function packScores(js, day, at) {
+  const g = [], data = js && js.doc && js.doc[0] && js.doc[0].data, cats = data && data.sport && data.sport.realcategories, team = (x) => [String(x.name || ""), String(x.mediumname || ""), String(x.nickname || ""), String(x.abbr || "")]; if (!Array.isArray(cats)) return null;
+  for (const c of cats) for (const t of c.tournaments || []) for (const m of t.matches || []) {
+    if (!m || !m._id || !m.teams || !m.teams.home || !m.teams.away || blocked([c.name, t.name], m.teams.home.name, m.teams.away.name)) continue;
+    g.push({ i: Number(m._id), t: Number(m._dt && m._dt.uts) * 1000 || 0, h: team(m.teams.home), a: team(m.teams.away), hi: number(m.teams.home.uid), ai: number(m.teams.away.uid), l: String(t.name || ""), li: t._utid != null ? Number(t._utid) : null, si: m._seasonid != null ? Number(m._seasonid) : null, c: String(c.name || ""),
+      w: /women|femen|femin|frauen|damen|ladies|\bw\b/i.test([c.name, t.name, m.teams.home.name].join(" ")) ? 1 : undefined, s: m.status && m.status._id != null ? Number(m.status._id) : null, n: ninety(m) });
+  }
+  return { v: 1, src: "sr", at, day, g };
+}
+
+/* a bookmaker that lists the teams the other way round is turned to the game's own order */
+const flip = (c) => c.slice(0, 25).map((_, i) => c[Math.floor(i / 5) + 5 * (i % 5)]).concat(c[25]), flipW = (w) => [w[2], w[1], w[0], w[5], w[4], w[3]], flipX = (x) => Object.fromEntries(Object.entries(x || {}).map(([k, v]) => [k.split(":").reverse().join(":"), v]));
+export const turn = (m) => Object.assign({}, m, m.w && { w: flipW(m.w) }, m.c && { c: flip(m.c) }, m.cx && { cx: flipX(m.cx) });
+const turnBook = (b) => Object.assign({}, b, { w: (b.w || []).map((x) => [x[0], ...flipW(x.slice(1))]), c: (b.c || []).map((x) => (x[2] ? [x[0], flip(x[1]), flipX(x[2])] : [x[0], flip(x[1])])), rev: 1 });
+
+/* a new Cloudbet number for the same game: the later record goes on where the earlier one ended */
+const goOn = (a, b) => Object.assign({}, a, b, { first: a.first || b.first, last: b.last || a.last, n: (a.n || 0) + (b.n || 0), s: a.s.concat(b.s[0] - a.s.reduce((x, y) => x + y, 0), b.s.slice(1)), w: (a.w || []).concat(b.w || []), o: (a.o || []).concat(b.o || []), c: (a.c || []).concat(b.c || []), ol: b.ol || a.ol });
+
+export function newStore() { return { days: new Map(), at: new Map(), alias: new Map(), changed: new Set() }; }
+export function loadDay(st, day, file) { const games = (file && file.games) || {}; st.days.set(day, games); for (const id of Object.keys(games)) { st.at.set(id, day); const cb = games[id].cb; if (cb && cb.id && id !== "cb" + cb.id) st.alias.set("cb" + cb.id, id); } }
+function gameAt(st, id, start) {
+  const day = dayOf(start), was = st.at.get(id); if (!st.days.has(day)) st.days.set(day, {});
+  if (was && was !== day) { st.days.get(day)[id] = st.days.get(was)[id]; delete st.days.get(was)[id]; st.changed.add(was); }
+  const games = st.days.get(day), g = games[id] || (games[id] = {}); st.at.set(id, day); st.changed.add(day); return g;
+}
+const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), newest = (list) => list[list.length - 1];
+export function addLook(b, at, m) {
+  if (at <= (b.seen || 0)) return false; /* a piece folded before */
+  const min = Math.round(at / MIN), sum = (b.s || (b.s = [])).reduce((x, y) => x + y, 0); b.s.push(min - sum); b.seen = at; b.n = (b.n || 0) + 1;
+  for (const k of ["w", "o"]) { const v = m[k] || (b[k] && b[k].length ? new Array(k === "w" ? 6 : 3).fill(0).map((x, i) => (i < (k === "w" ? 3 : 2) ? 0 : null)) : null); if (!v) continue; const list = b[k] || (b[k] = []), z = newest(list); if (!z || !eq(z.slice(1), v)) list.push([min, ...v]); }
+  if (m.c) { const v = m.cx ? [min, m.c, m.cx] : [min, m.c], list = b.c || (b.c = []), z = newest(list), y = list[list.length - 2]; if (!z || !eq(z.slice(1), v.slice(1))) { if (y && z[0] - y[0] < SCORE_EVERY) list[list.length - 1] = v; else list.push(v); } }
+  if (m.ol) b.ol = [min, m.ol]; if (m.w && m.w[1]) { b.first = b.first || at; b.last = at; } return true;
+}
+export function foldPiece(st, piece) {
+  let used = 0;
+  for (const g of piece.g || []) { if (!(g.t > 0)) continue;
+    if (piece.src === "sr") {
+      const x = gameAt(st, String(g.i), g.t); x.t = g.t; if (g.h[0]) { x.hn = g.h; x.an = g.a; } if (!x.h) { x.h = g.h[0]; x.a = g.a[0]; } if (!x.l) x.l = g.l; if (!x.c) x.c = g.c; if (x.li == null) x.li = g.li; for (const k of ["hi", "ai", "si", "w"]) if (g[k] != null) x[k] = g[k];
+      if (g.n.void) { x.void = g.n.void; delete x.r; delete x.st; } else if (g.n.ft) { x.r = Object.assign({ s: g.s }, g.n, { at: piece.at }); delete x.st; delete x.void; } else if (!x.r) x.st = [g.s, piece.at]; used++; continue;
+    }
+    if (!(g.t > piece.at)) continue;
+    if (piece.src === "sb") { const x = gameAt(st, String(g.i), g.t); x.t = g.t; for (const k of ["h", "a", "hi", "ai", "l", "li", "c"]) if (g[k] != null && g[k] !== "") x[k] = g[k]; if (addLook(x.sb || (x.sb = {}), piece.at, g.m)) used++; }
+    else if (piece.src === "cb") {
+      const own = "cb" + g.i, id = st.alias.get(own) || own, x = id === own ? gameAt(st, own, g.t) : gameAt(st, id, st.days.get(st.at.get(id))[id].t), b = x.cb || (x.cb = { id: g.i });
+      if (id === own) { x.t = g.t; x.h = g.h; x.a = g.a; x.l = g.l; x.li = g.li; } b.k = g.li; if (addLook(b, piece.at, b.rev ? turn(g.m) : g.m)) used++;
+    }
+  }
+  return used;
+}
+
+/* a Cloudbet game is stored under the game's Sportradar number as soon as that game is known */
+export function joinCloudbet(st) {
+  let joined = 0, open = 0; const near = new Map(), missing = [], list = (day) => { if (!near.has(day)) near.set(day, Object.entries(st.days.get(day) || {}).filter(([id]) => !id.startsWith("cb")).map(([id, g]) => Object.assign({}, g, { id }))); return near.get(day); };
+  for (const [day, games] of [...st.days]) for (const own of Object.keys(games)) { if (!own.startsWith("cb")) continue;
+    const g = games[own], pool = [dayOf(g.t - 6 * HOUR), day, dayOf(g.t + 6 * HOUR)].filter((d, k, a) => a.indexOf(d) === k).flatMap(list), hit = findSame(pool, g);
+    if (!hit) { open++; missing.push(Object.assign({ near: candidates(pool, g).slice(0, 1).map((x) => x.g.h + " - " + x.g.a + " (" + x.g.c + ", " + x.g.l + ", " + Math.round(x.dt / MIN) + " min, " + x.lo.toFixed(2) + "/" + x.hi.toFixed(2) + ")") }, g)); continue; }
+    const id = hit.g.id, to = st.days.get(st.at.get(id))[id], book = hit.swapped ? turnBook(g.cb) : g.cb; if (to.cb && ((book.s || [])[0] || 0) * MIN <= (to.cb.seen || 0)) { open++; missing.push(Object.assign({ near: ["already joined"] }, g)); continue; }
+    to.cb = to.cb ? goOn(to.cb, book) : book; st.alias.set(own, id); st.changed.add(st.at.get(id)); st.changed.add(day); st.at.delete(own); delete games[own]; joined++;
+  }
+  return { joined, open, missing };
+}
+
+/* how much of a finished day is really covered */
+export function coverage(games, now) {
+  const all = Object.values(games).filter((g) => g.t < now - 4 * HOUR && (g.sb || g.cb)), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null), mid = (l) => (l.length ? Math.round(l.sort((x, y) => x - y)[l.length >> 1]) : null);
+  const book = (k) => { const b = all.filter((g) => g[k]); return { games: b.length, first: pct(b.filter((g) => g[k].first && g.t - g[k].first >= OPEN_BEFORE_MS).length, b.length), last: pct(b.filter((g) => g[k].last && g.t - g[k].last <= CLOSE_WITHIN_MS).length, b.length), lastMin: mid(b.filter((g) => g[k].last).map((g) => (g.t - g[k].last) / MIN)) }; };
+  return { games: all.length, both: all.filter((g) => g.sb && g.cb).length, sb: book("sb"), cb: book("cb"), score: pct(all.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, all.length), extra: all.filter((g) => g.r && g.r.extra).length };
+}
+export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), mk: {}, odd: {} }); return { sb: c(), cb: c(), sr: c() }; }
+export function countPiece(all, p) { const c = all[p.src]; if (!c) return; c.pieces++; for (const g of p.g) { c.looks++; c.ids.add(g.i); if (g.m) for (const k of ["w", "o", "c"]) if (g.m[k]) c.mk[k] = (c.mk[k] || 0) + 1; } for (const [k, n] of Object.entries(p.odd || {})) c.odd[k] = (c.odd[k] || 0) + n; }
+/* how many games of each SportyBet page start within the next twelve hours: the Worker reads those pages more often */
+export function pagePlan(pieces, now) { const soon = {}, at = {}; for (const p of pieces) if (p.src === "sb" && !(at[p.page] > p.at)) { at[p.page] = p.at; soon[p.page] = p.g.filter((g) => g.t > now && g.t < now + 12 * HOUR).length; } return soon; }

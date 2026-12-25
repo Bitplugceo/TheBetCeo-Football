@@ -18,11 +18,11 @@ async function sporty() {
   console.log("game fields: " + Object.keys(evs[0][1]).join(",")); console.log("game id example " + evs[0][1].eventId + ", team id " + evs[0][1].homeTeamId);
 }
 
-/* can SportyBet be asked for the games of the next hours only? Three requests, ten seconds apart; the page size without the unused markets is shown too */
+/* can SportyBet be asked for the games of the next hours only? One single request */
 async function soon() {
-  for (const more of ["&todayGames=true", "&todayGames=true&timeline=3", "&timeline=12"]) {
+  for (const more of ["&todayGames=true&timeline=12"]) {
     const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,45&pageSize=100&pageNum=1" + more, { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" }), d = r.js && r.js.data, tours = (d && d.tournaments) || [], t = tours.flatMap((x) => (x.events || []).map((e) => Number(e.estimateStartTime)));
-    console.log(more + ": status " + r.status + ", bizCode " + (r.js && r.js.bizCode) + ", " + r.size + " characters, totalNum " + (d && d.totalNum) + ", games " + t.length + ", tournaments " + tours.length + (t.length ? ", starts " + new Date(Math.min(...t)).toISOString() + " to " + new Date(Math.max(...t)).toISOString() + ", asked at " + new Date().toISOString() : "; " + r.head)); await rest(10000);
+    console.log(more + ": status " + r.status + ", bizCode " + (r.js && r.js.bizCode) + ", " + r.size + " characters, totalNum " + (d && d.totalNum) + ", games " + t.length + ", tournaments " + tours.length + (t.length ? ", starts " + new Date(Math.min(...t)).toISOString() + " to " + new Date(Math.max(...t)).toISOString() + ", asked at " + new Date().toISOString() : "; " + r.head));
   }
 }
 

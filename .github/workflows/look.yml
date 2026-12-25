@@ -37,4 +37,4 @@ jobs:
       - name: One look
         env:
           CLOUDBET_API_KEY: ${{ secrets.CLOUDBET_API_KEY }}
-        run: node tools/look.mjs ${{ inputs.what || 'soon cloudbet radar' }}
+        run: node tools/look.mjs ${{ inputs.what || 'soon cloudbet' }}

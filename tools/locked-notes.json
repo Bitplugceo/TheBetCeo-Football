@@ -1,0 +1,59 @@
+[
+ {
+  "n": 1,
+  "title": "The score after ninety minutes",
+  "was": "The lists give the final score with extra time and penalties. A cup game that stood 2-2 after ninety minutes would count as 4-6, and a won draw as lost.",
+  "now": "Only the ninety minutes count. A game with extra time whose ninety minutes are not known gets no result.",
+  "file": "tools/ninety.mjs",
+  "has": [
+   "if (EXTRA.includes(s)) return ft ? { ft,"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 2,
+  "title": "SportyBet: one page every thirty minutes, and a longer wait after a refusal",
+  "was": "Several requests close together make SportyBet refuse everything for a while.",
+  "now": "The time of the next request is stored before the request goes out. After a refusal nothing is asked for 10 minutes, then 20, up to four hours.",
+  "file": "worker/sporty.js",
+  "has": [
+   "st.nextAt = now + GAP_MS; st.count++;",
+   "st.pauseMs ? st.pauseMs * 2 : PAUSE_MIN_MS"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 3,
+  "title": "A piece nobody understands is kept",
+  "was": "When a bookmaker changes the shape of its answer, the prices of that time would be deleted unread.",
+  "now": "Such a piece is not folded and not deleted, and the hourly job ends red and says what it did not understand.",
+  "file": "tools/lines-job.mjs",
+  "has": [
+   "if (!p || !readable(p)) { kept++; continue; }"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 4,
+  "title": "The second team is another team",
+  "was": "\"Ajax\" at Cloudbet was joined to \"Jong Ajax\", because the opponent and the time were the same.",
+  "now": "A second team, reserves, juniors, women and a club of the same name in another country are never the same team.",
+  "file": "tools/team-names.mjs",
+  "has": [
+   "if (second(a) !== second(b)) return -1;",
+   "if (land && slug(x.c) !== land"
+  ],
+  "test": "tests/value.test.mjs"
+ },
+ {
+  "n": 5,
+  "title": "Only prices of the same hour are compared",
+  "was": "SportyBet's pages come hours apart. An old price against a new one looks like value and is none.",
+  "now": "A SportyBet price is compared only with a Cloudbet price that is at most one hour older or five minutes newer.",
+  "file": "tools/value-core.mjs",
+  "has": [
+   "if (m >= min - RULE.fresh) x = m;"
+  ],
+  "test": "tests/value.test.mjs"
+ }
+]

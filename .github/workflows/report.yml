@@ -1,0 +1,30 @@
+name: Price report (every week)
+
+# How often does SportyBet pay more than the fair price for a draw, and by how much? The clock starts it every seven days; it can be started by hand too.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: report
+  cancel-in-progress: false
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: thebetceo-football
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read every finished day and count
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACC" ]; then echo "::notice::the Cloudflare secrets are not saved yet"; exit 0; fi
+          node tools/report.mjs --write

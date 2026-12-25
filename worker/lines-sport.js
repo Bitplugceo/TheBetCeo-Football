@@ -1,0 +1,17 @@
+/* LOCKED INPUT FILE. Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
+   change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
+   tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
+/* Design: What the recorder has to know about football. Every number and name here was read from the bookmaker's own answer on 25 December 2026
+   (tools/look.mjs), except Cloudbet's shapes: its market names come from its own published list, and the job keeps every piece it can not read.
+     SportyBet (Sportradar's numbers): 1 home, draw, away    18 over/under goals    45 correct score, 0:0 to 4:4 and Other. All count ninety minutes. */
+export const PREFIX = "fb/v1/lines/", CLOUDBET = "soccer", SPORTRADAR = 1;
+const MAIN = ["match_odds", "total_goals", "correct_score"];
+/* a slot: [from hour, to hour, every minutes, minutes the slot ends early, markets]. Short windows, because football has hundreds of games a day */
+export const READS = {
+  next: [0, 3, 15, 5, MAIN], later: [3, 8, 45, 0, MAIN], evening: [8, 14, 60, 0, MAIN], night: [14, 24, 120, 0, MAIN], tomorrow: [24, 48, 240, 0, MAIN], days: [48, 96, 480, 0, MAIN],
+};
+export const BLOCKED = /simulated|\bsrl\b|virtual|\besoccer\b|e-?football|esport|cyber|\(e\)/i;
+export const SPORTY = { result: "1", total: "18", score: "45" }, SPORTY_IDS = { home: "1", draw: "2", away: "3", over: "12", under: "13", score0: 274, other: "324" };
+export const CLOUD = { result: "match_odds", total: "total_goals", score: "correct_score" };
+/* how a game can end (status in Sportradar's list): after ninety minutes, after extra time, after penalties. Void: cancelled, broken off, given away. 60 is postponed: the game comes back */
+export const ENDED = [100, 110, 120], EXTRA = [110, 120], VOID = [70, 80, 90, 91, 92, 93];
