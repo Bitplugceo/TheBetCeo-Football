@@ -1,6 +1,6 @@
 /* Design: One look at the sources, started by hand. It stores nothing and prints names, numbers and counts, never a price or a key. Every market number,
    status number and name in worker/lines-sport.js was read with it, none was guessed.
-   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] */
+   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] [ways] */
 const rest = (ms) => new Promise((r) => setTimeout(r, ms)), what = process.argv.slice(2), on = (k) => !what.length || what.includes(k), top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + " " + v).join("; ");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 async function get(url, headers = {}) { const r = await fetch(url, { headers: Object.assign({ Accept: "application/json" }, headers), signal: AbortSignal.timeout(30000) }), text = await r.text(); let js = null; try { js = JSON.parse(text); } catch (_e) { /* shown as it came */ } return { status: r.status, size: text.length, js, head: text.replace(/\s+/g, " ").slice(0, 160) }; }
@@ -33,6 +33,12 @@ async function cloudbet() {
   const S = await ask("/sports/soccer"), comps = ((S.js && S.js.categories) || []).flatMap((c) => (c.competitions || []).map((x) => ({ k: x.key, n: c.name + " - " + x.name, c: Number(x.eventCount) || 0 }))).filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
   console.log(comps.length + " competitions with games, " + comps.reduce((s, x) => s + x.c, 0) + " entries"); if (what.includes("leagues")) comps.forEach((x) => console.log("  " + x.k + " | " + x.n + " | " + x.c)); if (!comps.length) return;
   const now = Math.floor(Date.now() / 1000), names = ["match_odds", "total_goals", "correct_score", "draw_no_bet", "asian_handicap", "both_teams_to_score"];
+  /* the same game asked in three ways */
+  if (what.includes("ways")) {
+    const state = (e) => Object.entries((e && e.markets) || {}).filter(([k]) => /match_odds$|total_goals$/.test(k)).map(([k, m]) => { const x = Object.values(m.submarkets || {}).flatMap((y) => y.selections || []); return k + " " + x.filter((y) => y.status === "SELECTION_ENABLED" && Number(y.price) > 1).length + " of " + x.length + " open"; }).join(", ") || "no markets";
+    for (const k of ["soccer-england-premier-league", "soccer-england-championship"]) { const c = await ask("/competitions/" + k + "?markets=soccer.match_odds&markets=soccer.total_goals"), e = ((c.js && c.js.events) || []).filter((x) => x.home && x.away).sort((x, y) => String(x.cutoffTime).localeCompare(String(y.cutoffTime)))[0]; if (!e) continue; const one = await ask("/events/" + e.id); console.log(k + ", first game at " + e.cutoffTime + " | by competition: " + state(e) + " | by game: " + state(one.js) + " | game status " + (one.js && one.js.status)); }
+    return;
+  }
   for (const [a, b] of [[0, 6], [6, 24], [24, 48], [48, 96]]) {
     const r = await ask("/events?sport=soccer&from=" + (now + a * 3600) + "&to=" + (now + b * 3600) + names.map((m) => "&markets=soccer." + m).join("")), evs = ((r.js && r.js.competitions) || []).flatMap((c) => (c.events || []).map((e) => [c, e])), M = {}, st = {};
     for (const [, e] of evs) { st[e.status] = (st[e.status] || 0) + 1; for (const k of Object.keys(e.markets || {})) M[k] = (M[k] || 0) + 1; }
