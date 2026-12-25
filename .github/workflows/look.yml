@@ -3,6 +3,10 @@ name: Look at the sources (only reads, by hand)
 # Reads SportyBet's, Cloudbet's and Sportradar's football lists once and prints names, numbers and counts. It stores nothing.
 on:
   workflow_dispatch:
+    inputs:
+      what:
+        description: "sporty, soon, cloudbet, radar (empty: all)"
+        default: ""
   push:
     branches: [main]
     paths: ["tools/look.mjs", ".github/workflows/look.yml"]
@@ -33,4 +37,4 @@ jobs:
       - name: One look
         env:
           CLOUDBET_API_KEY: ${{ secrets.CLOUDBET_API_KEY }}
-        run: node tools/look.mjs
+        run: node tools/look.mjs ${{ inputs.what || 'soon cloudbet radar' }}

@@ -1,6 +1,6 @@
 /* Design: One look at the sources, started by hand. It stores nothing and prints names, numbers and counts, never a price or a key. Every market number,
    status number and name in worker/lines-sport.js was read with it, none was guessed.
-   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [cloudbet] [radar] */
+   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] */
 const rest = (ms) => new Promise((r) => setTimeout(r, ms)), what = process.argv.slice(2), on = (k) => !what.length || what.includes(k), top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + " " + v).join("; ");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 async function get(url, headers = {}) { const r = await fetch(url, { headers: Object.assign({ Accept: "application/json" }, headers), signal: AbortSignal.timeout(30000) }), text = await r.text(); let js = null; try { js = JSON.parse(text); } catch (_e) { /* shown as it came */ } return { status: r.status, size: text.length, js, head: text.replace(/\s+/g, " ").slice(0, 160) }; }
@@ -16,6 +16,14 @@ async function sporty() {
   console.log("markets, games with each: " + top(M, 30)); const shown = new Set();
   for (const [t, e] of evs) for (const m of e.markets || []) { if (shown.has(String(m.id))) continue; shown.add(String(m.id)); console.log("  market " + m.id + " \"" + (m.desc || m.name) + "\" specifier \"" + (m.specifier || "") + "\" status " + m.status + " favourite " + m.favourite + ", fields " + Object.keys(m).join(",") + "\n    outcomes: " + (m.outcomes || []).map((o) => o.id + "=" + o.desc).join(", ") + "\n    outcome fields: " + Object.keys((m.outcomes || [{}])[0] || {}).join(",") + " (" + t.name + ")"); }
   console.log("game fields: " + Object.keys(evs[0][1]).join(",")); console.log("game id example " + evs[0][1].eventId + ", team id " + evs[0][1].homeTeamId);
+}
+
+/* can SportyBet be asked for the games of the next hours only? Three requests, ten seconds apart; the page size without the unused markets is shown too */
+async function soon() {
+  for (const more of ["&todayGames=true", "&todayGames=true&timeline=3", "&timeline=12"]) {
+    const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,45&pageSize=100&pageNum=1" + more, { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" }), d = r.js && r.js.data, tours = (d && d.tournaments) || [], t = tours.flatMap((x) => (x.events || []).map((e) => Number(e.estimateStartTime)));
+    console.log(more + ": status " + r.status + ", bizCode " + (r.js && r.js.bizCode) + ", " + r.size + " characters, totalNum " + (d && d.totalNum) + ", games " + t.length + ", tournaments " + tours.length + (t.length ? ", starts " + new Date(Math.min(...t)).toISOString() + " to " + new Date(Math.max(...t)).toISOString() + ", asked at " + new Date().toISOString() : "; " + r.head)); await rest(10000);
+  }
 }
 
 /* Cloudbet's own football list */
@@ -34,16 +42,16 @@ async function cloudbet() {
   }
 }
 
-/* Sportradar's list of games: the World Cup final of 2022 stood 2-2 after ninety minutes and 3-3 after extra time, so it shows which score is which */
+/* Sportradar's list of games: every game that did not end in the ordinary way is shown, so it is clear which score is the one after ninety minutes */
 async function radar() {
   const B = "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/sport_matches/1/", day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), status = {}, periods = {};
-  for (const d of ["2022-12-18", day(-1), day(0), day(1)]) {
+  for (const d of [day(-3), day(-2), day(-1), day(0)]) {
     const r = await get(B + d + "/1"), data = r.js && r.js.doc && r.js.doc[0] && r.js.doc[0].data, cats = (data && data.sport && data.sport.realcategories) || [], all = cats.flatMap((c) => (c.tournaments || []).flatMap((t) => (t.matches || []).map((m) => [c, t, m])));
     console.log(d + ": status " + r.status + ", " + r.size + " characters, " + all.length + " games in " + new Set(all.map(([, t]) => t._utid)).size + " tournaments" + (all.length ? "" : "; " + r.head)); await rest(800);
     for (const [c, t, m] of all) { const s = m.status || {}, k = s._id + " " + s.name, p = Object.keys(m.periods || {}).join("+") || "none"; status[k] = (status[k] || 0) + 1; periods[k + ": " + p] = (periods[k + ": " + p] || 0) + 1;
-      if (/world cup/i.test(t.name) && d === "2022-12-18" || (d !== day(1) && /ap|aet|pen|over/i.test(String(s.shortName || s.name)))) console.log("  " + c.name + " - " + t.name + " (" + t._utid + ") | " + m.teams.home.name + " - " + m.teams.away.name + " | status " + JSON.stringify(s) + " | result " + JSON.stringify(m.result) + " | periods " + JSON.stringify(m.periods) + " | matchstatus " + m.matchstatus); }
+      if (![0, 100].includes(s._id)) console.log("  " + c.name + " - " + t.name + " (" + t._utid + ") | " + m.teams.home.name + " - " + m.teams.away.name + " | status " + JSON.stringify(s) + " | result " + JSON.stringify(m.result) + " | periods " + JSON.stringify(m.periods) + " | matchstatus " + m.matchstatus); }
     if (d === day(-1) && all[0]) console.log("  game fields: " + Object.keys(all[0][2]).join(","));
   }
   console.log("status: " + top(status, 30)); console.log("periods by status: " + top(periods, 40));
 }
-for (const [k, f] of [["sporty", sporty], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }
+for (const [k, f] of [["sporty", sporty], ["soon", soon], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }
