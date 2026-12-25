@@ -2,7 +2,7 @@
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
 /* Design: What the recorder has to know about football. Every number and name here was read from the bookmaker's own answer on 25 December 2026
-   (tools/look.mjs). Cloudbet: 984 entries in 125 competitions; its three markets stand under "period=ft", a score as "score=2:1".
+   (tools/look.mjs). Cloudbet: 984 entries in 125 competitions; its three markets stand under "period=ft", a score as "score=2:1". Most of its games came without a price that night (29 of 222 open).
      SportyBet (Sportradar's numbers): 1 home, draw, away    18 over/under goals    45 correct score, 0:0 to 4:4 and Other. All count ninety minutes. */
 export const PREFIX = "fb/v1/lines/", CLOUDBET = "soccer", SPORTRADAR = 1;
 const MAIN = ["match_odds", "total_goals", "correct_score"];

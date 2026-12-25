@@ -55,5 +55,16 @@
    "if (m >= min - RULE.fresh) x = m;"
   ],
   "test": "tests/value.test.mjs"
+ },
+ {
+  "n": 6,
+  "title": "A closing price is taken only for the very same game",
+  "was": "A result file from outside writes names and times its own way. A wrong pair would put the price of one game to another.",
+  "now": "A game gets the closing prices only when the teams, the start and the score after ninety minutes agree. Football only: no other engine works with prices.",
+  "file": "tools/market.mjs",
+  "has": [
+   "if (hit.swapped || ft[0] !== x.ft[0] || ft[1] !== x.ft[1]) { other++; continue; }"
+  ],
+  "test": "tests/value.test.mjs"
  }
 ]

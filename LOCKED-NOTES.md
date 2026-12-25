@@ -33,3 +33,9 @@ Before: SportyBet's pages come hours apart. An old price against a new one looks
 Now: A SportyBet price is compared only with a Cloudbet price that is at most one hour older or five minutes newer.  
 Where: `tools/value-core.mjs`  
 Behaviour test: `tests/value.test.mjs`
+
+**#6 A closing price is taken only for the very same game**  
+Before: A result file from outside writes names and times its own way. A wrong pair would put the price of one game to another.  
+Now: A game gets the closing prices only when the teams, the start and the score after ninety minutes agree. Football only: no other engine works with prices.  
+Where: `tools/market.mjs`  
+Behaviour test: `tests/value.test.mjs`
