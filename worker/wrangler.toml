@@ -2,6 +2,7 @@ name = "thebetceo-football"
 main = "fb-worker.js"
 compatibility_date = "2026-12-05"
 workers_dev = true
+preview_urls = false
 
 [[r2_buckets]]
 binding = "FB_BUCKET"

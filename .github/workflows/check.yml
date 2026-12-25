@@ -22,3 +22,9 @@ jobs:
           node-version: 22
       - name: Look at what was recorded
         run: node tools/lines-job.mjs
+      - name: What the status page gets
+        if: always()
+        run: |
+          URL="$(grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' index.html | head -1)"
+          for i in 1 2 3; do C="$(curl -s -m 20 -o /tmp/s.txt -w '%{http_code}' "$URL/fb/status" || true)"; echo "answer $C: $(head -c 1800 /tmp/s.txt)"; [ "$C" = 200 ] && break; sleep 10; done
+          [ "$C" = 200 ]
