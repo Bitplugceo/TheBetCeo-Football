@@ -1,0 +1,36 @@
+name: Look at the sources (only reads, by hand)
+
+# Reads SportyBet's, Cloudbet's and Sportradar's football lists once and prints names, numbers and counts. It stores nothing.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/look.mjs", ".github/workflows/look.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: look
+  cancel-in-progress: false
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Which secrets are saved (yes or no only)
+        env:
+          T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          C: ${{ secrets.CLOUDBET_API_KEY }}
+        run: |
+          for x in "CLOUDFLARE_API_TOKEN:$T" "CLOUDFLARE_ACCOUNT_ID:$A" "CLOUDBET_API_KEY:$C"; do if [ -n "${x#*:}" ]; then echo "${x%%:*}: saved"; else echo "${x%%:*}: NOT saved"; fi; done
+      - name: One look
+        env:
+          CLOUDBET_API_KEY: ${{ secrets.CLOUDBET_API_KEY }}
+        run: node tools/look.mjs

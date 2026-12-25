@@ -1,0 +1,49 @@
+/* Design: One look at the sources, started by hand. It stores nothing and prints names, numbers and counts, never a price or a key. Every market number,
+   status number and name in worker/lines-sport.js was read with it, none was guessed.
+   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [cloudbet] [radar] */
+const rest = (ms) => new Promise((r) => setTimeout(r, ms)), what = process.argv.slice(2), on = (k) => !what.length || what.includes(k), top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + " " + v).join("; ");
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+async function get(url, headers = {}) { const r = await fetch(url, { headers: Object.assign({ Accept: "application/json" }, headers), signal: AbortSignal.timeout(30000) }), text = await r.text(); let js = null; try { js = JSON.parse(text); } catch (_e) { /* shown as it came */ } return { status: r.status, size: text.length, js, head: text.replace(/\s+/g, " ").slice(0, 160) }; }
+
+/* one page of SportyBet's coming football games, a single request */
+async function sporty() {
+  const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,45,10,29,11&pageSize=100&pageNum=1", { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" });
+  console.log("status " + r.status + ", " + r.size + " characters, bizCode " + (r.js && r.js.bizCode)); const d = r.js && r.js.data, tours = Array.isArray(d) ? d : (d && d.tournaments) || []; if (!tours.length) { console.log(r.head); return; }
+  const evs = tours.flatMap((t) => (t.events || []).map((e) => [t, e])), M = {}, seen = {}, starts = evs.map(([, e]) => Number(e.estimateStartTime)).filter((x) => x > 0);
+  console.log("totalNum " + d.totalNum + ", games on the page " + evs.length + ", tournaments " + tours.length + "; starts " + new Date(Math.min(...starts)).toISOString() + " to " + new Date(Math.max(...starts)).toISOString() + ", in time order " + starts.every((x, i) => !i || x >= starts[i - 1]));
+  for (const t of tours) console.log("  " + t.id + " | " + t.categoryName + " - " + t.name + " | " + (t.events || []).length);
+  for (const [, e] of evs) for (const m of e.markets || []) { const k = m.id + " " + (m.desc || m.name); if (!seen[k + e.eventId]) { seen[k + e.eventId] = 1; M[k] = (M[k] || 0) + 1; } }
+  console.log("markets, games with each: " + top(M, 30)); const shown = new Set();
+  for (const [t, e] of evs) for (const m of e.markets || []) { if (shown.has(String(m.id))) continue; shown.add(String(m.id)); console.log("  market " + m.id + " \"" + (m.desc || m.name) + "\" specifier \"" + (m.specifier || "") + "\" status " + m.status + " favourite " + m.favourite + ", fields " + Object.keys(m).join(",") + "\n    outcomes: " + (m.outcomes || []).map((o) => o.id + "=" + o.desc).join(", ") + "\n    outcome fields: " + Object.keys((m.outcomes || [{}])[0] || {}).join(",") + " (" + t.name + ")"); }
+  console.log("game fields: " + Object.keys(evs[0][1]).join(",")); console.log("game id example " + evs[0][1].eventId + ", team id " + evs[0][1].homeTeamId);
+}
+
+/* Cloudbet's own football list */
+async function cloudbet() {
+  const key = String(process.env.CLOUDBET_API_KEY || "").trim(); if (!key) { console.log("CLOUDBET_API_KEY is not saved in this repository yet: Cloudbet was not asked."); return; }
+  const B = "https://sports-api.cloudbet.com/pub/v2/odds", ask = async (p) => { await rest(700); const r = await get(B + p, { "X-API-Key": key }); if (r.status !== 200) console.log("Cloudbet answered " + r.status + " to " + p.split("?")[0]); return r; };
+  const S = await ask("/sports/soccer"), comps = ((S.js && S.js.categories) || []).flatMap((c) => (c.competitions || []).map((x) => ({ k: x.key, n: c.name + " - " + x.name, c: Number(x.eventCount) || 0 }))).filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
+  console.log(comps.length + " competitions with games, " + comps.reduce((s, x) => s + x.c, 0) + " entries"); comps.forEach((x) => console.log("  " + x.k + " | " + x.n + " | " + x.c)); if (!comps.length) return;
+  const now = Math.floor(Date.now() / 1000), names = ["match_odds", "total_goals", "correct_score", "draw_no_bet", "asian_handicap", "both_teams_to_score"];
+  for (const [a, b] of [[0, 6], [6, 24], [24, 48], [48, 96]]) {
+    const r = await ask("/events?sport=soccer&from=" + (now + a * 3600) + "&to=" + (now + b * 3600) + names.map((m) => "&markets=soccer." + m).join("")), evs = ((r.js && r.js.competitions) || []).flatMap((c) => (c.events || []).map((e) => [c, e])), M = {}, st = {};
+    for (const [, e] of evs) { st[e.status] = (st[e.status] || 0) + 1; for (const k of Object.keys(e.markets || {})) M[k] = (M[k] || 0) + 1; }
+    console.log("hours " + a + " to " + b + ": " + r.size + " characters, " + evs.length + " games, status " + top(st, 5) + "; games with each market: " + top(M, 12)); if (a !== 6 && a !== 24) continue;
+    for (const k of names) { const hit = evs.find(([, e]) => e.markets && e.markets["soccer." + k]); if (!hit) { console.log("  soccer." + k + ": none"); continue; }
+      for (const [sub, box] of Object.entries(hit[1].markets["soccer." + k].submarkets || {})) console.log("  soccer." + k + " [" + sub + "] of " + hit[0].name + ": " + (box.selections || []).map((s) => s.outcome + "(" + s.params + ")" + (s.probability ? "" : " no chance") + " " + s.status).slice(0, 40).join(", ") + "; fields " + Object.keys((box.selections || [{}])[0] || {}).join(",")); }
+  }
+}
+
+/* Sportradar's list of games: the World Cup final of 2022 stood 2-2 after ninety minutes and 3-3 after extra time, so it shows which score is which */
+async function radar() {
+  const B = "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/sport_matches/1/", day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), status = {}, periods = {};
+  for (const d of ["2022-12-18", day(-1), day(0), day(1)]) {
+    const r = await get(B + d + "/1"), data = r.js && r.js.doc && r.js.doc[0] && r.js.doc[0].data, cats = (data && data.sport && data.sport.realcategories) || [], all = cats.flatMap((c) => (c.tournaments || []).flatMap((t) => (t.matches || []).map((m) => [c, t, m])));
+    console.log(d + ": status " + r.status + ", " + r.size + " characters, " + all.length + " games in " + new Set(all.map(([, t]) => t._utid)).size + " tournaments" + (all.length ? "" : "; " + r.head)); await rest(800);
+    for (const [c, t, m] of all) { const s = m.status || {}, k = s._id + " " + s.name, p = Object.keys(m.periods || {}).join("+") || "none"; status[k] = (status[k] || 0) + 1; periods[k + ": " + p] = (periods[k + ": " + p] || 0) + 1;
+      if (/world cup/i.test(t.name) && d === "2022-12-18" || (d !== day(1) && /ap|aet|pen|over/i.test(String(s.shortName || s.name)))) console.log("  " + c.name + " - " + t.name + " (" + t._utid + ") | " + m.teams.home.name + " - " + m.teams.away.name + " | status " + JSON.stringify(s) + " | result " + JSON.stringify(m.result) + " | periods " + JSON.stringify(m.periods) + " | matchstatus " + m.matchstatus); }
+    if (d === day(-1) && all[0]) console.log("  game fields: " + Object.keys(all[0][2]).join(","));
+  }
+  console.log("status: " + top(status, 30)); console.log("periods by status: " + top(periods, 40));
+}
+for (const [k, f] of [["sporty", sporty], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }
