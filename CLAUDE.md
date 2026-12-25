@@ -31,7 +31,7 @@ This repository is **football** (soccer). It is new: today it is only a price re
 ## Rule 3: how work is finished
 
 - Commit straight to `main`. A push to `main` deploys the engine.
-- This engine has no page and no `shared/` folder yet. `worker/lines.js`, `tools/r2-store.mjs` and `tools/clock.mjs` hold the same text as in baseball; a fix there is made in all of them.
+- `index.html` is only the status page of the recorder, with no prediction; there is no `shared/` folder yet. `worker/lines.js`, `tools/r2-store.mjs` and `tools/clock.mjs` hold the same text as in baseball; a fix there is made in all of them.
 - Give each change a test. In this engine a new test must be listed in `.github/workflows/tests.yml`.
 - Before a push, run the whole suite, `node tests/locked-notes.test.mjs` and `node tests/locked-inputs.test.mjs`.
 - The repositories and their job logs are public: no PIN, key, address or personal data in code, notes, commits or logs.

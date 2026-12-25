@@ -20,3 +20,13 @@ jobs:
         run: node tests/locked-notes.test.mjs
       - name: Locked inputs
         run: node tests/locked-inputs.test.mjs
+  page:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Install a headless browser
+        run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+      - name: Status page
+        run: node tests/status-page.test.mjs

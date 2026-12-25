@@ -1,9 +1,7 @@
 name = "thebetceo-football"
 main = "fb-worker.js"
 compatibility_date = "2026-12-05"
-# the recorder needs no web address: its own timer starts it, and nothing can be asked from outside. The engine gets one when it is built
-workers_dev = false
-preview_urls = false
+workers_dev = true
 
 [[r2_buckets]]
 binding = "FB_BUCKET"

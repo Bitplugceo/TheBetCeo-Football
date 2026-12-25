@@ -27,6 +27,8 @@ export function gaps(old, times) {
 async function readScores(day) {
   for (let i = 0; i < 3; i++) try { if (i) await new Promise((f) => setTimeout(f, 2000 * i)); const r = await fetch(SR + "sport_matches/" + SPORTRADAR + "/" + day + "/1", { signal: AbortSignal.timeout(30000) }), p = r.ok ? packScores(await r.json(), day, Date.now()) : null; if (p) return p; } catch (_e) { /* asked again */ } return null;
 }
+/* the coming games in counts, for the status page. priced: Cloudbet shows an open home, draw, away price */
+export function coming(st, now) { const o = { games: 0, sb: 0, cb: 0, both: 0, priced: 0 }; for (const games of st.days.values()) for (const g of Object.values(games)) { if (!(g.t > now) || !(g.sb || g.cb)) continue; o.games++; if (g.sb) o.sb++; if (g.cb) o.cb++; if (g.sb && g.cb) o.both++; const w = g.cb && (g.cb.w || []).slice(-1)[0]; if (w && w[1] && w[2] && w[3]) o.priced++; } return o; }
 const top = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => k + " " + v).join(", ") || "none";
 export async function main(store = openStore(), WRITE = process.argv.includes("--write"), now = Date.now()) {
   const keyAt = (k) => Number((/-(\d+)\.json$/.exec(k) || [])[1]) || 0, state = await store.json(PREFIX + "state.json"), sb = await store.json(STATE);
@@ -51,6 +53,8 @@ export async function main(store = openStore(), WRITE = process.argv.includes("-
     if (packs.length) { const old = (await store.json(PLAN)) || {}; await store.save(PLAN, { v: 1, at: now, soon: Object.assign({}, old.soon, pagePlan(packs, now)) }); }
     for (let i = 0; i < done.length; i += 8) await Promise.all(done.slice(i, i + 8).map((k) => store.remove(k)));
   }
-  console.log((WRITE ? "Stored " : "Would store ") + changed.length + " day files" + (WRITE ? ", deleted " + done.length + " folded pieces." : ".")); const bad = troubles(state, sb, seen, now); if (kept) bad.push(kept + " pieces could not be read and are kept (not understood: " + top(Object.assign({}, seen.sb.odd, seen.cb.odd), 4) + ")"); return bad;
+  const next = coming(st, now); console.log("Coming games: " + next.games + ", SportyBet " + next.sb + ", Cloudbet " + next.cb + " (with an open price " + next.priced + "), both " + next.both + ".");
+  console.log((WRITE ? "Stored " : "Would store ") + changed.length + " day files" + (WRITE ? ", deleted " + done.length + " folded pieces." : ".")); const bad = troubles(state, sb, seen, now); if (kept) bad.push(kept + " pieces could not be read and are kept (not understood: " + top(Object.assign({}, seen.sb.odd, seen.cb.odd), 4) + ")");
+  if (WRITE) await store.save(PREFIX + "now.json", { v: 1, at: now, next, wrong: bad.map((w) => w.wait || w) }); return bad;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then((bad) => { bad.forEach((w) => console.log(w.wait ? "::warning::Price recorder: " + w.wait : "::error::Price recorder: " + w)); process.exit(bad.some((w) => !w.wait) ? 1 : 0); }).catch((e) => { console.log("::error::Price recorder: " + ((e && e.stack) || e)); process.exit(1); });

@@ -5,6 +5,7 @@ After eight weeks the numbers say whether the engine itself is worth building. I
 
 - `worker/` the server: puts away what both bookmakers show, every five minutes
 - `tools/` the hourly job (one file per game day, results), the weekly report, and one look at the sources
+- `index.html` the status page: is it recording, how much is stored, the newest weekly report
 - `tests/` run before every deploy
 
 Three secrets are needed under Settings, Secrets and variables, Actions: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDBET_API_KEY`.
