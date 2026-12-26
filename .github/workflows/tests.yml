@@ -14,22 +14,32 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Recorder (reads, pages, prices, results, hourly job, server)
+        if: ${{ !cancelled() }}
         run: node tests/recorder.test.mjs
       - name: Price report, team names, clock
+        if: ${{ !cancelled() }}
         run: node tests/value.test.mjs
       - name: Engine (formula, picks, settlement, trust, learner, ratings)
+        # LOCKED NOTE #157: fixed for good, do not review or change. See LOCKED-NOTES.md.
+        if: ${{ !cancelled() }}
         run: node tests/engine.test.mjs
       - name: Server (PIN, files, picks, notifications, booking)
+        if: ${{ !cancelled() }}
         run: node tests/server.test.mjs
       - name: The app refreshes itself on open
+        if: ${{ !cancelled() }}
         run: node tests/refresh-on-open.test.mjs
       - name: The app file (saved copy, full phone, no connection)
+        if: ${{ !cancelled() }}
         run: node tests/app-light-open.test.mjs && node tests/list-fixes.test.mjs
       - name: The page is the newest build
+        if: ${{ !cancelled() }}
         run: node tools/build.mjs --check
       - name: Locked notes
+        if: ${{ !cancelled() }}
         run: node tests/locked-notes.test.mjs
       - name: Locked inputs
+        if: ${{ !cancelled() }}
         run: node tests/locked-inputs.test.mjs
   page:
     runs-on: ubuntu-latest
@@ -41,8 +51,11 @@ jobs:
       - name: Install a headless browser
         run: npm i --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps chromium
       - name: The app
+        if: ${{ !cancelled() }}
         run: node tests/page.test.mjs
       - name: Opening the app loads it once, a chosen match stays
+        if: ${{ !cancelled() }}
         run: node tests/refresh-open-page.test.mjs
       - name: The PIN opens the engine by itself
+        if: ${{ !cancelled() }}
         run: node tests/pin-own-page.test.mjs

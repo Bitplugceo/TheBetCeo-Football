@@ -492,7 +492,7 @@ Behaviour test: `tests/list-fixes.test.mjs`
 
 **#82 Audit issue 2141: requests that hang**  
 Before: Partly done: the league records already stop waiting after 15 seconds (locked note 219). The saved predictions and the minimum edges still wait without an end on a bad connection.  
-Now: A request to the engine that has no limit of its own is given up after 90 seconds; the saved predictions and the learnt edges after 15.  
+Now: A request to the engine that has no limit of its own is given up after 90 seconds; the saved predictions and the learnt edges after 15. (Since 26 Dec 2026 a request without a PIN goes the same way, issue 1646.)  
 Where: `tools/engine-lock.client.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
 
@@ -902,4 +902,58 @@ Behaviour test: `tests/list-fixes.test.mjs`
 Before: A guard can be passed with an extra space.  
 Now: The guard finds it.  
 Where: `tools/locked-notes.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#151 Audit issue 1622: a phone held sideways**  
+Before: With the phone on its side, Auto Parlay can go under the notch.  
+Now: Nothing of Auto Parlay lies under the edge of the screen.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#152 Audit issue 1635: the same market in another spelling at the bookmaker**  
+Before: Another way of writing a line would not be found when booking. SportyBet always writes it one way.  
+Now: Order, blanks and a leading 0 do not matter.  
+Where: `shared/slip-book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#153 Audit issue 1646: a PIN that is set while the app stands open**  
+Before: If you switch the PIN on for the first time while the app is open, the open page does not ask for it.  
+Now: The app asks for it at the next request.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#154 Audit issue 1654: a bucket that is not there**  
+Before: A wrong name of the storage looks like "empty".  
+Now: It is told, never read as an empty storage.  
+Where: `tools/r2-store.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#155 Audit issue 1674: the address of the server after a deploy**  
+Before: The check after going live takes the first address it finds.  
+Now: It is the engine's own one, never another address in the text. Basketball reads its address from the page.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#156 Audit issue 1675: one bad answer of GitHub to the clock**  
+Before: If GitHub does not answer, a second clock run can start.  
+Now: It asks three times, so it never starts a second clock because of it.  
+Where: `.github/workflows/clock.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#157 Audit issue 1678: a test that fails**  
+Before: When one test fails, the later ones are not shown.  
+Now: The other tests still run, so one look shows all that is red. Basketball did so already.  
+Where: `.github/workflows/tests.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#158 Audit issue 1706: a pause that begins in the future**  
+Before: A pause with a date in the future would last until that date; the server writes the date itself.  
+Now: It begins now, so the league can earn its way back. Ice hockey and basketball count the shadow games in another way.  
+Where: `tools/trust-core.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#159 Audit issue 1710: the address of a phone for notifications**  
+Before: An address for notifications is not checked for a strange port or a password; only you can save one.  
+Now: No other door, name or mark in it.  
+Where: `worker/push.js`  
 Behaviour test: `tests/list-fixes.test.mjs`

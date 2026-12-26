@@ -902,10 +902,10 @@
   "n": 82,
   "title": "Audit issue 2141: requests that hang",
   "was": "Partly done: the league records already stop waiting after 15 seconds (locked note 219). The saved predictions and the minimum edges still wait without an end on a bad connection.",
-  "now": "A request to the engine that has no limit of its own is given up after 90 seconds; the saved predictions and the learnt edges after 15.",
+  "now": "A request to the engine that has no limit of its own is given up after 90 seconds; the saved predictions and the learnt edges after 15. (Since 26 Dec 2026 a request without a PIN goes the same way, issue 1646.)",
   "file": "tools/engine-lock.client.js",
   "has": [
-   "return nf.call(self, withTok(input, u, used), lim).then("
+   "return nf.call(self, used ? withTok(input, u, used) : input, lim).then("
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -1655,6 +1655,105 @@
   "file": "tools/locked-notes.mjs",
   "has": [
    "lean(t).includes(lean(k))"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 151,
+  "title": "Audit issue 1622: a phone held sideways",
+  "was": "With the phone on its side, Auto Parlay can go under the notch.",
+  "now": "Nothing of Auto Parlay lies under the edge of the screen.",
+  "file": "app/look.css",
+  "has": [
+   "padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right); /* a phone held sideways"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 152,
+  "title": "Audit issue 1635: the same market in another spelling at the bookmaker",
+  "was": "Another way of writing a line would not be found when booking. SportyBet always writes it one way.",
+  "now": "Order, blanks and a leading 0 do not matter.",
+  "file": "shared/slip-book.js",
+  "has": [
+   ".filter(Boolean).sort().join(\"|\"); /* other order"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 153,
+  "title": "Audit issue 1646: a PIN that is set while the app stands open",
+  "was": "If you switch the PIN on for the first time while the app is open, the open page does not ask for it.",
+  "now": "The app asks for it at the next request.",
+  "file": "tools/engine-lock.client.js",
+  "has": [
+   "var used = mode === \"legacy\" ? \"\" : tok();"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 154,
+  "title": "Audit issue 1654: a bucket that is not there",
+  "was": "A wrong name of the storage looks like \"empty\".",
+  "now": "It is told, never read as an empty storage.",
+  "file": "tools/r2-store.mjs",
+  "has": [
+   "(y.code === 10006 || /bucket|account|route/i.test(String(y.message)))"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 155,
+  "title": "Audit issue 1674: the address of the server after a deploy",
+  "was": "The check after going live takes the first address it finds.",
+  "now": "It is the engine's own one, never another address in the text. Basketball reads its address from the page.",
+  "file": ".github/workflows/deploy-fb-worker.yml",
+  "has": [
+   "grep -Eo \"https://$NAME\\.[a-z0-9.-]+\\.workers\\.dev\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 156,
+  "title": "Audit issue 1675: one bad answer of GitHub to the clock",
+  "was": "If GitHub does not answer, a second clock run can start.",
+  "now": "It asks three times, so it never starts a second clock because of it.",
+  "file": ".github/workflows/clock.yml",
+  "has": [
+   "for i in 1 2 3; do N=$(gh api"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 157,
+  "title": "Audit issue 1678: a test that fails",
+  "was": "When one test fails, the later ones are not shown.",
+  "now": "The other tests still run, so one look shows all that is red. Basketball did so already.",
+  "file": ".github/workflows/tests.yml",
+  "has": [
+   "if: ${{ !cancelled() }}\n        run: node tests/engine.test.mjs"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 158,
+  "title": "Audit issue 1706: a pause that begins in the future",
+  "was": "A pause with a date in the future would last until that date; the server writes the date itself.",
+  "now": "It begins now, so the league can earn its way back. Ice hockey and basketball count the shadow games in another way.",
+  "file": "tools/trust-core.mjs",
+  "has": [
+   "return x.since > now ? Object.assign({}, x, { since: now }) : x; }"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 159,
+  "title": "Audit issue 1710: the address of a phone for notifications",
+  "was": "An address for notifications is not checked for a strange port or a password; only you can save one.",
+  "now": "No other door, name or mark in it.",
+  "file": "worker/push.js",
+  "has": [
+   "!u.port && !u.username && !u.password && !u.hash ? u.hostname : \"\";"
   ],
   "test": "tests/list-fixes.test.mjs"
  }

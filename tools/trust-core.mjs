@@ -11,7 +11,8 @@ const clearly = (m, e, z = 1.28) => m !== null && e !== null && m + z * e < 0, g
 export function fitZ(rows) { let d = 0, v = 0; for (const x of rows) { const p = x.w[1]; d += (x.r[0] === x.r[1] ? 1 : 0) - p; v += p * (1 - p); } return v > 0 ? d / Math.sqrt(v) : 0; }
 /* rows: the settled games of the last year, oldest first (tools/engine-job.mjs, "compact") */
 export function judge(rows, prev, now) {
-  const old = prev || {}, log = (old.log || []).slice(), tell = (o) => log.unshift(Object.assign({ at: now }, o)), use = rows.filter((x) => x.t > now - RULES.days * DAY && x.t <= now), done = use.filter((x) => Array.isArray(x.r)), markets = {}, leagues = {}, was = (li) => (old.leagues && old.leagues[li]) || {};
+  /* LOCKED NOTE #158: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const old = prev || {}, log = (old.log || []).slice(), tell = (o) => log.unshift(Object.assign({ at: now }, o)), use = rows.filter((x) => x.t > now - RULES.days * DAY && x.t <= now), done = use.filter((x) => Array.isArray(x.r)), markets = {}, leagues = {}, was = (li) => { const x = (old.leagues && old.leagues[li]) || {}; return x.since > now ? Object.assign({}, x, { since: now }) : x; } /* never a moment that is still to come */;
   for (const [m, key] of [["draw", "d"], ["score", "s"]]) {
     const all = done.filter((x) => x[key]).map((x) => x[key]), s = numbers(all), last = numbers(all.slice(-RULES.window)), before = (old.markets && old.markets[m] && old.markets[m].state) || "shadow"; let state = before, why = "";
     /* LOCKED NOTE #12: fixed for good, do not review or change. See LOCKED-NOTES.md. */
