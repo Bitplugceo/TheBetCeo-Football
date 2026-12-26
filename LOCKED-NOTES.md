@@ -411,3 +411,33 @@ Before: If the server lost your phone for messages, the app does not notice for 
 Now: The app asks the server at every start, and a failed test signs the phone up again.  
 Where: `app/phone.html`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#69 Audit issue 1224: locking the engine in another tab**  
+Before: When you lock the engine in one tab, another open tab stays open.  
+Now: This tab is locked too, within 15 seconds.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#70 Audit issue 1225: a lock server that does not answer**  
+Before: If the server hangs while you give the PIN, it stays on "Checking…" until you open the app again.  
+Now: After 15 seconds it is given up and the PIN can be tried again. Basketball gives up after 8 seconds already.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#71 Audit issue 1241: a match without a result**  
+Before: A match without a result leaves the list after 10 hours, but the row "please settle by hand" only comes after 36 hours, so you never see it.  
+Now: Its row says STALE eight hours after the start, while it still stands in the table, so it can be settled by hand. Football shows WAITING for it and settles in another way.  
+Where: `shared/table-view.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#72 Audit issue 1242: a pick that changes while your settle window is open**  
+Before: If the pick changes while your settle window is open, your result is lost without a word.  
+Now: The result goes to the pick as it is now; when it is gone, that is said.  
+Where: `app/app.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#73 Audit issue 1375: deleting an old pick**  
+Before: When you delete an older pick (of more than 8 days ago), your other phone keeps it.  
+Now: Every phone hears of it, whatever the day of the match. Basketball and ice hockey keep one list of all deletions already.  
+Where: `worker/picks.js`  
+Behaviour test: `tests/list-fixes.test.mjs`

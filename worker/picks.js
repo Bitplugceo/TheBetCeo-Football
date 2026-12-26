@@ -34,7 +34,8 @@ export async function picksPost(request, env, now = Date.now()) {
 /* LOCKED NOTE #59: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const newer = (a, b) => (a.del || b.del ? (a.del && b.del ? a.del >= b.del : a.del ? !(b.at > a.del) : a.at > b.del) : !!a.hand >= !!b.hand);
 export async function picksGet(request, env, now = Date.now()) {
-  const user = await userOf(request), months = [...new Set([monthOf(now - 35 * DAY), monthOf(now), monthOf(now + 5 * DAY)])], rows = [], deleted = [], one = new Map(); for (const doc of await Promise.all(months.map((m) => getJson(env, key(user, m), null)))) { if (doc.unreadable) return { status: 503, body: { ok: false, error: "store_corrupt" } }; for (const r of Object.values((doc.value && doc.value.rows) || {})) { const ex = one.get(r.sig); if (!ex || newer(r, ex)) one.set(r.sig, r); } }
+  /* LOCKED NOTE #73: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const user = await userOf(request), months = [...new Set([monthOf(now - 60 * DAY), /* as long as a phone keeps its picks: an old one that was deleted is told too */ monthOf(now - 35 * DAY), monthOf(now), monthOf(now + 5 * DAY)])], rows = [], deleted = [], one = new Map(); for (const doc of await Promise.all(months.map((m) => getJson(env, key(user, m), null)))) { if (doc.unreadable) return { status: 503, body: { ok: false, error: "store_corrupt" } }; for (const r of Object.values((doc.value && doc.value.rows) || {})) { const ex = one.get(r.sig); if (!ex || newer(r, ex)) one.set(r.sig, r); } }
   for (const r of one.values()) (r.del ? deleted : rows).push(r);
   return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => r.t > now - 35 * DAY), deleted } };
 }
