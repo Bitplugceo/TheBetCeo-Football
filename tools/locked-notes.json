@@ -699,5 +699,60 @@
    "timeout-minutes: 45"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 64,
+  "title": "Audit issue 602: the clock that starts a missed hourly run",
+  "was": "A clock run that was stopped or failed still counts as \"ran this hour\", so the next one is skipped.",
+  "now": "A run that failed, was stopped, or ran on another branch no longer counts as \"this hour ran\".",
+  "file": ".github/workflows/clock.yml",
+  "has": [
+   "conclusion == \"success\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 65,
+  "title": "Audit issue 743: a question to a server that never answers",
+  "was": "Sending the learning rows has no time limit. If it hangs once, nothing is sent any more until the app is opened again.",
+  "now": "It is given up after 45 seconds, so a sync that hangs never blocks the next one. While the PIN screen stands the time does not count.",
+  "file": "shared/raid.js",
+  "has": [
+   "window.__fetchLimit = 45000;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 66,
+  "title": "Audit issue 981: a line that SportyBet refuses while booking",
+  "was": "When SportyBet refuses a line, only 3 other lines are tried, and then it says \"does not take this selection\", though a further line could be open.",
+  "now": "Every other line that is open is tried, as far as twenty questions reach. \"Refused\" is said only when all were refused.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "next.every(function (x) { return bad.has(keyOf(x)); }) ? WHY : LATE"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 67,
+  "title": "Audit issue 1020: a result typed in on a phone that has an older line",
+  "was": "A result you type on one phone is lost when that pick was moved on another phone, and your phone says it is saved.",
+  "now": "It reaches the stored pick: the score that was typed decides it on the line it has now. Basketball and ice hockey keep what was done last by hand already.",
+  "file": "worker/picks.js",
+  "has": [
+   "a result typed in by hand reaches the stored pick also when that one was made on another phone"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 68,
+  "title": "Audit issue 1084: messages after the server lost your phone",
+  "was": "If the server lost your phone for messages, the app does not notice for up to 12 hours, and you get no message.",
+  "now": "The app asks the server at every start, and a failed test signs the phone up again.",
+  "file": "app/phone.html",
+  "has": [
+   "the server had lost this phone: it is signed up again"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]

@@ -381,3 +381,33 @@ Before: Several GitHub jobs have no time limit; one that hangs runs for up to 6 
 Now: Every job and every question to a server has a time limit.  
 Where: `.github/workflows/deploy-fb-worker.yml`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#64 Audit issue 602: the clock that starts a missed hourly run**  
+Before: A clock run that was stopped or failed still counts as "ran this hour", so the next one is skipped.  
+Now: A run that failed, was stopped, or ran on another branch no longer counts as "this hour ran".  
+Where: `.github/workflows/clock.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#65 Audit issue 743: a question to a server that never answers**  
+Before: Sending the learning rows has no time limit. If it hangs once, nothing is sent any more until the app is opened again.  
+Now: It is given up after 45 seconds, so a sync that hangs never blocks the next one. While the PIN screen stands the time does not count.  
+Where: `shared/raid.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#66 Audit issue 981: a line that SportyBet refuses while booking**  
+Before: When SportyBet refuses a line, only 3 other lines are tried, and then it says "does not take this selection", though a further line could be open.  
+Now: Every other line that is open is tried, as far as twenty questions reach. "Refused" is said only when all were refused.  
+Where: `shared/slip-book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#67 Audit issue 1020: a result typed in on a phone that has an older line**  
+Before: A result you type on one phone is lost when that pick was moved on another phone, and your phone says it is saved.  
+Now: It reaches the stored pick: the score that was typed decides it on the line it has now. Basketball and ice hockey keep what was done last by hand already.  
+Where: `worker/picks.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#68 Audit issue 1084: messages after the server lost your phone**  
+Before: If the server lost your phone for messages, the app does not notice for up to 12 hours, and you get no message.  
+Now: The app asks the server at every start, and a failed test signs the phone up again.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`

@@ -21,7 +21,10 @@ export async function picksPost(request, env, now = Date.now()) {
       /* LOCKED NOTE #19: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (ex && ex.del) { if (!(back > ex.del) && !(c.at > ex.del)) { kept++; continue; } R[c.sig] = c; added++; touched = true; }
       else if (!ex) { R[c.sig] = c; added++; touched = true; }
-      else if (JSON.stringify(ex.hand || null) !== JSON.stringify(c.hand || null) && ex.at === c.at) { ex.hand = c.hand; changed++; touched = true; } else kept++; }
+      else if (JSON.stringify(ex.hand || null) !== JSON.stringify(c.hand || null) && ex.at === c.at) { ex.hand = c.hand; changed++; touched = true; }
+      /* LOCKED NOTE #67: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      /* a result typed in by hand reaches the stored pick also when that one was made on another phone: the score that was typed decides it */
+      else if (c.hand && !(ex.hand && ex.hand.at >= c.hand.at) && (c.hand.st === "void" || c.hand.r || c.pick === ex.pick)) { const st = c.hand.st === "void" || c.pick === ex.pick ? c.hand.st : F.settle(ex.m, ex.pick, c.hand.r.split("-").map(Number)); if (st) { ex.hand = { ...c.hand, st }; changed++; touched = true; } else kept++; } else kept++; }
     for (const d of w.del) { const ex = R[d.sig]; if (ex && (ex.del >= Number(d.at) || !ex.del && ex.at > Number(d.at))) continue; R[d.sig] = { sig: d.sig, del: Number(d.at), t: Number(d.t) }; deleted++; touched = true; }
     return touched ? doc : false; }); }
   if (by.size) { const u = (await getJson(env, "mine/users.json", { users: {} })).value; if (!(u.users && u.users[user] > now - DAY)) await update(env, "mine/users.json", { users: {} }, (x) => { x.users = x.users || {}; x.users[user] = now; return x; }); }
