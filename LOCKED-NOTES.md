@@ -597,3 +597,177 @@ Before: Two timer rounds at the same time would ask Cloudbet twice. A round take
 Now: The second leaves the read to the first. Basketball has one recorder that no other run can start.  
 Where: `worker/lines.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#100 Audit issue 316: a lock note on an input block that can not be read**  
+Before: A wrongly written lock mark would not be noticed. All 32 real ones are written well.  
+Now: The check says so and fails, and it is never saved as in order.  
+Where: `tools/lock-inputs.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#101 Audit issue 329: thickness of letters in the tracker that never counted**  
+Before: Some columns of the tracked picks were meant to be bolder than they are. Only the look.  
+Now: The lines are gone; the look is the same.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#102 Audit issue 341: words of the server in the notifications card**  
+Before: An error message of your own server is put in the page without a check.  
+Now: They go in as text.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#103 Audit issue 417: a broken notifications setting**  
+Before: If the saved notification settings had a wrong form, changes would not be kept. The engine never writes that form.  
+Now: What is missing or broken is read as on.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#104 Audit issue 420: two sign-ups for notifications at the same time**  
+Before: Open and close the notification panel quickly and a test message can come twice.  
+Now: One goes after the other, and a second test waits for the first.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#105 Audit issue 416: a broken saved place of the refresh button**  
+Before: If the saved place of the Refresh button were broken, the older saved place is not tried.  
+Now: The older saved place is then used.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#106 Audit issue 354: the turning wheel**  
+Before: The loading circle is 10 by 8 and wobbles a little. Only the look.  
+Now: It is a circle.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#107 Audit issue 359: sections that could be locked**  
+Before: Old code to lock a section of the page. Nothing ever locks one.  
+Now: That part never worked here and is gone. Basketball and ice hockey really lock their sections.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#108 Audit issue 423: the league filter of the results when it is on**  
+Before: The filter button in Results looks the same whether a filter is on or off.  
+Now: It glows; there is still no box around it.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#109 Audit issue 424: leftovers in the results view**  
+Before: Leftover styles and one leftover line for the removed "total sets" market.  
+Now: They are gone.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#110 Audit issue 425: the results view every ten seconds**  
+Before: Results is drawn again every 10 seconds. Only somebody with a keyboard notices.  
+Now: It is drawn anew only when something changed, and the button in use stays in use.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#111 Audit issue 426: a keyboard in the results view**  
+Before: The Results window is not perfect for keyboard and screen reader users.  
+Now: It begins at the close button and goes back to where it was.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#112 Audit issue 444: what the unlock is signed with**  
+Before: If the server were set up without its storage, PIN tries would not be limited. It is always set up with it.  
+Now: A random secret in the store of the engine, never the PIN alone. Each phone enters the PIN once again. Ice hockey and basketball did so already.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#113 Audit issue 451: the count of server requests at midnight**  
+Before: The use of the server shown just after midnight can be of the day before, for 5 minutes at most.  
+Now: The count of yesterday is not shown for today.  
+Where: `worker/usage.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#114 Audit issue 452: an answer about the requests that is no count**  
+Before: A broken answer about the server's use counts as "0 used".  
+Now: It is told as not readable, not as 0.  
+Where: `worker/usage.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#115 Audit issue 457: a booking code that is no text**  
+Before: An empty booking code would count as a good one. SportyBet does not send that.  
+Now: It is no booking.  
+Where: `worker/book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#116 Audit issue 463: files that must never go into the public repository**  
+Before: The list of files that must never be uploaded is short. Nothing wrong is uploaded today.  
+Now: The list names them.  
+Where: `.gitignore`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#117 Audit issue 483: a new secret for the unlock**  
+Before: If the lock key were ever made anew, some phones would be asked for the PIN on and off.  
+Now: Every copy of the server takes it within a minute. Basketball gets its secret with each new server.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#118 Audit issue 484: a page of lines that was cut off**  
+Before: A half-read piece of bookmaker lines would be saved as if it were good.  
+Now: It is not stored and counts as a failed read. Basketball records lines in another way.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#119 Audit issue 485: broken notes of the line recorder**  
+Before: If the recorder's own file had a wrong form it would stop every time.  
+Now: They are begun anew. Basketball records lines in another way.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#120 Audit issue 512: a daily job behind many runs by hand**  
+Before: The clock looks at the last 30 runs only. You would have to start 30 runs by hand on one day.  
+Now: The clock looks at the last hundred runs.  
+Where: `tools/clock.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#121 Audit issue 513: a request with its own stop sign, and two unlock tokens in one address**  
+Before: The lock helper does not handle some ways of asking that the page never uses.  
+Now: The sign is heard while the page waits for the PIN, and there is never more than one token. Basketball has its own lock.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#122 Audit issue 519: a list of files that breaks off**  
+Before: If the storage said "there is more" without telling where, the list would be taken as complete.  
+Now: It is an error, not a whole list.  
+Where: `tools/r2-store.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#123 Audit issue 545: the question whether the storage is there**  
+Before: The check whether the storage exists also accepts a name that only looks like it.  
+Now: Its whole name is looked for. Basketball's storage has a fixed name.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#124 Audit issue 552: a job started by hand on another branch**  
+Before: A deploy started by hand from another branch would go live. Only you can start it.  
+Now: It touches nothing that is live, and a backtest there stores nothing.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#125 Audit issue 574: an old unlock token in the address beside a good one**  
+Before: A wrong pass in one place hides a good pass in another. The page sends the same in both.  
+Now: The good one counts.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#126 Audit issue 575: a phone that signs up with a key that is none**  
+Before: A made-up phone key is accepted and gets no notifications.  
+Now: It is refused, and a good key is stored in its short form.  
+Where: `worker/push.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#127 Audit issue 590: a note that only holds the head of a function**  
+Before: The guard of the locked notes accepts an empty text. No note has one.  
+Now: It is refused, also with export or async before it.  
+Where: `tools/locked-notes.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#128 Audit issue 606: the start of the next hour when the files could not be fetched**  
+Before: If fetching the code fails, the clock can not start its next hour. The background run starts it then.  
+Now: It names its repository and works.  
+Where: `.github/workflows/clock.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`

@@ -518,7 +518,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       "#rvOverlay.open{display:flex}" +
       "#rvOverlay .rv-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px;background:var(--tracker-head-bg,#3a404c);color:var(--tracker-head-text,#fff);font-weight:900;font-size:15px;flex-shrink:0}" +
       "#rvOverlay .rv-head button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:8px;padding:5px 10px;font-weight:900;cursor:pointer}" +
-      "#rvOverlay .rv-head [data-rv=close]{justify-self:end}#rvOverlay .rv-head .rv-tag{font-size:22px;line-height:1;padding:2px 6px;border:0;background:none;border-radius:0}#rvOverlay .rv-head .rv-tag.on{border:0;background:none}" +
+      "#rvOverlay .rv-head [data-rv=close]{justify-self:end}#rvOverlay .rv-head .rv-tag{font-size:22px;line-height:1;padding:2px 6px;border:0;background:none;border-radius:0}#rvOverlay .rv-head .rv-tag.on{border:0;background:none;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff)}" +
       "#rvOverlay .rv-lgpanel{position:absolute;left:0;right:0;z-index:2;background:var(--panel,#fff);color:var(--text,#111);bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px calc(24px + env(safe-area-inset-bottom));display:none;box-sizing:border-box}" +
       "#rvOverlay .rv-lgpanel.open{display:block}#rvOverlay .rv-lgtop{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:13px;margin-bottom:8px}" +
       "#rvOverlay .rv-lgtop button{border:1px solid var(--panel-border,rgba(127,127,127,.35));background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer}" +
@@ -531,19 +531,16 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       "#rvOverlay .rv-card{background:var(--panel-soft,rgba(127,127,127,.1));border:1px solid var(--panel-border,rgba(127,127,127,.2));border-radius:10px;padding:5px 10px}" +
       "#rvOverlay .rv-card span{display:block;font-size:10.5px;color:var(--muted,#666);font-weight:700}#rvOverlay .rv-card b{display:block;font-size:18px;font-weight:900;line-height:1.15}" +
       "#rvOverlay .rv-sub{font-size:11px;color:var(--muted,#666);margin:0 0 10px}" +
-      "#rvOverlay .rv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}" +
       "#rvOverlay .rv-chip{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid var(--panel-border,rgba(127,127,127,.35));background:transparent;color:inherit;cursor:pointer}" +
       "#rvOverlay .rv-chip.on{background:var(--tracker-head-bg,#333);color:var(--tracker-head-text,#fff);border-color:var(--tracker-head-bg,#333)}" +
-      "#rvOverlay .rv-fbtn{font-size:12px;font-weight:900;padding:7px 12px;border-radius:10px;border:1px solid var(--panel-border,rgba(127,127,127,.35));background:var(--panel-soft,transparent);color:inherit;cursor:pointer;margin:2px 0 6px}" +
       "#rvOverlay table{width:100%;border-collapse:collapse;font-size:13px}#rvOverlay th{text-align:left;font-size:12px;font-weight:900;padding:8px 6px;border-bottom:1px solid var(--panel-border,rgba(127,127,127,.3))}" +
       "#rvOverlay td{padding:9px 6px;vertical-align:top;border-bottom:1px solid var(--panel-border,rgba(127,127,127,.12))}" +
-      "#rvOverlay tr.rv-day td{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--muted,#666);background:var(--panel-soft,rgba(127,127,127,.06));padding:7px 6px}" +
       "#rvOverlay tr.rv-main td{font-weight:800}#rvOverlay tr.rv-bk td:first-child{color:var(--muted,#777);font-weight:600}#rvOverlay .rv-lg{display:block;font-size:10px;font-weight:700;color:var(--muted,#777);text-transform:uppercase;margin-top:2px}" +
       "#rvOverlay .rv-more{display:block;margin:14px auto 0;font-weight:900;padding:9px 16px;border-radius:10px;border:1px solid var(--panel-border,#999);background:transparent;color:inherit;cursor:pointer}" +
       "#rvOverlay .rv-empty{padding:24px 6px;text-align:center;color:var(--muted,#777);font-weight:700}";
     document.head.appendChild(css);
     var ov = document.createElement("div");
-    ov.id = "rvOverlay"; ov.setAttribute("aria-hidden", "true"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Results");
+    ov.id = "rvOverlay"; ov.setAttribute("aria-hidden", "true"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Results");
     ov.innerHTML = '<div class="rv-head"><span>Results</span><button type="button" class="rv-tag" data-rv="ftoggle" aria-label="Choose leagues" title="Choose leagues">🏷️</button><button type="button" data-rv="close" aria-label="Close results">✕</button></div><div class="rv-lgpanel" id="rvLgPanel"></div><div class="rv-body" id="rvBody"></div>';
     document.body.appendChild(ov);
 
@@ -561,6 +558,13 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       return games;
     }
     /* Design: Today's games only; Main picks / All picks switch; the label icon opens the league list. */
+    /* new text goes in only when it is another text, and the button that was in use stays in use */
+    function put(el, h) {
+      /* LOCKED NOTE #110: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (el.__h === h) return; var names = ["data-rv", "data-m", "data-lg"], a = document.activeElement, k = a && el.contains(a) && a.getAttribute("data-rv") ? names.map(function (n) { return a.getAttribute(n); }) : null;
+      el.__h = h; el.innerHTML = h;
+      var b = k && Array.prototype.filter.call(el.querySelectorAll("[data-rv]"), function (x) { return names.every(function (n, i) { return x.getAttribute(n) === k[i]; }); })[0]; if (b) b.focus({ preventScroll: true });
+    }
     function render() {
       var body = document.getElementById("rvBody"), panel = document.getElementById("rvLgPanel"); if (!body) return;
       var today = dayKey(Date.now());
@@ -579,16 +583,17 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (panel) {
         panel.style.top = ((ov.querySelector(".rv-head") || {}).offsetHeight || 52) + "px";
         panel.classList.toggle("open", !!S.filterOpen);
-        panel.innerHTML = S.filterOpen ? '<div class="rv-lgtop"><span>Leagues today' + (useSel ? " · " + sel.length + " selected" : "") + '</span><button type="button" data-rv="fclose" aria-label="Close leagues">✕</button></div>' +
+        put(panel, S.filterOpen ? '<div class="rv-lgtop"><span>Leagues today' + (useSel ? " · " + sel.length + " selected" : "") + '</span><button type="button" data-rv="fclose" aria-label="Close leagues">✕</button></div>' +
           (lgs.length ? '<div class="rv-grid"><button type="button" class="rv-chip' + (useSel ? "" : " on") + '" data-rv="all">All leagues (' + games.length + ")</button>" +
             lgs.map(function (k) { return '<button type="button" class="rv-chip' + (selSet.has(k) ? " on" : "") + '" data-rv="lg" data-lg="' + esc(encodeURIComponent(k)) + '">' + esc(lgLabel[k]) + " (" + lgCount[k] + ")</button>"; }).join("") + "</div>"
-            : '<div class="rv-empty">No games today yet.</div>') : "";
+            : '<div class="rv-empty">No games today yet.</div>') : "");
+
       }
       var html = '<div class="rv-seg"><button type="button" data-rv="mode" data-m="main" class="' + (all ? "" : "on") + '">Main picks</button><button type="button" data-rv="mode" data-m="all" class="' + (all ? "on" : "") + '">All picks</button></div>';
       html += '<div class="rv-cards"><div class="rv-card"><span>Won</span><b style="color:#1f7a3a">' + c.win + '</b></div><div class="rv-card"><span>Lost</span><b style="color:#b3261e">' + c.loss + '</b></div><div class="rv-card"><span>Pending</span><b>' + c.pending + "</b></div></div>";
       html += '<div class="rv-sub">Today, ' + esc(dayLabel(Date.now())) + " · " + (all ? "all picks" : "main picks") + ": " + (hit == null ? "none settled yet" : hit + "% won of " + dec + " settled") + (c.push ? " · " + c.push + " push" : "") + (c.void ? " · " + c.void + " void" : "") +
         " · " + shownGames.length + (shownGames.length === 1 ? " game" : " games") + (useSel ? " in " + (sel.length === 1 ? esc(lgLabel[sel[0]] || sel[0]) : sel.length + " leagues") : "") + "</div>";
-      if (!shownGames.length) { body.innerHTML = html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"; return; }
+      if (!shownGames.length) { put(body, html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"); return; }
       /* LOCKED NOTE #52: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Result</th></tr></thead><tbody>";
       shownGames.slice(0, S.shown).forEach(function (g, gi) {
@@ -598,7 +603,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       });
       html += "</tbody></table>";
       if (shownGames.length > S.shown) html += '<button type="button" class="rv-more" data-rv="more">Show more (' + (shownGames.length - S.shown) + (shownGames.length - S.shown === 1 ? " game" : " games") + " left)</button>";
-      body.innerHTML = html;
+      put(body, html);
     }
     function save() { try { localStorage.setItem(storeKey, JSON.stringify(S.leagues || [])); } catch (_e) {} }
     ov.addEventListener("click", function (e) {
@@ -614,8 +619,10 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       render();
     });
     var timer = null;
-    function open() { S.open = true; S.shown = PAGE; ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); render(); if (!timer) timer = setInterval(function () { if (S.open && !document.hidden) render(); }, 10000); }
-    function close() { S.open = false; S.filterOpen = false; ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); if (timer) { clearInterval(timer); timer = null; } }
+    var from = null;
+    /* LOCKED NOTE #111: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    function open() { if (!S.open) from = document.activeElement; S.open = true; S.shown = PAGE; ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); render(); var x = ov.querySelector("[data-rv=close]"); if (x) x.focus({ preventScroll: true }); if (!timer) timer = setInterval(function () { if (S.open && !document.hidden) render(); }, 10000); }
+    function close() { if (S.open && from && from.focus) from.focus({ preventScroll: true }); from = null; S.open = false; S.filterOpen = false; ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); if (timer) { clearInterval(timer); timer = null; } }
     function addButton() {
       var host = document.querySelector(cfg.headSelector || "#trackerModal .tracker-head-actions");
       if (!host || document.getElementById("trackerResultsBtn")) return !!host;

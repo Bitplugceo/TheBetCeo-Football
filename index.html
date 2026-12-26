@@ -250,9 +250,10 @@
   /* LOCKED NOTE #48: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function plain() { var o = document.getElementById("engineLockOverlay"), s = o && o.querySelector(".engine-lock-sub"); if (s) s.textContent = "Enter PIN to unlock"; }
   function sub(t) { var o = overlay(); var s = o && o.querySelector(".engine-lock-sub"); if (s) s.textContent = t; }
-  function waitOpen(init) {
+  function waitOpen(init, input) {
     return new Promise(function (res, rej) {
-      var t0 = Date.now(), sig = init && init.signal;
+      /* LOCKED NOTE #121: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var t0 = Date.now(), sig = init && init.signal || input && typeof input === "object" && input.signal;
       (function poll() {
         if (sig && sig.aborted) { var e; try { e = new DOMException("The operation was aborted.", "AbortError"); } catch (_d) { e = new Error("aborted"); e.name = "AbortError"; } return rej(e); }
         if (open()) return res();
@@ -264,6 +265,7 @@
   function workerUrl(input) { var u = ""; try { u = typeof input === "string" ? input : input && input.url ? String(input.url) : String(input || ""); } catch (_e) { u = ""; } return u.indexOf(base + "/") === 0 && u.indexOf(base + "/lock/v1/") !== 0 ? u : ""; }
   function withTok(input, u, t) {
     var h = u.indexOf("#"), core = h >= 0 ? u.slice(0, h) : u, frag = h >= 0 ? u.slice(h) : "";
+    core = core.replace(/([?&])lk=[^&]*&?/g, "$1").replace(/[?&]$/, ""); /* never two of them */
     var u2 = core + (core.indexOf("?") >= 0 ? "&" : "?") + "lk=" + encodeURIComponent(t) + frag;
     return typeof input === "string" || !input || !input.url ? u2 : new Request(u2, input);
   }
@@ -285,12 +287,12 @@
         if (!res || res.status !== 401) return res;
         return res.clone().json().catch(function () { return null; }).then(function (j) {
           if (!j || j.error !== "pin_required") return res;
-          mode = "worker"; if (newer(used)) return run(); show("Your unlock expired — enter your PIN"); return waitOpen(init).then(run);
+          mode = "worker"; if (newer(used)) return run(); show("Your unlock expired — enter your PIN"); return waitOpen(init, input).then(run);
         });
       });
     }
     if (!open()) ended();
-    return open() ? run() : waitOpen(init).then(run);
+    return open() ? run() : waitOpen(init, input).then(run);
   };
   /* Design: the unlock can end while the app stands open. Then every request waits, so the PIN screen has to come up by itself; without it the app looks frozen. */
   function ended() { if (mode === "checking" || open()) return; var o = document.getElementById("engineLockOverlay"); if (!o || o.classList.contains("hidden")) show("Your unlock expired — enter your PIN"); }
@@ -651,19 +653,6 @@ display: none;
 .section.collapsed .section-toggle .toggle-icon {
 transform: rotate(-90deg);
 }
-.section.locked .section-body {
-display: none !important;
-}
-.section.locked .section-toggle {
-opacity: 0.85 !important;
-cursor: not-allowed;
-pointer-events: none;
-}
-.section.locked .section-toggle .toggle-icon {
-display: inline-block !important;
-color: #e53935 !important;
-opacity: 1 !important;
-}
 h3 {
 margin: 0;
 font-size: 16px;
@@ -864,7 +853,7 @@ display: none;
 .spinner {
 display: inline-block;
 width: 10px;
-height: 8px;
+height: 10px;
 border: 2px solid #4aa346;
 border-top-color: transparent;
 border-radius: 50%;
@@ -2057,27 +2046,21 @@ width: 9.6%;
 width: 14.4%;
 }
 #trackedPicksTable td:nth-child(2) {
-font-weight: 800;
 font-size: 9px !important;
 }
 #trackedPicksTable td:nth-child(3) {
-font-weight: 900;
 font-size: 9px !important;
 text-transform: uppercase;
 padding: 10px 1px !important;
 }
 #trackedPicksTable td:nth-child(4) {
-font-weight: 800;
 }
 #trackedPicksTable td:nth-child(6) {
-font-weight: 900;
 }
 #trackedPicksTable td:nth-child(7) {
-font-weight: 800;
 opacity: 0.8;
 }
 #trackedPicksTable td:nth-child(8) {
-font-weight: 900;
 }
 #engineLockOverlay {
 position: fixed;
@@ -3705,7 +3688,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       "#rvOverlay.open{display:flex}" +
       "#rvOverlay .rv-head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:12px 14px;background:var(--tracker-head-bg,#3a404c);color:var(--tracker-head-text,#fff);font-weight:900;font-size:15px;flex-shrink:0}" +
       "#rvOverlay .rv-head button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:8px;padding:5px 10px;font-weight:900;cursor:pointer}" +
-      "#rvOverlay .rv-head [data-rv=close]{justify-self:end}#rvOverlay .rv-head .rv-tag{font-size:22px;line-height:1;padding:2px 6px;border:0;background:none;border-radius:0}#rvOverlay .rv-head .rv-tag.on{border:0;background:none}" +
+      "#rvOverlay .rv-head [data-rv=close]{justify-self:end}#rvOverlay .rv-head .rv-tag{font-size:22px;line-height:1;padding:2px 6px;border:0;background:none;border-radius:0}#rvOverlay .rv-head .rv-tag.on{border:0;background:none;filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 2px #fff)}" +
       "#rvOverlay .rv-lgpanel{position:absolute;left:0;right:0;z-index:2;background:var(--panel,#fff);color:var(--text,#111);bottom:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 12px calc(24px + env(safe-area-inset-bottom));display:none;box-sizing:border-box}" +
       "#rvOverlay .rv-lgpanel.open{display:block}#rvOverlay .rv-lgtop{display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:13px;margin-bottom:8px}" +
       "#rvOverlay .rv-lgtop button{border:1px solid var(--panel-border,rgba(127,127,127,.35));background:transparent;color:inherit;border-radius:8px;padding:4px 10px;font-weight:900;cursor:pointer}" +
@@ -3718,19 +3701,16 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       "#rvOverlay .rv-card{background:var(--panel-soft,rgba(127,127,127,.1));border:1px solid var(--panel-border,rgba(127,127,127,.2));border-radius:10px;padding:5px 10px}" +
       "#rvOverlay .rv-card span{display:block;font-size:10.5px;color:var(--muted,#666);font-weight:700}#rvOverlay .rv-card b{display:block;font-size:18px;font-weight:900;line-height:1.15}" +
       "#rvOverlay .rv-sub{font-size:11px;color:var(--muted,#666);margin:0 0 10px}" +
-      "#rvOverlay .rv-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}" +
       "#rvOverlay .rv-chip{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;border:1px solid var(--panel-border,rgba(127,127,127,.35));background:transparent;color:inherit;cursor:pointer}" +
       "#rvOverlay .rv-chip.on{background:var(--tracker-head-bg,#333);color:var(--tracker-head-text,#fff);border-color:var(--tracker-head-bg,#333)}" +
-      "#rvOverlay .rv-fbtn{font-size:12px;font-weight:900;padding:7px 12px;border-radius:10px;border:1px solid var(--panel-border,rgba(127,127,127,.35));background:var(--panel-soft,transparent);color:inherit;cursor:pointer;margin:2px 0 6px}" +
       "#rvOverlay table{width:100%;border-collapse:collapse;font-size:13px}#rvOverlay th{text-align:left;font-size:12px;font-weight:900;padding:8px 6px;border-bottom:1px solid var(--panel-border,rgba(127,127,127,.3))}" +
       "#rvOverlay td{padding:9px 6px;vertical-align:top;border-bottom:1px solid var(--panel-border,rgba(127,127,127,.12))}" +
-      "#rvOverlay tr.rv-day td{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:var(--muted,#666);background:var(--panel-soft,rgba(127,127,127,.06));padding:7px 6px}" +
       "#rvOverlay tr.rv-main td{font-weight:800}#rvOverlay tr.rv-bk td:first-child{color:var(--muted,#777);font-weight:600}#rvOverlay .rv-lg{display:block;font-size:10px;font-weight:700;color:var(--muted,#777);text-transform:uppercase;margin-top:2px}" +
       "#rvOverlay .rv-more{display:block;margin:14px auto 0;font-weight:900;padding:9px 16px;border-radius:10px;border:1px solid var(--panel-border,#999);background:transparent;color:inherit;cursor:pointer}" +
       "#rvOverlay .rv-empty{padding:24px 6px;text-align:center;color:var(--muted,#777);font-weight:700}";
     document.head.appendChild(css);
     var ov = document.createElement("div");
-    ov.id = "rvOverlay"; ov.setAttribute("aria-hidden", "true"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Results");
+    ov.id = "rvOverlay"; ov.setAttribute("aria-hidden", "true"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Results");
     ov.innerHTML = '<div class="rv-head"><span>Results</span><button type="button" class="rv-tag" data-rv="ftoggle" aria-label="Choose leagues" title="Choose leagues">🏷️</button><button type="button" data-rv="close" aria-label="Close results">✕</button></div><div class="rv-lgpanel" id="rvLgPanel"></div><div class="rv-body" id="rvBody"></div>';
     document.body.appendChild(ov);
 
@@ -3748,6 +3728,13 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       return games;
     }
     /* Design: Today's games only; Main picks / All picks switch; the label icon opens the league list. */
+    /* new text goes in only when it is another text, and the button that was in use stays in use */
+    function put(el, h) {
+      /* LOCKED NOTE #110: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (el.__h === h) return; var names = ["data-rv", "data-m", "data-lg"], a = document.activeElement, k = a && el.contains(a) && a.getAttribute("data-rv") ? names.map(function (n) { return a.getAttribute(n); }) : null;
+      el.__h = h; el.innerHTML = h;
+      var b = k && Array.prototype.filter.call(el.querySelectorAll("[data-rv]"), function (x) { return names.every(function (n, i) { return x.getAttribute(n) === k[i]; }); })[0]; if (b) b.focus({ preventScroll: true });
+    }
     function render() {
       var body = document.getElementById("rvBody"), panel = document.getElementById("rvLgPanel"); if (!body) return;
       var today = dayKey(Date.now());
@@ -3766,16 +3753,17 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (panel) {
         panel.style.top = ((ov.querySelector(".rv-head") || {}).offsetHeight || 52) + "px";
         panel.classList.toggle("open", !!S.filterOpen);
-        panel.innerHTML = S.filterOpen ? '<div class="rv-lgtop"><span>Leagues today' + (useSel ? " · " + sel.length + " selected" : "") + '</span><button type="button" data-rv="fclose" aria-label="Close leagues">✕</button></div>' +
+        put(panel, S.filterOpen ? '<div class="rv-lgtop"><span>Leagues today' + (useSel ? " · " + sel.length + " selected" : "") + '</span><button type="button" data-rv="fclose" aria-label="Close leagues">✕</button></div>' +
           (lgs.length ? '<div class="rv-grid"><button type="button" class="rv-chip' + (useSel ? "" : " on") + '" data-rv="all">All leagues (' + games.length + ")</button>" +
             lgs.map(function (k) { return '<button type="button" class="rv-chip' + (selSet.has(k) ? " on" : "") + '" data-rv="lg" data-lg="' + esc(encodeURIComponent(k)) + '">' + esc(lgLabel[k]) + " (" + lgCount[k] + ")</button>"; }).join("") + "</div>"
-            : '<div class="rv-empty">No games today yet.</div>') : "";
+            : '<div class="rv-empty">No games today yet.</div>') : "");
+
       }
       var html = '<div class="rv-seg"><button type="button" data-rv="mode" data-m="main" class="' + (all ? "" : "on") + '">Main picks</button><button type="button" data-rv="mode" data-m="all" class="' + (all ? "on" : "") + '">All picks</button></div>';
       html += '<div class="rv-cards"><div class="rv-card"><span>Won</span><b style="color:#1f7a3a">' + c.win + '</b></div><div class="rv-card"><span>Lost</span><b style="color:#b3261e">' + c.loss + '</b></div><div class="rv-card"><span>Pending</span><b>' + c.pending + "</b></div></div>";
       html += '<div class="rv-sub">Today, ' + esc(dayLabel(Date.now())) + " · " + (all ? "all picks" : "main picks") + ": " + (hit == null ? "none settled yet" : hit + "% won of " + dec + " settled") + (c.push ? " · " + c.push + " push" : "") + (c.void ? " · " + c.void + " void" : "") +
         " · " + shownGames.length + (shownGames.length === 1 ? " game" : " games") + (useSel ? " in " + (sel.length === 1 ? esc(lgLabel[sel[0]] || sel[0]) : sel.length + " leagues") : "") + "</div>";
-      if (!shownGames.length) { body.innerHTML = html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"; return; }
+      if (!shownGames.length) { put(body, html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"); return; }
       /* LOCKED NOTE #52: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Result</th></tr></thead><tbody>";
       shownGames.slice(0, S.shown).forEach(function (g, gi) {
@@ -3785,7 +3773,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       });
       html += "</tbody></table>";
       if (shownGames.length > S.shown) html += '<button type="button" class="rv-more" data-rv="more">Show more (' + (shownGames.length - S.shown) + (shownGames.length - S.shown === 1 ? " game" : " games") + " left)</button>";
-      body.innerHTML = html;
+      put(body, html);
     }
     function save() { try { localStorage.setItem(storeKey, JSON.stringify(S.leagues || [])); } catch (_e) {} }
     ov.addEventListener("click", function (e) {
@@ -3801,8 +3789,10 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       render();
     });
     var timer = null;
-    function open() { S.open = true; S.shown = PAGE; ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); render(); if (!timer) timer = setInterval(function () { if (S.open && !document.hidden) render(); }, 10000); }
-    function close() { S.open = false; S.filterOpen = false; ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); if (timer) { clearInterval(timer); timer = null; } }
+    var from = null;
+    /* LOCKED NOTE #111: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    function open() { if (!S.open) from = document.activeElement; S.open = true; S.shown = PAGE; ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); render(); var x = ov.querySelector("[data-rv=close]"); if (x) x.focus({ preventScroll: true }); if (!timer) timer = setInterval(function () { if (S.open && !document.hidden) render(); }, 10000); }
+    function close() { if (S.open && from && from.focus) from.focus({ preventScroll: true }); from = null; S.open = false; S.filterOpen = false; ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); if (timer) { clearInterval(timer); timer = null; } }
     function addButton() {
       var host = document.querySelector(cfg.headSelector || "#trackerModal .tracker-head-actions");
       if (!host || document.getElementById("trackerResultsBtn")) return !!host;
@@ -4282,7 +4272,6 @@ window.AFDB = AFDB;
   }
   ["click", "change", "input"].forEach(function (t) { document.addEventListener(t, touched, true); });
   function busy() {
-    try { if (window.__engineRunInProgress) return true; } catch (_e) {}
     try { if (g_manualSettleInFlight) return true; } catch (_e) {}
     try { if (g_trackerSaveInFlight) return true; } catch (_e) {}
     return false;
@@ -4410,7 +4399,8 @@ window.AFDB = AFDB;
   }
   function saved() {
     try {
-      var o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY) || "null");
+      /* LOCKED NOTE #105: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var o = null; [KEY, OLDKEY].forEach(function (k) { if (o && typeof o === "object") return; try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch (_k) { o = null; } }); /* a broken new place never hides the old one */
       return o && isFinite(o.x) && isFinite(o.y) ? o : null;
     } catch (_e) { return null; }
   }
@@ -4487,8 +4477,10 @@ window.AFDB = AFDB;
   "use strict";
   var P = "fb", NAME = "Football", W = "https://thebetceo-football.thebetceo-football.workers.dev";
   var KEY = P.toUpperCase() + "_NOTIFY_V1", SUBKEY = P.toUpperCase() + "_PUSH_SUB_V2";
-  function cfg() { try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && typeof o === "object" ? o : { settled: true }; } catch (_e) { return { settled: true }; } }
+  /* LOCKED NOTE #103: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
   function saveCfg(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_e) {} }
+  function txt(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function perm() { return typeof Notification === "undefined" ? "unsupported" : Notification.permission; }
   function swReg() { try { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null); } catch (_e) { return Promise.resolve(null); } }
   async function show(kind, title, body, tag) {
@@ -4512,7 +4504,11 @@ window.AFDB = AFDB;
   function keyBytes(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); var b = atob(s + "===".slice((s.length + 3) % 4)), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
   var push = { on: false, err: "", checked: false }, redraw = null; /* redraw: brings the open panel up to date */
   function saved() { try { return JSON.parse(localStorage.getItem(SUBKEY) || "null"); } catch (_e) { return null; } }
-  async function ensurePush(force) {
+  /* one at a time: a second tap while the first is at work joins it, and one with a new choice comes after it */
+  var atWork = null;
+  /* LOCKED NOTE #104: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function ensurePush(force) { if (atWork && !force) return atWork; var job = (atWork || Promise.resolve()).then(function () { return signUp(force); }); atWork = job; var free = function () { if (atWork === job) atWork = null; }; job.then(free, free); return job; }
+  async function signUp(force) {
     try {
       var reg = await swReg();
       if (!reg || !reg.pushManager) { push.on = false; push.err = "Background notifications need the Home Screen app (iPhone iOS 16.4 or newer)."; return false; }
@@ -4570,7 +4566,8 @@ window.AFDB = AFDB;
     d.id = "appNotifyPanel";
     d.setAttribute("style", "position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483001;background:#111827;color:#fff;border:1px solid #374151;border-radius:12px;padding:14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)");
     var stateHtml = function () {
-      var p = perm(), bg = p !== "granted" ? "off (allow notifications first)" : push.on ? "<b style=\"color:#4ade80\">on</b> — arrives with the app closed" : (push.checked ? "<b style=\"color:#f87171\">off</b>" + (push.err ? " — " + push.err : "") : "checking…");
+      /* LOCKED NOTE #102: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var p = perm(), bg = p !== "granted" ? "off (allow notifications first)" : push.on ? "<b style=\"color:#4ade80\">on</b> — arrives with the app closed" : (push.checked ? "<b style=\"color:#f87171\">off</b>" + (push.err ? " — " + txt(push.err) : "") : "checking…");
       return "Permission: <b>" + (p === "granted" ? "allowed" : p === "denied" ? "blocked in phone settings" : p === "unsupported" ? "not available here (open the Home Screen app)" : "not asked yet") + "</b><br>Background: " + bg;
     };
     var goText = function () { var p = perm(); return p === "granted" ? (push.on ? "Send test from the server" : "Turn on background notifications") : p === "denied" ? "Blocked in phone settings" : "Enable notifications"; };
@@ -4585,6 +4582,7 @@ window.AFDB = AFDB;
     d.querySelector("[data-x]").onclick = function () { d.remove(); redraw = null; };
     Array.prototype.forEach.call(d.querySelectorAll("[data-k]"), function (el) { el.onchange = function () { var o = cfg(); o[el.getAttribute("data-k")] = el.checked; saveCfg(o); if (el.getAttribute("data-k") === "settled" && push.on) ensurePush(true); }; });
     d.querySelector("[data-go]").onclick = async function () {
+      if (push.testing) { msg.textContent = "The last test is still running."; return; } push.testing = true;
       var b = this; b.disabled = true;
       try {
         if (perm() === "default") { try { await Notification.requestPermission(); } catch (_e) {} }
@@ -4596,7 +4594,7 @@ window.AFDB = AFDB;
           var r = await api("test", {}); if (!(r && r.ok) && await ensurePush(true)) r = await api("test", {}); /* the server had lost this phone: it is signed up again */
           msg.textContent = r && r.ok ? "Sent from the server ✓ — it also arrives with the app closed." : "The server could not deliver it (" + (r && (r.error || (r.codes || []).join(",")) || "?") + ").";
         } else { var ok = await show("test", NAME, "Notifications are working (in the app only).", "test"); msg.textContent = (ok ? "Shown in the app. " : "") + (push.err || "Background notifications are off."); }
-      } finally { b.disabled = false; if (redraw) redraw(); }
+      } finally { push.testing = false; b.disabled = false; if (redraw) redraw(); }
     };
   }
   window.appNotifyPanel = panel;

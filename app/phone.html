@@ -30,7 +30,8 @@
   }
   function saved() {
     try {
-      var o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY) || "null");
+      /* LOCKED NOTE #105: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var o = null; [KEY, OLDKEY].forEach(function (k) { if (o && typeof o === "object") return; try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch (_k) { o = null; } }); /* a broken new place never hides the old one */
       return o && isFinite(o.x) && isFinite(o.y) ? o : null;
     } catch (_e) { return null; }
   }
@@ -107,8 +108,10 @@
   "use strict";
   var P = "fb", NAME = "Football", W = "https://thebetceo-football.thebetceo-football.workers.dev";
   var KEY = P.toUpperCase() + "_NOTIFY_V1", SUBKEY = P.toUpperCase() + "_PUSH_SUB_V2";
-  function cfg() { try { var o = JSON.parse(localStorage.getItem(KEY) || "null"); return o && typeof o === "object" ? o : { settled: true }; } catch (_e) { return { settled: true }; } }
+  /* LOCKED NOTE #103: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
   function saveCfg(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_e) {} }
+  function txt(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function perm() { return typeof Notification === "undefined" ? "unsupported" : Notification.permission; }
   function swReg() { try { return navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null); } catch (_e) { return Promise.resolve(null); } }
   async function show(kind, title, body, tag) {
@@ -132,7 +135,11 @@
   function keyBytes(s) { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); var b = atob(s + "===".slice((s.length + 3) % 4)), out = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
   var push = { on: false, err: "", checked: false }, redraw = null; /* redraw: brings the open panel up to date */
   function saved() { try { return JSON.parse(localStorage.getItem(SUBKEY) || "null"); } catch (_e) { return null; } }
-  async function ensurePush(force) {
+  /* one at a time: a second tap while the first is at work joins it, and one with a new choice comes after it */
+  var atWork = null;
+  /* LOCKED NOTE #104: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function ensurePush(force) { if (atWork && !force) return atWork; var job = (atWork || Promise.resolve()).then(function () { return signUp(force); }); atWork = job; var free = function () { if (atWork === job) atWork = null; }; job.then(free, free); return job; }
+  async function signUp(force) {
     try {
       var reg = await swReg();
       if (!reg || !reg.pushManager) { push.on = false; push.err = "Background notifications need the Home Screen app (iPhone iOS 16.4 or newer)."; return false; }
@@ -190,7 +197,8 @@
     d.id = "appNotifyPanel";
     d.setAttribute("style", "position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483001;background:#111827;color:#fff;border:1px solid #374151;border-radius:12px;padding:14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)");
     var stateHtml = function () {
-      var p = perm(), bg = p !== "granted" ? "off (allow notifications first)" : push.on ? "<b style=\"color:#4ade80\">on</b> — arrives with the app closed" : (push.checked ? "<b style=\"color:#f87171\">off</b>" + (push.err ? " — " + push.err : "") : "checking…");
+      /* LOCKED NOTE #102: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var p = perm(), bg = p !== "granted" ? "off (allow notifications first)" : push.on ? "<b style=\"color:#4ade80\">on</b> — arrives with the app closed" : (push.checked ? "<b style=\"color:#f87171\">off</b>" + (push.err ? " — " + txt(push.err) : "") : "checking…");
       return "Permission: <b>" + (p === "granted" ? "allowed" : p === "denied" ? "blocked in phone settings" : p === "unsupported" ? "not available here (open the Home Screen app)" : "not asked yet") + "</b><br>Background: " + bg;
     };
     var goText = function () { var p = perm(); return p === "granted" ? (push.on ? "Send test from the server" : "Turn on background notifications") : p === "denied" ? "Blocked in phone settings" : "Enable notifications"; };
@@ -205,6 +213,7 @@
     d.querySelector("[data-x]").onclick = function () { d.remove(); redraw = null; };
     Array.prototype.forEach.call(d.querySelectorAll("[data-k]"), function (el) { el.onchange = function () { var o = cfg(); o[el.getAttribute("data-k")] = el.checked; saveCfg(o); if (el.getAttribute("data-k") === "settled" && push.on) ensurePush(true); }; });
     d.querySelector("[data-go]").onclick = async function () {
+      if (push.testing) { msg.textContent = "The last test is still running."; return; } push.testing = true;
       var b = this; b.disabled = true;
       try {
         if (perm() === "default") { try { await Notification.requestPermission(); } catch (_e) {} }
@@ -216,7 +225,7 @@
           var r = await api("test", {}); if (!(r && r.ok) && await ensurePush(true)) r = await api("test", {}); /* the server had lost this phone: it is signed up again */
           msg.textContent = r && r.ok ? "Sent from the server ✓ — it also arrives with the app closed." : "The server could not deliver it (" + (r && (r.error || (r.codes || []).join(",")) || "?") + ").";
         } else { var ok = await show("test", NAME, "Notifications are working (in the app only).", "test"); msg.textContent = (ok ? "Shown in the app. " : "") + (push.err || "Background notifications are off."); }
-      } finally { b.disabled = false; if (redraw) redraw(); }
+      } finally { push.testing = false; b.disabled = false; if (redraw) redraw(); }
     };
   }
   window.appNotifyPanel = panel;

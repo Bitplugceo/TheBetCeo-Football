@@ -295,19 +295,6 @@ display: none;
 .section.collapsed .section-toggle .toggle-icon {
 transform: rotate(-90deg);
 }
-.section.locked .section-body {
-display: none !important;
-}
-.section.locked .section-toggle {
-opacity: 0.85 !important;
-cursor: not-allowed;
-pointer-events: none;
-}
-.section.locked .section-toggle .toggle-icon {
-display: inline-block !important;
-color: #e53935 !important;
-opacity: 1 !important;
-}
 h3 {
 margin: 0;
 font-size: 16px;
@@ -508,7 +495,7 @@ display: none;
 .spinner {
 display: inline-block;
 width: 10px;
-height: 8px;
+height: 10px;
 border: 2px solid #4aa346;
 border-top-color: transparent;
 border-radius: 50%;
@@ -1701,27 +1688,21 @@ width: 9.6%;
 width: 14.4%;
 }
 #trackedPicksTable td:nth-child(2) {
-font-weight: 800;
 font-size: 9px !important;
 }
 #trackedPicksTable td:nth-child(3) {
-font-weight: 900;
 font-size: 9px !important;
 text-transform: uppercase;
 padding: 10px 1px !important;
 }
 #trackedPicksTable td:nth-child(4) {
-font-weight: 800;
 }
 #trackedPicksTable td:nth-child(6) {
-font-weight: 900;
 }
 #trackedPicksTable td:nth-child(7) {
-font-weight: 800;
 opacity: 0.8;
 }
 #trackedPicksTable td:nth-child(8) {
-font-weight: 900;
 }
 #engineLockOverlay {
 position: fixed;

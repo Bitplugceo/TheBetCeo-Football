@@ -114,7 +114,7 @@ test("the button loads the new version at once", async () => {
   r.sandbox.document.made[0].onclick(); assert.equal(r.reloads, 1);
 });
 test("a run or a save that is busy is never cut off", async () => {
-  for (const k of ["__engineRunInProgress", "g_manualSettleInFlight", "g_trackerSaveInFlight"]) {
+  for (const k of ["g_manualSettleInFlight", "g_trackerSaveInFlight"]) {
     const r = run({ changed: true }); r.sandbox[k] = true; await r.sandbox.window.__refreshOnOpen.check("open"); await tick(); assert.equal(r.reloads, 0, k);
   }
 });
