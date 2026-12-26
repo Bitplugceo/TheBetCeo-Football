@@ -1,6 +1,6 @@
 /* Design: One look at the sources, started by hand. It stores nothing and prints names, numbers and counts, never a price or a key. Every market number,
    status number and name in worker/lines-sport.js was read with it, none was guessed.
-   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] [ways] */
+   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] [ways] [past] */
 const rest = (ms) => new Promise((r) => setTimeout(r, ms)), what = process.argv.slice(2), on = (k) => !what.length || what.includes(k), top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + " " + v).join("; ");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 async function get(url, headers = {}) { const r = await fetch(url, { headers: Object.assign({ Accept: "application/json" }, headers), signal: AbortSignal.timeout(30000) }), text = await r.text(); let js = null; try { js = JSON.parse(text); } catch (_e) { /* shown as it came */ } return { status: r.status, size: text.length, js, head: text.replace(/\s+/g, " ").slice(0, 160) }; }
@@ -63,4 +63,12 @@ async function radar() {
   }
   console.log("status: " + top(status, 30)); console.log("periods by status: " + top(periods, 40));
 }
-for (const [k, f] of [["sporty", sporty], ["soon", soon], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }
+/* does the list of games reach back for years? The team ratings need the past; asked only by its name */
+async function past() {
+  const { packScores } = await import("./lines-core.mjs"); if (!what.includes("past")) return;
+  for (const d of ["2021-08-28", "2022-10-15", "2023-05-06", "2024-11-30", "2026-06-20", "2026-12-20"]) {
+    const t = Date.now(), r = await get("https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/sport_matches/1/" + d + "/1"), p = packScores(r.js, d, Date.now()), g = (p && p.g) || []; await rest(900);
+    console.log(d + ": status " + r.status + ", " + r.size + " characters in " + (Date.now() - t - 900) + " ms, " + g.length + " games, with a score after ninety minutes " + g.filter((x) => x.n.ft).length + ", with both team numbers " + g.filter((x) => x.hi && x.ai).length + ", with a league number " + g.filter((x) => x.li).length + ", leagues " + new Set(g.map((x) => x.li)).size + (g.length ? "" : "; " + r.head));
+  }
+}
+for (const [k, f] of [["past", past], ["sporty", sporty], ["soon", soon], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }

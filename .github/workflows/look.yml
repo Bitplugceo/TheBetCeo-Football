@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: "sporty, soon, cloudbet, radar (empty: all)"
+        description: "sporty, soon, cloudbet, radar, past (empty: all but past)"
         default: ""
   push:
     branches: [main]
