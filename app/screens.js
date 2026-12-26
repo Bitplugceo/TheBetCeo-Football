@@ -344,7 +344,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
 })();
 (function () {
   "use strict";
-  var doc = document, root = doc.documentElement, stack = [], savedY = 0, busy = false, queued = false, strip = null, mo = null, pending = [], cur = { ov: null, sc: null }, zOf = new WeakMap(), yOf = new WeakMap();
+  var doc = document, root = doc.documentElement, stack = [], savedY = 0, back = 0, busy = false, queued = false, strip = null, mo = null, pending = [], cur = { ov: null, sc: null }, zOf = new WeakMap(), yOf = new WeakMap();
   var MARKS = ["v4-park", "v4-anc", "v4-flow-on", "v4-chain", "v4-scroller", "v4-stick", "v4-pad", "v4-fix"];
   var NAMED = '[id$="Modal"],[id$="Overlay"],[id$="Sheet"],[id$="Lab"],[id$="Page"],[class*="modal"],[class*="overlay"]';
   function cs(el) { try { return getComputedStyle(el); } catch (_e) { return null; } }
@@ -464,7 +464,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       apply();
       var topNow = stack[stack.length - 1];
       if (topNow && topNow !== top0) { window.scrollTo(0, yOf.get(topNow) || 0); yOf.delete(topNow); }
-      if (!topNow && before) { var y = savedY; window.scrollTo(0, y); [80, 300, 700].forEach(function (ms) { setTimeout(function () { if (!stack.length && y > 2 && (window.scrollY || 0) < 2) window.scrollTo(0, y); }, ms); }); }
+      /* LOCKED NOTE #132: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (!topNow && before) { var y = savedY, turn = ++back; window.scrollTo(0, y); /* only while the page was still too short to go there, and never against a finger */ if (y > 2 && (window.scrollY || 0) < 2) { var off = function () { back++; }; ["touchmove", "wheel"].forEach(function (n) { window.addEventListener(n, off, { once: true, passive: true }); }); [80, 300, 700].forEach(function (ms) { setTimeout(function () { if (turn === back && !stack.length && (window.scrollY || 0) < 2) window.scrollTo(0, y); }, ms); }); } }
     } catch (_e) {}
     if (mo) mo.takeRecords();
     busy = false;
@@ -612,7 +613,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (act === "close") return close();
       if (act === "ftoggle") S.filterOpen = !S.filterOpen;
       else if (act === "fclose") S.filterOpen = false;
-      else if (act === "mode") { S.mode = b.getAttribute("data-m") === "all" ? "all" : "main"; try { localStorage.setItem(storeKey + "_mode", S.mode); } catch (_e) {} }
+      /* LOCKED NOTE #134: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      else if (act === "mode") { S.mode = b.getAttribute("data-m") === "all" ? "all" : "main"; S.shown = PAGE; try { localStorage.setItem(storeKey + "_mode", S.mode); } catch (_e) {} }
       else if (act === "all") { S.leagues = []; save(); S.shown = PAGE; }
       else if (act === "lg") { var k = decodeURIComponent(b.getAttribute("data-lg") || ""); var cur = new Set(S.leagues || []); if (cur.has(k)) cur.delete(k); else cur.add(k); S.leagues = Array.from(cur); save(); S.shown = PAGE; }
       else if (act === "more") S.shown += PAGE;

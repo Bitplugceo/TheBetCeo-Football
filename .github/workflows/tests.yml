@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Install a headless browser
-        run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
+        run: npm i --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps chromium
       - name: The app
         run: node tests/page.test.mjs
       - name: Opening the app loads it once, a chosen match stays

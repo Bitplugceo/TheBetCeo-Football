@@ -1447,5 +1447,93 @@
    "if (h && h.ok === true && Number(h.used) >= 0 && h.day ==="
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 132,
+  "title": "Audit issue 1086: the page after a screen is closed",
+  "was": "After closing a window, the page can jump down again if you scroll up within a second.",
+  "now": "It is moved again only while it was still too short, and never against a finger.",
+  "file": "app/screens.js",
+  "has": [
+   "var y = savedY, turn = ++back; window.scrollTo(0, y);"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 133,
+  "title": "Audit issue 1088: the last steps of the raid",
+  "was": "In Military Raid, two saving steps can run at once when one takes more than 4 seconds.",
+  "now": "They never run side by side, also when one is slow.",
+  "file": "shared/raid.js",
+  "has": [
+   "line = line.then(function () { return step(one); });"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 134,
+  "title": "Audit issue 1090: Main and All in the results",
+  "was": "Results: when you switch between main and all picks, the longer list stays open.",
+  "now": "Another view starts at its first page.",
+  "file": "app/screens.js",
+  "has": [
+   "=== \"all\" ? \"all\" : \"main\"; S.shown = PAGE;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 135,
+  "title": "Audit issue 1208: the key that can start jobs",
+  "was": "The GitHub key of a run is also open to later steps of the same run.",
+  "now": "Only the steps that need it have it; the private brain never sees it.",
+  "file": ".github/workflows/clock.yml",
+  "has": [
+   "persist-credentials: false"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 136,
+  "title": "Audit issue 1213: the version of Playwright",
+  "was": "The test browser is not fixed to one version.",
+  "now": "It is one fixed version.",
+  "file": ".github/workflows/tests.yml",
+  "has": [
+   "playwright@1.66.1"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 137,
+  "title": "Audit issue 1218: the beginning of an HTML note inside a script file",
+  "was": "The build does not refuse a rare text that would break the page.",
+  "now": "The build refuses it; it could swallow what follows.",
+  "file": "tools/build.mjs",
+  "has": [
+   ".replace(/<!--/g, \"<\\\\!--\")"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 138,
+  "title": "Audit issue 1222: a run without a time, or dated tomorrow",
+  "was": "A broken date from GitHub could keep a job from starting.",
+  "now": "It holds no late job back.",
+  "file": "tools/clock.mjs",
+  "has": [
+   "Date.parse(r.created_at) - now < 5 * 60e3);"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 139,
+  "title": "Audit issue 1244: the words in the table that can be tapped",
+  "was": "The settle and delete signs can not be reached with a keyboard.",
+  "now": "They can be reached with keys too.",
+  "file": "shared/table-view.js",
+  "has": [
+   "e.target.matches(\".tracker-disp-toggle,.tracker-custom-settle-btn"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]

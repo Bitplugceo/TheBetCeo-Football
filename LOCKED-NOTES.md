@@ -789,3 +789,51 @@ Before: A damaged usage number could pause the background work for a short while
 Now: It is only used when it is a real count of today.  
 Where: `worker/usage.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#132 Audit issue 1086: the page after a screen is closed**  
+Before: After closing a window, the page can jump down again if you scroll up within a second.  
+Now: It is moved again only while it was still too short, and never against a finger.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#133 Audit issue 1088: the last steps of the raid**  
+Before: In Military Raid, two saving steps can run at once when one takes more than 4 seconds.  
+Now: They never run side by side, also when one is slow.  
+Where: `shared/raid.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#134 Audit issue 1090: Main and All in the results**  
+Before: Results: when you switch between main and all picks, the longer list stays open.  
+Now: Another view starts at its first page.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#135 Audit issue 1208: the key that can start jobs**  
+Before: The GitHub key of a run is also open to later steps of the same run.  
+Now: Only the steps that need it have it; the private brain never sees it.  
+Where: `.github/workflows/clock.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#136 Audit issue 1213: the version of Playwright**  
+Before: The test browser is not fixed to one version.  
+Now: It is one fixed version.  
+Where: `.github/workflows/tests.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#137 Audit issue 1218: the beginning of an HTML note inside a script file**  
+Before: The build does not refuse a rare text that would break the page.  
+Now: The build refuses it; it could swallow what follows.  
+Where: `tools/build.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#138 Audit issue 1222: a run without a time, or dated tomorrow**  
+Before: A broken date from GitHub could keep a job from starting.  
+Now: It holds no late job back.  
+Where: `tools/clock.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#139 Audit issue 1244: the words in the table that can be tapped**  
+Before: The settle and delete signs can not be reached with a keyboard.  
+Now: They can be reached with keys too.  
+Where: `shared/table-view.js`  
+Behaviour test: `tests/list-fixes.test.mjs`

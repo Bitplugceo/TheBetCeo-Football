@@ -21,13 +21,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      GH_TOKEN: ${{ github.token }}
       CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       R2_BUCKET: thebetceo-football
     steps:
       - name: One run an hour
         id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           echo "T0=$(date +%s)" >> "$GITHUB_ENV"
           # until the owner has saved the Cloudflare keys there is nothing to do, and the clock does not start itself again
@@ -40,17 +41,23 @@ jobs:
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$N" != "0" ]; then echo "skip=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
         if: steps.guard.outputs.skip != '1'
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.guard.outputs.skip != '1'
         with:
           node-version: 22
       - name: Keep the timer switched on (GitHub stops it after 60 days without a change in the repository)
         if: steps.guard.outputs.skip != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh workflow enable clock.yml || true
       - name: Start every job that is late
         id: late
         if: steps.guard.outputs.skip != '1'
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node tools/clock.mjs
       - name: Fold the recorded prices and the results (storage and Sportradar only)
         id: lines
@@ -66,6 +73,8 @@ jobs:
         run: node tools/engine-job.mjs --write
       - name: Start the next hour
         if: always() && steps.guard.outputs.skip != '1' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           W=$(( ${T0:-0} + 3600 - $(date +%s) )); if [ "$W" -gt 0 ]; then sleep "$W"; fi
           gh workflow run clock.yml -R "$GITHUB_REPOSITORY" --ref main || echo "could not start the next hour (the timer will)"

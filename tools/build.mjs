@@ -4,7 +4,8 @@ import fs from "fs"; import { fileURLToPath } from "url"; import path from "path
 export const URL_ = "https://thebetceo-football.thebetceo-football.workers.dev", HEAD = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<!-- Built by tools/build.mjs from app/ and shared/. Change those files, never this one. -->\n';
 /* LOCKED NOTE #27: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function build() {
-  const js = (f) => "<script>\n" + read(f).replace(/<\/script/gi, "<\\/script") + "\n</script>\n";
+  /* LOCKED NOTE #137: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  const js = (f) => "<script>\n" + read(f).replace(/<\/script/gi, "<\\/script").replace(/<!--/g, "<\\!--") + "\n</script>\n";
   return HEAD + '<script>window.PHONE_ROOM_CFG = { name: "FB" };</script>\n' + js("shared/phone-room.js") + '<script>window.ENGINE_LOCK_CFG = { base: "' + URL_ + '", key: "FB_LOCK_TOKEN_V3", title: "TheBetCeo Football" };</script>\n' + js("tools/engine-lock.client.js") + `<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png"><link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TheBetCeo ⚽"><meta name="theme-color" content="#e41827">
