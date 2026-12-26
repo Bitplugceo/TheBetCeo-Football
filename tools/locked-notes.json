@@ -1243,10 +1243,10 @@
   "n": 113,
   "title": "Audit issue 451: the count of server requests at midnight",
   "was": "The use of the server shown just after midnight can be of the day before, for 5 minutes at most.",
-  "now": "The count of yesterday is not shown for today.",
+  "now": "The count of yesterday is not shown for today. (Since 26 Dec 2026 it must also be a real count, issue 1045.)",
   "file": "worker/usage.js",
   "has": [
-   "if (h.day === new Date().toISOString().slice(0, 10)) return"
+   "if (h && h.ok === true && Number(h.used) >= 0 && h.day === new Date().toISOString().slice(0, 10)) return"
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -1412,6 +1412,39 @@
   "file": ".github/workflows/clock.yml",
   "has": [
    "gh workflow run clock.yml -R \"$GITHUB_REPOSITORY\" --ref main"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 129,
+  "title": "Audit issue 719: the rule about the marks in the code",
+  "was": "Your rules say the code carries a mark for each locked note. Many notes have no mark at the place.",
+  "now": "It says which notes have none.",
+  "file": "AGENTS.md",
+  "has": [
+   "have no mark, and the note itself names their file."
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 130,
+  "title": "Audit issue 1033: a notice when every phone has it switched off",
+  "was": "The message log shows a message that was sent to nobody.",
+  "now": "Nothing is written down as sent.",
+  "file": "worker/push.js",
+  "has": [
+   "/* every phone has this kind switched off: nothing was sent, so nothing is written down */"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 131,
+  "title": "Audit issue 1045: the stored count of server requests",
+  "was": "A damaged usage number could pause the background work for a short while.",
+  "now": "It is only used when it is a real count of today.",
+  "file": "worker/usage.js",
+  "has": [
+   "if (h && h.ok === true && Number(h.used) >= 0 && h.day ==="
   ],
   "test": "tests/list-fixes.test.mjs"
  }

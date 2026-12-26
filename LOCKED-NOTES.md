@@ -678,7 +678,7 @@ Behaviour test: `tests/list-fixes.test.mjs`
 
 **#113 Audit issue 451: the count of server requests at midnight**  
 Before: The use of the server shown just after midnight can be of the day before, for 5 minutes at most.  
-Now: The count of yesterday is not shown for today.  
+Now: The count of yesterday is not shown for today. (Since 26 Dec 2026 it must also be a real count, issue 1045.)  
 Where: `worker/usage.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
 
@@ -770,4 +770,22 @@ Behaviour test: `tests/list-fixes.test.mjs`
 Before: If fetching the code fails, the clock can not start its next hour. The background run starts it then.  
 Now: It names its repository and works.  
 Where: `.github/workflows/clock.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#129 Audit issue 719: the rule about the marks in the code**  
+Before: Your rules say the code carries a mark for each locked note. Many notes have no mark at the place.  
+Now: It says which notes have none.  
+Where: `AGENTS.md`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#130 Audit issue 1033: a notice when every phone has it switched off**  
+Before: The message log shows a message that was sent to nobody.  
+Now: Nothing is written down as sent.  
+Where: `worker/push.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#131 Audit issue 1045: the stored count of server requests**  
+Before: A damaged usage number could pause the background work for a short while.  
+Now: It is only used when it is a real count of today.  
+Where: `worker/usage.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
