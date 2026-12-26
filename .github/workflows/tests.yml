@@ -23,7 +23,7 @@ jobs:
       - name: The app refreshes itself on open
         run: node tests/refresh-on-open.test.mjs
       - name: The app file (saved copy, full phone, no connection)
-        run: node tests/app-light-open.test.mjs
+        run: node tests/app-light-open.test.mjs && node tests/list-fixes.test.mjs
       - name: The page is the newest build
         run: node tools/build.mjs --check
       - name: Locked notes
