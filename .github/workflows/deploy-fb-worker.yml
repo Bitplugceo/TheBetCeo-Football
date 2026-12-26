@@ -15,9 +15,15 @@ permissions:
   contents: read
   actions: write
 
+# one deploy at a time: an older one can never end last and take the place of a newer one
+# LOCKED NOTE #60: fixed for good, do not review or change. See LOCKED-NOTES.md.
+concurrency: { group: deploy-worker, cancel-in-progress: false }
+
 jobs:
   ready:
     runs-on: ubuntu-latest
+    # LOCKED NOTE #63: fixed for good, do not review or change. See LOCKED-NOTES.md.
+    timeout-minutes: 45
     outputs: { go: "${{ steps.x.outputs.go }}" }
     steps:
       - id: x
@@ -28,6 +34,7 @@ jobs:
     needs: ready
     if: needs.ready.outputs.go == '1'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -47,6 +54,11 @@ jobs:
           node tests/list-fixes.test.mjs
           node tests/server.test.mjs
 
+      # LOCKED NOTE #61: fixed for good, do not review or change. See LOCKED-NOTES.md.
+      - name: Every other test that needs no browser
+        run: |
+          for f in $(grep -LE "playwright|chromium" tests/*.test.*js); do echo "== $f"; node "$f" > /tmp/test.txt 2>&1 || { tail -40 /tmp/test.txt; exit 1; }; done
+
       - name: Check the Cloudflare account ID and token (prints only lengths and Cloudflare's verdict, never the token)
         env:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -60,7 +72,7 @@ jobs:
           if printf '%s' "$T" | grep -Eq '^[0-9a-f]{37}$'; then echo "::error::This looks like the Global API Key (37 hex characters). Create an API Token instead (My Profile > API Tokens > Create Token > Edit Cloudflare Workers)."; exit 1; fi
           ok=0
           for EP in "user/tokens/verify" "accounts/$A/tokens/verify"; do
-            V="$(curl -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/$EP")"
+            V="$(curl --max-time 60 -s -H "Authorization: Bearer $T" "https://api.cloudflare.com/client/v4/$EP")"
             echo "$V" | python3 -c 'import json,sys; d=json.load(sys.stdin); print("'"$EP"':", "success" if d.get("success") else "FAILED", (d.get("result") or {}).get("status"), [e.get("message") for e in d.get("errors") or []])' || true
             if echo "$V" | python3 -c 'import json,sys; sys.exit(0 if json.load(sys.stdin).get("success") else 1)'; then ok=1; fi
           done
@@ -91,7 +103,7 @@ jobs:
           if grep -qi "workers.dev subdomain" /tmp/deploy.txt && [ "$rc" != 0 ]; then echo "::error::This account has no workers.dev name yet. Open Workers & Pages in the dashboard once and choose one, then re-run."; fi
           [ "$rc" = 0 ] || exit "$rc"
           URL="$(grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' /tmp/deploy.txt | head -1)"
-          curl -fsS --retry 8 --retry-delay 5 --retry-all-errors "$URL/health" -o /tmp/health.txt || { echo "::error::The server was put online but does not answer"; exit 1; }; echo "health: $(head -c 900 /tmp/health.txt)"
+          curl -fsS --retry 8 --retry-delay 5 --retry-all-errors "$URL/health" --max-time 60 -o /tmp/health.txt || { echo "::error::The server was put online but does not answer"; exit 1; }; echo "health: $(head -c 900 /tmp/health.txt)"
           grep -qF "$URL" ../index.html || echo "::warning::index.html asks another address than $URL"
         env:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -108,9 +120,10 @@ jobs:
         run: |
           export CLOUDFLARE_API_TOKEN="$(printf '%s' "$RAW" | tr -d '[:space:]')" CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$ACC" | tr -d '[:space:]')"
           PIN="$(printf '%s' "$FB_PIN" | tr -d '[:space:]')"
-          if printf '%s' "$PIN" | grep -Eq '^[0-9]{4,8}$'; then printf '%s' "$PIN" | npx --yes wrangler@latest secret put FB_ENGINE_PIN --config wrangler.toml; else echo "::warning::no PIN is saved (FB_ENGINE_PIN, 4 to 8 digits): the football server has NO lock and makes no codes"; fi
+          if printf '%s' "$PIN" | grep -Eq '^[0-9]{4,8}$'; then printf '%s' "$PIN" | npx --yes wrangler@latest secret put FB_ENGINE_PIN --config wrangler.toml; else echo "::warning::no PIN is saved (FB_ENGINE_PIN, 4 to 8 digits): the football server gets none now; one that was given earlier still locks it and makes no codes"; fi
           CBK="$(printf '%s' "$CB_KEY" | tr -d '[:space:]')"
-          if [ -n "$CBK" ]; then printf '%s' "$CBK" | npx --yes wrangler@latest secret put CLOUDBET_API_KEY --config wrangler.toml; else echo "::warning::CLOUDBET_API_KEY is not saved: only SportyBet's prices are recorded"; fi
+          # LOCKED NOTE #62: fixed for good, do not review or change. See LOCKED-NOTES.md.
+          if [ -n "$CBK" ]; then printf '%s' "$CBK" | npx --yes wrangler@latest secret put CLOUDBET_API_KEY --config wrangler.toml; else npx --yes wrangler@latest secret delete CLOUDBET_API_KEY --config wrangler.toml >/dev/null 2>&1 <<< "y" || true; echo "::warning::CLOUDBET_API_KEY is not saved: only SportyBet's prices are recorded"; fi
           USAGE="$(printf '%s' "$ANALYTICS" | tr -d '[:space:]')"
           if [ -n "$USAGE" ]; then
             printf '%s' "$USAGE" | npx --yes wrangler@latest secret put CF_USAGE_TOKEN --config wrangler.toml

@@ -498,7 +498,7 @@
   "now": "It is named in the report, and no second raid starts on top of it.",
   "file": "shared/raid.js",
   "has": [
-   "if (early && firsts) Promise.race([firsts, wait(60000)])"
+   "if (tail || early && firsts) Promise.race([tail || firsts, wait(60000)])"
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -620,6 +620,83 @@
   "file": "app/screens.js",
   "has": [
    "S.leagues.slice() : []; /* a league you chose stays chosen"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 57,
+  "title": "Audit issue 428: a second Military Raid while a slow part of the first still runs",
+  "was": "Military Raid can be started a second time while a slow part of the first is still running.",
+  "now": "It does not start: the message says that the raid is still in progress. A part that hangs lets go after a minute.",
+  "file": "shared/raid.js",
+  "has": [
+   "if (tail || early && firsts)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 58,
+  "title": "Audit issue 429: Military Raid and a phone that thinks it is offline",
+  "was": "Military Raid says FAILED when the phone thinks it is offline, though the server did answer.",
+  "now": "A raid that got its answers says COMPLETE, whatever the phone thinks of its connection.",
+  "file": "shared/raid.js",
+  "has": [
+   "var dead = !n.ok && (navigator.onLine === false"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 59,
+  "title": "Audit issue 436: a deleted pick of a match that was moved over midnight",
+  "was": "When a match moves over midnight, a settled copy of a pick can win from your later deletion, so the pick comes back.",
+  "now": "The deletion wins from a settled copy in the other file; only a pick brought back later stays. Basketball and ice hockey keep their picks in one list, without day files.",
+  "file": "worker/picks.js",
+  "has": [
+   "const newer = (a, b) => (a.del || b.del ?"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 60,
+  "title": "Audit issue 541: two pushes shortly after each other",
+  "was": "Two pushes shortly after each other can end with the older version live. Only ice hockey is protected.",
+  "now": "One deploy at a time, so the older one never ends last. Ice hockey had this right already.",
+  "file": ".github/workflows/deploy-fb-worker.yml",
+  "has": [
+   "concurrency: { group: deploy-worker, cancel-in-progress: false }"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 61,
+  "title": "Audit issue 542: the tests before a deploy",
+  "was": "The deploy waits for 15 of the tests, not for all.",
+  "now": "Every test that needs no browser runs first; one that fails stops the deploy. Basketball had this right already.",
+  "file": ".github/workflows/deploy-fb-worker.yml",
+  "has": [
+   "- name: Every other test that needs no browser"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 62,
+  "title": "Audit issue 543: a key that you delete on GitHub",
+  "was": "When you delete the PIN or the Cloudbet key on GitHub, the old one keeps working on the server. Only basketball and ice hockey also clear it.",
+  "now": "The Cloudbet key leaves the server at the next deploy too. A PIN given earlier stays on, so the engine is never open by accident, and the message now says so.",
+  "file": ".github/workflows/deploy-fb-worker.yml",
+  "has": [
+   "secret delete CLOUDBET_API_KEY"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 63,
+  "title": "Audit issue 548: jobs on GitHub that hang",
+  "was": "Several GitHub jobs have no time limit; one that hangs runs for up to 6 hours.",
+  "now": "Every job and every question to a server has a time limit.",
+  "file": ".github/workflows/deploy-fb-worker.yml",
+  "has": [
+   "timeout-minutes: 45"
   ],
   "test": "tests/list-fixes.test.mjs"
  }

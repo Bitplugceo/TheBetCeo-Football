@@ -339,3 +339,45 @@ Before: In Results: choose only ATP, and on a day without ATP it shows all leagu
 Now: They stay chosen on a day without their games.  
 Where: `app/screens.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#57 Audit issue 428: a second Military Raid while a slow part of the first still runs**  
+Before: Military Raid can be started a second time while a slow part of the first is still running.  
+Now: It does not start: the message says that the raid is still in progress. A part that hangs lets go after a minute.  
+Where: `shared/raid.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#58 Audit issue 429: Military Raid and a phone that thinks it is offline**  
+Before: Military Raid says FAILED when the phone thinks it is offline, though the server did answer.  
+Now: A raid that got its answers says COMPLETE, whatever the phone thinks of its connection.  
+Where: `shared/raid.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#59 Audit issue 436: a deleted pick of a match that was moved over midnight**  
+Before: When a match moves over midnight, a settled copy of a pick can win from your later deletion, so the pick comes back.  
+Now: The deletion wins from a settled copy in the other file; only a pick brought back later stays. Basketball and ice hockey keep their picks in one list, without day files.  
+Where: `worker/picks.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#60 Audit issue 541: two pushes shortly after each other**  
+Before: Two pushes shortly after each other can end with the older version live. Only ice hockey is protected.  
+Now: One deploy at a time, so the older one never ends last. Ice hockey had this right already.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#61 Audit issue 542: the tests before a deploy**  
+Before: The deploy waits for 15 of the tests, not for all.  
+Now: Every test that needs no browser runs first; one that fails stops the deploy. Basketball had this right already.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#62 Audit issue 543: a key that you delete on GitHub**  
+Before: When you delete the PIN or the Cloudbet key on GitHub, the old one keeps working on the server. Only basketball and ice hockey also clear it.  
+Now: The Cloudbet key leaves the server at the next deploy too. A PIN given earlier stays on, so the engine is never open by accident, and the message now says so.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#63 Audit issue 548: jobs on GitHub that hang**  
+Before: Several GitHub jobs have no time limit; one that hangs runs for up to 6 hours.  
+Now: Every job and every question to a server has a time limit.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
