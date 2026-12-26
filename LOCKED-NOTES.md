@@ -237,3 +237,45 @@ Before: On iPhone the page still zooms in when you tap a box; the script that sh
 Now: The page does not zoom on a tap, in all six engines (done with the PIN work of 26 December 2026).  
 Where: `tools/build.mjs`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#40 Audit issue 207: a damaged push file**  
+Before: A damaged push file is overwritten with an empty one: all subscriptions gone.  
+Now: It is kept aside, and only phones that can be used are read.  
+Where: `worker/push.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#41 Audit issue 208: requests of the server that hang**  
+Before: Three requests of the server have no time limit.  
+Now: They are given up after 10 to 15 seconds.  
+Where: `worker/fb-worker.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#42 Audit issue 217: the notification part of the page**  
+Before: The notification part has no time limit. When the connection hangs, requests pile up every 30 seconds and the button stays grey.  
+Now: A connection that hangs is given up after 15 seconds.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#43 Audit issue 225: a day without games**  
+Before: On a day without games the line recorder reports an error every hour, though nothing is wrong.  
+Now: It is no fault of the line recorder. Basketball's recorder does not look at this.  
+Where: `tools/lines-job.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#44 Audit issue 268: the recorder that cannot read its own notes**  
+Before: When the recorder can not read its own notes once, it starts from zero and forgets when it last asked Cloudbet.  
+Now: It does nothing this round, and starts again only when they are broken.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#45 Audit issue 274: a raid whose first repair still runs**  
+Before: Military Raid can say COMPLETE while its first repair is still running after the time limit, and a second raid can start on top of it.  
+Now: It is named in the report, and no second raid starts on top of it.  
+Where: `shared/raid.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#46 Audit issue 275: the look at the server after a deploy**  
+Before: After a deploy the check only prints the server's answer. An error answer still counts as good.  
+Now: A server that answers with an error makes the deploy red. Tennis had this right already.  
+Where: `.github/workflows/deploy-fb-worker.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`

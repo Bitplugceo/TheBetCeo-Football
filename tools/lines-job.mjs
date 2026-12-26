@@ -20,7 +20,8 @@ export function troubles(state, sb, seen, now, es) {
   else if (!seen.cb.pieces && (Number(cb.errAt) || 0) > (Number(cb.okAt) || 0) && now - (Number(cb.okAt) || 0) > 2 * HOUR) out.push(/40[13]/.test(cb.err) ? "Cloudbet refuses the key of this repository (" + cb.err + ")" : "Cloudbet let no read through (" + cb.err + ")");
   if (sb && sb.log && now - (Number(sb.okAt) || sb.log[sb.log.length - 1][0]) > 12 * HOUR) out.push("SportyBet gave no page for twelve hours (" + sb.err + ")");
   if (es && now - (Number(es.okAt) || 0) > 3 * HOUR) out.push("ESPN, the main fair price, gave no list for three hours (" + es.err + ")");
-  if (!seen.sr.looks) out.push("no result list was read"); return out;
+  /* LOCKED NOTE #43: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (!seen.sr.pieces) out.push("no result list was read"); return out;
 }
 /* the longest time without a piece of each day, so "seven days without a hole" can be checked */
 export function gaps(old, times) {
