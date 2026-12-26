@@ -159,3 +159,9 @@ Before: The word Close was white on light grey, taken over from basketball.
 Now: It is dark on light grey.  
 Where: `app/app.css`  
 Behaviour test: `tests/page.test.mjs`
+
+**#27 Home-screen name is TheBetCeo ⚽**  
+Before: Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.  
+Now: The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.  
+Where: `tools/build.mjs`  
+Behaviour test: `tests/page.test.mjs`

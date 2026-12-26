@@ -2,13 +2,14 @@
    newest build. node tools/build.mjs            builds index.html     node tools/build.mjs --check    only says whether it is up to date */
 import fs from "fs"; import { fileURLToPath } from "url"; import path from "path"; const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), ".."), read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8").trimEnd();
 export const URL_ = "https://thebetceo-football.thebetceo-football.workers.dev", HEAD = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<!-- Built by tools/build.mjs from app/ and shared/. Change those files, never this one. -->\n';
+/* LOCKED NOTE #27: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export function build() {
   const js = (f) => "<script>\n" + read(f).replace(/<\/script/gi, "<\\/script") + "\n</script>\n";
   return HEAD + '<script>window.PHONE_ROOM_CFG = { name: "FB" };</script>\n' + js("shared/phone-room.js") + '<script>window.ENGINE_LOCK_CFG = { base: "' + URL_ + '", key: "FB_LOCK_TOKEN_V3", title: "TheBetCeo Football" };</script>\n' + js("tools/engine-lock.client.js") + `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png"><link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Football"><meta name="theme-color" content="#e41827">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TheBetCeo ⚽"><meta name="theme-color" content="#e41827">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
-<title>Football Prediction Engine</title>
+<title>TheBetCeo ⚽</title>
 <script>(function () { try { var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), m = document.querySelector('meta[name="viewport"]'); if (ios && m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"); if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) { document.documentElement.classList.add("dark-mode"); document.addEventListener("DOMContentLoaded", function () { document.body.classList.add("dark-mode"); }); } } catch (_e) {} })();</script>
 <style>\n` + read("app/look.css") + "\n" + read("app/app.css") + "\n</style>\n</head>\n<body>\n" + read("app/page.html") + "\n" + ["fb-formula", "table-view", "data-quality", "slip-book", "raid"].map((n) => js("shared/" + n + ".js")).join("") + js("app/screens.js") + js("app/app.js") + '<script>if ("serviceWorker" in navigator && /^https:/.test(location.protocol)) { try { navigator.serviceWorker.register("sw-app.js").catch(function () {}); } catch (_e) {} }</script>\n' + read("app/phone.html") + "\n</body>\n</html>\n";
 }

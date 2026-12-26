@@ -288,5 +288,16 @@
    "#bbLeagueClose { color: #111; }"
   ],
   "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 27,
+  "title": "Home-screen name is TheBetCeo ⚽",
+  "was": "Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.",
+  "now": "The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.",
+  "file": "tools/build.mjs",
+  "has": [
+   "apple-mobile-web-app-title\" content=\"TheBetCeo ⚽\""
+  ],
+  "test": "tests/page.test.mjs"
  }
 ]
