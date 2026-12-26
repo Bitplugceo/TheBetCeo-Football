@@ -39,3 +39,15 @@ Before: A result file from outside writes names and times its own way. A wrong p
 Now: A game gets the closing prices only when the teams, the start and the score after ninety minutes agree. Football only: no other engine works with prices.  
 Where: `tools/market.mjs`  
 Behaviour test: `tests/value.test.mjs`
+
+**#7 SportyBet: only the first two pages**  
+Before: All eight pages were read in turn, one every half hour. A game's price was up to eight hours old, and nearly no price of ESPN stood beside it.  
+Now: Only pages 1 and 2 are read, the big leagues, still one request every half hour. Neither page waits longer than two hours. Football only: the other engines read other lists.  
+Where: `worker/sporty.js`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#8 ESPN gives the main fair price, Cloudbet the second**  
+Before: Cloudbet shows most football games, the Premier League too, without a price. Without a fair price nothing can be compared.  
+Now: The fair price is the one ESPN shows (DraftKings). Cloudbet's counts only where ESPN has none at that time. A pick is measured against the last price of the bookmaker it was made with. Football only: no other engine works with prices.  
+Where: `tools/value-core.mjs`  
+Behaviour test: `tests/value.test.mjs`

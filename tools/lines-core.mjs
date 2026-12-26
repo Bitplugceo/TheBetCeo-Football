@@ -1,16 +1,17 @@
 /* LOCKED INPUT FILE. Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
-/* Design: Price history, second half (first half: worker/lines.js and worker/sporty.js). The answers the Worker put away unread are taken apart here and folded into
-   one file per game day, both bookmakers under the same game number. Football has its own file, because its markets have three and twenty-six outcomes.
-     games[id] = { t, h, a, l, c, li, hn, an, hi, ai, si, w, r: { s, ft, ht, end, extra, at }, void, st, sb | cb: BOOK }
+/* Design: Price history, second half (first half: worker/lines.js, worker/sporty.js and worker/espn.js). The answers the Worker put away unread are taken apart here and folded into
+   one file per game day, all bookmakers under the same game number. es is DraftKings, read from ESPN. Football has its own file, because its markets have three and twenty-six outcomes.
+     games[id] = { t, h, a, l, c, li, hn, an, hi, ai, si, w, r: { s, ft, ht, end, extra, at }, void, st, sb | cb | es: BOOK }
      BOOK = { id, first, last, seen, n, s: when it looked, in minutes, each as the difference to the one before,
        w: [[minute, home, draw, away, own chance home, draw, away], ...]   every change of 1X2
        o: [[minute, over 2.5, under 2.5, own chance over], ...]            every change of over/under 2.5
        c: [[minute, [25 scores 0:0 1:0 ... 4:4, other], { more scores }]]  correct score, at most one an hour, the newest always
+       t: [[minute, line, over, under], ...]                               only es: every change of its one goal line
        ol: [minute, [[line, over, under], ...]] }                          the newest list of all goal lines
      A price is stored x1000; 0 means that nothing can be bet there: closed, suspended or not shown. A chance is in 1/10000, or null. */
-import * as S from "../worker/lines-sport.js"; import { findSame, candidates } from "./team-names.mjs"; import { ninety } from "./ninety.mjs";
+import * as S from "../worker/lines-sport.js"; import { findSame, candidates } from "./team-names.mjs"; import { ninety } from "./ninety.mjs"; import { LEAGUES } from "./espn-leagues.mjs";
 const HOUR = 3600e3, MIN = 60e3; export const OPEN_BEFORE_MS = 2 * HOUR, CLOSE_WITHIN_MS = 45 * MIN, SCORE_EVERY = 55;
 export const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10), SCORES = Array.from({ length: 25 }, (_, i) => (i % 5) + ":" + Math.floor(i / 5));
 const number = (x) => { const m = /(\d+)$/.exec(String(x == null ? "" : x)); return m ? Number(m[1]) : null; }, price = (x, on) => (on && Number(x) > 1 ? Math.round(Number(x) * 1000) : 0), chance = (x) => (Number(x) > 0 && Number(x) < 1 ? Math.round(Number(x) * 1e4) : null);
@@ -63,6 +64,21 @@ export function packCloudbet(answer, at) {
   }
   return { v: 1, src: "cb", at, g, odd };
 }
+/* ESPN's list of one day, with the prices of DraftKings: home, draw, away and one goal line, after ninety minutes. American odds: +250 pays 3.5, -200 pays 1.5 */
+export function american(x) { const m = /^even$/i.test(String(x == null ? "" : x).trim()) ? 100 : Number(x); return Math.abs(m) >= 100 ? Math.round(1000 * (m > 0 ? 1 + m / 100 : 1 + 100 / -m)) : 0; }
+/* note counts what was left out on purpose. Only a list in which nearly nothing could be read counts as strange */
+export function packEspn(answer, at) {
+  if (!answer || !Array.isArray(answer.events)) return null; const g = [], odd = {}, note = {}; let bad = 0, some = 0;
+  for (const e of answer.events) {
+    const c = ((e && e.competitions) || [])[0] || {}, x = (c.odds || []).find(Boolean), start = Date.parse(e && e.date), side = (k) => (c.competitors || []).find((t) => t && t.homeAway === k), name = (t) => String((t && t.team && t.team.displayName) || "").trim(), h = name(side("home")), a = name(side("away"));
+    if (!x || !(start > at) || ((e.status || c.status || {}).type || {}).state !== "pre") continue; const id = Number(e.id), li = Number((/~l:(\d+)/.exec(e.uid) || [])[1]), L = LEAGUES.get(li); if (!L) { strange(note, "league " + li); continue; } if (!(id > 0) || !h || !a) { bad++; continue; }
+    const now = (p) => (p && p.close && p.close.odds) ?? null, ml = x.moneyline || {}, w = [now(ml.home) ?? (x.homeTeamOdds || {}).moneyLine, now(ml.draw) ?? (x.drawOdds || {}).moneyLine, now(ml.away) ?? (x.awayTeamOdds || {}).moneyLine].map(american), m = {};
+    if (w.every((p) => !p)) { bad++; continue; } m.w = w.concat(null, null, null);
+    const T = x.total || {}, line = Number(String((T.over && T.over.close && T.over.close.line) ?? x.overUnder ?? "").replace(/^o/i, "")), o = [now(T.over) ?? x.overOdds, now(T.under) ?? x.underOdds].map(american); if (line > 0 && o[0] && o[1]) { m.t = [line, ...o]; if (line === 2.5) m.o = o.concat(null); some++; }
+    g.push({ i: id, t: start, h, a, l: L.name + (L.women ? " Women" : L.youth ? " U21" : ""), li: "soccer-" + (L.land || "international") + "-" + L.key.replace(/[._]/g, "-"), m });
+  }
+  if (bad > g.length) odd["es prices"] = bad; else if (bad) note["no home, draw, away"] = bad; if (g.length > 7 && !some) odd["es goal lines"] = g.length; return { v: 1, src: "es", at, g, odd, note };
+}
 /* a piece in which more is strange than readable is kept and not folded: the reading has to be repaired first */
 export const readable = (p) => Object.values(p.odd || {}).reduce((a, b) => a + b, 0) <= p.g.length / 4;
 
@@ -82,11 +98,13 @@ const flip = (c) => c.slice(0, 25).map((_, i) => c[Math.floor(i / 5) + 5 * (i % 
 export const turn = (m) => Object.assign({}, m, m.w && { w: flipW(m.w) }, m.c && { c: flip(m.c) }, m.cx && { cx: flipX(m.cx) });
 const turnBook = (b) => Object.assign({}, b, { w: (b.w || []).map((x) => [x[0], ...flipW(x.slice(1))]), c: (b.c || []).map((x) => (x[2] ? [x[0], flip(x[1]), flipX(x[2])] : [x[0], flip(x[1])])), rev: 1 });
 
-/* a new Cloudbet number for the same game: the later record goes on where the earlier one ended */
-const goOn = (a, b) => Object.assign({}, a, b, { first: a.first || b.first, last: b.last || a.last, n: (a.n || 0) + (b.n || 0), s: a.s.concat(b.s[0] - a.s.reduce((x, y) => x + y, 0), b.s.slice(1)), w: (a.w || []).concat(b.w || []), o: (a.o || []).concat(b.o || []), c: (a.c || []).concat(b.c || []), ol: b.ol || a.ol });
+/* a new number for the same game: the later record goes on where the earlier one ended */
+const goOn = (a, b) => Object.assign({}, a, b, { first: a.first || b.first, last: b.last || a.last, n: (a.n || 0) + (b.n || 0), s: a.s.concat(b.s[0] - a.s.reduce((x, y) => x + y, 0), b.s.slice(1)), w: (a.w || []).concat(b.w || []), o: (a.o || []).concat(b.o || []), t: a.t || b.t ? (a.t || []).concat(b.t || []) : undefined, c: (a.c || []).concat(b.c || []), ol: b.ol || a.ol });
 
+/* bookmakers that do not know Sportradar's number: their games are joined by name, and wait under cb123 or es123 */
+const NAMED = ["cb", "es"], waiting = (id) => /^(cb|es)/.test(id);
 export function newStore() { return { days: new Map(), at: new Map(), alias: new Map(), changed: new Set() }; }
-export function loadDay(st, day, file) { const games = (file && file.games) || {}; st.days.set(day, games); for (const id of Object.keys(games)) { st.at.set(id, day); const cb = games[id].cb; if (cb && cb.id && id !== "cb" + cb.id) st.alias.set("cb" + cb.id, id); } }
+export function loadDay(st, day, file) { const games = (file && file.games) || {}; st.days.set(day, games); for (const id of Object.keys(games)) { st.at.set(id, day); for (const k of NAMED) { const b = games[id][k]; if (b && b.id && id !== k + b.id) st.alias.set(k + b.id, id); } } }
 function gameAt(st, id, start) {
   const day = dayOf(start), was = st.at.get(id); if (!st.days.has(day)) st.days.set(day, {});
   if (was && was !== day) { st.days.get(day)[id] = st.days.get(was)[id]; delete st.days.get(was)[id]; st.changed.add(was); }
@@ -96,7 +114,7 @@ const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b), newest = (list) =>
 export function addLook(b, at, m) {
   if (at <= (b.seen || 0)) return false; /* a piece folded before */
   const min = Math.round(at / MIN), sum = (b.s || (b.s = [])).reduce((x, y) => x + y, 0); b.s.push(min - sum); b.seen = at; b.n = (b.n || 0) + 1;
-  for (const k of ["w", "o"]) { const v = m[k] || (b[k] && b[k].length ? new Array(k === "w" ? 6 : 3).fill(0).map((x, i) => (i < (k === "w" ? 3 : 2) ? 0 : null)) : null); if (!v) continue; const list = b[k] || (b[k] = []), z = newest(list); if (!z || !eq(z.slice(1), v)) list.push([min, ...v]); }
+  for (const k of ["w", "o", "t"]) { const v = m[k] || (b[k] && b[k].length ? { w: [0, 0, 0, null, null, null], o: [0, 0, null], t: [0, 0, 0] }[k] : null); if (!v) continue; const list = b[k] || (b[k] = []), z = newest(list); if (!z || !eq(z.slice(1), v)) list.push([min, ...v]); }
   if (m.c) { const v = m.cx ? [min, m.c, m.cx] : [min, m.c], list = b.c || (b.c = []), z = newest(list), y = list[list.length - 2]; if (!z || !eq(z.slice(1), v.slice(1))) { if (y && z[0] - y[0] < SCORE_EVERY) list[list.length - 1] = v; else list.push(v); } }
   if (m.ol) b.ol = [min, m.ol]; if (m.w && m.w[1]) { b.first = b.first || at; b.last = at; } return true;
 }
@@ -109,33 +127,36 @@ export function foldPiece(st, piece) {
     }
     if (!(g.t > piece.at)) continue;
     if (piece.src === "sb") { const x = gameAt(st, String(g.i), g.t); x.t = g.t; for (const k of ["h", "a", "hi", "ai", "l", "li", "c"]) if (g[k] != null && g[k] !== "") x[k] = g[k]; if (addLook(x.sb || (x.sb = {}), piece.at, g.m)) used++; }
-    else if (piece.src === "cb") {
-      const own = "cb" + g.i, id = st.alias.get(own) || own, x = id === own ? gameAt(st, own, g.t) : gameAt(st, id, st.days.get(st.at.get(id))[id].t), b = x.cb || (x.cb = { id: g.i });
+    else if (NAMED.includes(piece.src)) {
+      const K = piece.src, own = K + g.i, id = st.alias.get(own) || own, x = id === own ? gameAt(st, own, g.t) : gameAt(st, id, st.days.get(st.at.get(id))[id].t), b = x[K] || (x[K] = { id: g.i });
       if (id === own) { x.t = g.t; x.h = g.h; x.a = g.a; x.l = g.l; x.li = g.li; } b.k = g.li; if (addLook(b, piece.at, b.rev ? turn(g.m) : g.m)) used++;
     }
   }
   return used;
 }
 
-/* a Cloudbet game is stored under the game's Sportradar number as soon as that game is known */
-export function joinCloudbet(st) {
-  let joined = 0, open = 0; const near = new Map(), missing = [], list = (day) => { if (!near.has(day)) near.set(day, Object.entries(st.days.get(day) || {}).filter(([id]) => !id.startsWith("cb")).map(([id, g]) => Object.assign({}, g, { id }))); return near.get(day); };
-  for (const [day, games] of [...st.days]) for (const own of Object.keys(games)) { if (!own.startsWith("cb")) continue;
+/* a game of Cloudbet or ESPN is stored under the game's Sportradar number as soon as that game is known */
+export const joinCloudbet = (st) => joinBook(st, "cb"), joinEspn = (st) => joinBook(st, "es");
+function joinBook(st, K) {
+  let joined = 0, open = 0; const near = new Map(), missing = [], list = (day) => { if (!near.has(day)) near.set(day, Object.entries(st.days.get(day) || {}).filter(([id]) => !waiting(id)).map(([id, g]) => Object.assign({}, g, { id }))); return near.get(day); };
+  for (const [day, games] of [...st.days]) for (const own of Object.keys(games)) { if (!own.startsWith(K)) continue;
     const g = games[own], pool = [dayOf(g.t - 6 * HOUR), day, dayOf(g.t + 6 * HOUR)].filter((d, k, a) => a.indexOf(d) === k).flatMap(list), hit = findSame(pool, g);
     if (!hit) { open++; missing.push(Object.assign({ near: candidates(pool, g).slice(0, 1).map((x) => x.g.h + " - " + x.g.a + " (" + x.g.c + ", " + x.g.l + ", " + Math.round(x.dt / MIN) + " min, " + x.lo.toFixed(2) + "/" + x.hi.toFixed(2) + ")") }, g)); continue; }
-    const id = hit.g.id, to = st.days.get(st.at.get(id))[id], book = hit.swapped ? turnBook(g.cb) : g.cb; if (to.cb && ((book.s || [])[0] || 0) * MIN <= (to.cb.seen || 0)) { open++; missing.push(Object.assign({ near: ["already joined"] }, g)); continue; }
-    to.cb = to.cb ? goOn(to.cb, book) : book; st.alias.set(own, id); st.changed.add(st.at.get(id)); st.changed.add(day); st.at.delete(own); delete games[own]; joined++;
+    const id = hit.g.id, to = st.days.get(st.at.get(id))[id], book = hit.swapped ? turnBook(g[K]) : g[K]; if (to[K] && ((book.s || [])[0] || 0) * MIN <= (to[K].seen || 0)) { open++; missing.push(Object.assign({ near: ["already joined"] }, g)); continue; }
+    to[K] = to[K] ? goOn(to[K], book) : book; st.alias.set(own, id); st.changed.add(st.at.get(id)); st.changed.add(day); st.at.delete(own); delete games[own]; joined++;
   }
   return { joined, open, missing };
 }
 
-/* how much of a finished day is really covered */
+/* did this book ever show an open home, draw, away price? */
+export const open = (w) => !!(w && w[1] && w[2] && w[3]), priced = (b) => !!b && (b.w || []).some(open);
+/* how much of a finished day is really covered. both: SportyBet's price and a fair one, ESPN's or Cloudbet's */
 export function coverage(games, now) {
-  const all = Object.values(games).filter((g) => g.t < now - 4 * HOUR && (g.sb || g.cb)), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null), mid = (l) => (l.length ? Math.round(l.sort((x, y) => x - y)[l.length >> 1]) : null);
+  const all = Object.values(games).filter((g) => g.t < now - 4 * HOUR && (g.sb || g.cb || g.es)), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null), mid = (l) => (l.length ? Math.round(l.sort((x, y) => x - y)[l.length >> 1]) : null);
   const book = (k) => { const b = all.filter((g) => g[k]); return { games: b.length, first: pct(b.filter((g) => g[k].first && g.t - g[k].first >= OPEN_BEFORE_MS).length, b.length), last: pct(b.filter((g) => g[k].last && g.t - g[k].last <= CLOSE_WITHIN_MS).length, b.length), lastMin: mid(b.filter((g) => g[k].last).map((g) => (g.t - g[k].last) / MIN)) }; };
-  return { games: all.length, both: all.filter((g) => g.sb && g.cb).length, sb: book("sb"), cb: book("cb"), score: pct(all.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, all.length), extra: all.filter((g) => g.r && g.r.extra).length };
+  return { games: all.length, both: all.filter((g) => priced(g.sb) && (priced(g.es) || priced(g.cb))).length, sb: book("sb"), cb: book("cb"), es: book("es"), score: pct(all.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, all.length), extra: all.filter((g) => g.r && g.r.extra).length };
 }
-export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), mk: {}, odd: {} }); return { sb: c(), cb: c(), sr: c() }; }
-export function countPiece(all, p) { const c = all[p.src]; if (!c) return; c.pieces++; for (const g of p.g) { c.looks++; c.ids.add(g.i); if (g.m) for (const k of ["w", "o", "c"]) if (g.m[k]) c.mk[k] = (c.mk[k] || 0) + 1; } for (const [k, n] of Object.entries(p.odd || {})) c.odd[k] = (c.odd[k] || 0) + n; }
+export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), mk: {}, odd: {}, note: {} }); return { sb: c(), cb: c(), es: c(), sr: c() }; }
+export function countPiece(all, p) { const c = all[p.src]; if (!c) return; c.pieces++; for (const g of p.g) { c.looks++; c.ids.add(g.i); if (g.m) for (const k of ["w", "o", "c", "t"]) if (g.m[k]) c.mk[k] = (c.mk[k] || 0) + 1; } for (const [k, n] of Object.entries(p.odd || {})) c.odd[k] = (c.odd[k] || 0) + n; for (const [k, n] of Object.entries(p.note || {})) c.note[k] = Math.max(c.note[k] || 0, n); }
 /* how many games of each SportyBet page start within the next twelve hours: the Worker reads those pages more often */
 export function pagePlan(pieces, now) { const soon = {}, at = {}; for (const p of pieces) if (p.src === "sb" && !(at[p.page] > p.at)) { at[p.page] = p.at; soon[p.page] = p.g.filter((g) => g.t > now && g.t < now + 12 * HOUR).length; } return soon; }

@@ -3,15 +3,17 @@
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
 /* Design: SportyBet's list of football games: one page of 100 games every 30 minutes (the owner's order for all engines, 24 Dec 2026), and never a second request in
    between. Only the timer comes here, and the state is written before the request, so a run that is cut off never asks twice. When SportyBet says it is too much,
-   nothing is asked for 10 minutes, then 20, up to 4 hours. The list has about eight pages, ordered by league and not by time: the page that holds the most games
-   starting soon goes first (sb/plan.json, written every hour by tools/lines-job.mjs), and no page waits longer than eight hours. */
+   nothing is asked for 10 minutes, then 20, up to 4 hours. The list has about eight pages, ordered by league and not by time. Only the first two are read, the big leagues
+   (the owner's order of 26 Dec 2026): with eight, a game's price was hours old. The page with the most games starting soon goes first (sb/plan.json, written every
+   hour by tools/lines-job.mjs), and neither page waits longer than two hours. */
 import { linesPage } from "./lines.js";
-export const GAP_MS = 30 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 4 * 3600e3, DAILY_CAP = 60, PAGE_SIZE = 100, MAX_PAGES = 15, OLD_MS = 8 * 3600e3;
+export const GAP_MS = 30 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 4 * 3600e3, DAILY_CAP = 60, PAGE_SIZE = 100, MAX_PAGES = 2, OLD_MS = 2 * 3600e3;
 export const STATE = "fb/v1/sb/state.json", PLAN = "fb/v1/sb/plan.json", BASE = "https://www.sportybet.com/api/ng/";
 export const HEADERS = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "application/json", Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" };
 export const pagePath = (page) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent("sr:sport:1") + "&marketId=1,18,45&pageSize=" + PAGE_SIZE + "&pageNum=" + page;
 export const limited = (status, text) => status === 429 || /"bizCode"\s*:\s*19411|rate limit exceeded/i.test(String(text).slice(0, 600)) || (status === 403 && /request blocked|could not be satisfied/i.test(String(text).slice(0, 4000)));
 export function nextPage(st, plan, now) {
+  /* LOCKED NOTE #7: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const n = Math.max(1, Math.min(MAX_PAGES, Number(st.nPages) || 1)), at = (p) => Number((st.tried || {})[p]) || 0, soon = (p) => Math.min(4, (Number(plan && plan.soon && plan.soon[p]) || 0) / 5), all = Array.from({ length: n }, (_, i) => i + 1);
   const rank = (p) => (!at(p) ? Infinity : now - at(p) >= OLD_MS ? 1e12 + now - at(p) : (now - at(p)) * (1 + soon(p)));
   return all.reduce((a, b) => (rank(b) > rank(a) ? b : a));

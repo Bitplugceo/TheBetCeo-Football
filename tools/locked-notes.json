@@ -66,5 +66,29 @@
    "if (hit.swapped || ft[0] !== x.ft[0] || ft[1] !== x.ft[1]) { other++; continue; }"
   ],
   "test": "tests/value.test.mjs"
+ },
+ {
+  "n": 7,
+  "title": "SportyBet: only the first two pages",
+  "was": "All eight pages were read in turn, one every half hour. A game's price was up to eight hours old, and nearly no price of ESPN stood beside it.",
+  "now": "Only pages 1 and 2 are read, the big leagues, still one request every half hour. Neither page waits longer than two hours. Football only: the other engines read other lists.",
+  "file": "worker/sporty.js",
+  "has": [
+   "MAX_PAGES = 2, OLD_MS = 2 * 3600e3",
+   "Math.min(MAX_PAGES, Number(st.nPages) || 1)"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 8,
+  "title": "ESPN gives the main fair price, Cloudbet the second",
+  "was": "Cloudbet shows most football games, the Premier League too, without a price. Without a fair price nothing can be compared.",
+  "now": "The fair price is the one ESPN shows (DraftKings). Cloudbet's counts only where ESPN has none at that time. A pick is measured against the last price of the bookmaker it was made with. Football only: no other engine works with prices.",
+  "file": "tools/value-core.mjs",
+  "has": [
+   "export const FAIR = [\"es\", \"cb\"];",
+   "const z = end[pick.k]"
+  ],
+  "test": "tests/value.test.mjs"
  }
 ]

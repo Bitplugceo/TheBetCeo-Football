@@ -1,6 +1,6 @@
 # TheBetCeo Football
 
-The sixth TheBetCeo engine. Today it is only a **price recorder**: it stores the football prices of SportyBet and Cloudbet and the score after 90 minutes.
+The sixth TheBetCeo engine. Today it is only a **price recorder**: it stores the football prices of SportyBet, ESPN (DraftKings) and Cloudbet and the score after 90 minutes.
 After eight weeks the numbers say whether the engine itself is worth building. It makes no prediction and places no bet.
 
 - `worker/` the server: puts away what both bookmakers show, every five minutes

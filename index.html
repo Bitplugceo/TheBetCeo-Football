@@ -45,9 +45,9 @@ dt { color: var(--muted); } dd { margin: 0; text-align: right; font-weight: 600;
   <section aria-live="polite"><div class="state"><span class="dot" id="dot"></span><div><h1 id="head">Loading…</h1><p id="line"></p></div></div>
     <div id="weeks" hidden><div class="bar"><i id="fill"></i></div><p class="muted" id="weekText"></p></div></section>
   <section id="wrongBox" hidden><h2 class="warn">Needs a look</h2><div id="wrong"></div></section>
-  <section id="booksBox" hidden><h2>The two bookmakers</h2><dl id="books"></dl></section>
+  <section id="booksBox" hidden><h2>Where the prices come from</h2><dl id="books"></dl></section>
   <section id="nextBox" hidden><h2>Coming games stored</h2><dl id="next"></dl></section>
-  <section id="daysBox" hidden><h2>Finished days</h2><div class="wide"><table><thead><tr><th>Day</th><th>Games</th><th>Both</th><th>Results</th></tr></thead><tbody id="days"></tbody></table></div><p class="muted">Both: games with prices from SportyBet and Cloudbet.</p></section>
+  <section id="daysBox" hidden><h2>Finished days</h2><div class="wide"><table><thead><tr><th>Day</th><th>Games</th><th>Both</th><th>Results</th></tr></thead><tbody id="days"></tbody></table></div><p class="muted">Both: games with a price from SportyBet and a fair price from ESPN or Cloudbet.</p></section>
   <section id="reportBox"><h2>Weekly report</h2><dl id="report"></dl><p class="muted" id="reportText">The first numbers come after the first finished days.</p></section>
   <p class="muted" style="text-align:center">Football is only a price recorder for now. It makes no predictions.</p>
 </main>
@@ -59,24 +59,24 @@ dt { color: var(--muted); } dd { margin: 0; text-align: right; font-weight: 600;
   function pct(x) { return typeof x === "number" ? (100 * x).toFixed(1) + "%" : "–"; }
   function num(x) { return typeof x === "number" ? x.toLocaleString("en-GB") : "–"; }
   function rows(id, list) { var box = $(id); box.textContent = ""; list.forEach(function (r) { var d = document.createElement("div"), a = document.createElement("dt"), b = document.createElement("dd"); a.textContent = r[0]; b.textContent = r[1]; if (r[2]) b.className = r[2]; d.appendChild(a); d.appendChild(b); box.appendChild(d); }); }
-  /* what the page says, from the server's counts. Cloudbet is read at least every quarter of an hour, a SportyBet page every half hour */
+  /* what the page says, from the server's counts. ESPN is read every quarter of an hour, a SportyBet page every half hour. Cloudbet is the second fair price: without it the recorder still does its work */
   function judge(s, now) {
     if (!s || !s.ok || !s.store) return ["bad", "Not recording", "The server has no storage."];
-    var c = s.cloudbet || {}, b = s.sportybet || {}, cOk = now - (c.okAt || 0) < 60 * MIN, bOk = now - (b.okAt || 0) < 100 * MIN;
-    if (!c.okAt && !b.okAt) return ["warn", "Waiting for the first prices", "The server is up, but nothing has been stored yet."];
-    if (cOk && bOk) return ["good", "Recording", "Prices of both bookmakers are coming in."];
-    if (bOk) return ["warn", "Recording only SportyBet", "Cloudbet last answered " + ago(c.okAt, now) + "."];
-    if (cOk) return ["warn", "Recording only Cloudbet", (b.pausedUntil > now ? "SportyBet asked for a pause. " : "") + "SportyBet last answered " + ago(b.okAt, now) + "."];
-    return ["bad", "Not recording", "The last price came " + ago(Math.max(c.okAt || 0, b.okAt || 0), now) + "."];
+    var e = s.espn || {}, c = s.cloudbet || {}, b = s.sportybet || {}, eOk = now - (e.okAt || 0) < 60 * MIN, cOk = now - (c.okAt || 0) < 60 * MIN, bOk = now - (b.okAt || 0) < 100 * MIN;
+    if (!e.okAt && !c.okAt && !b.okAt) return ["warn", "Waiting for the first prices", "The server is up, but nothing has been stored yet."];
+    if (eOk && bOk) return ["good", "Recording", "Prices of SportyBet and ESPN are coming in."];
+    if (bOk) return ["warn", cOk ? "Recording without ESPN" : "Recording only SportyBet", "ESPN last answered " + ago(e.okAt, now) + "."];
+    if (eOk || cOk) return ["warn", "Recording without SportyBet", (b.pausedUntil > now ? "SportyBet asked for a pause. " : "") + "SportyBet last answered " + ago(b.okAt, now) + "."];
+    return ["bad", "Not recording", "The last price came " + ago(Math.max(e.okAt || 0, c.okAt || 0, b.okAt || 0), now) + "."];
   }
   function show(s, now) {
-    var j = judge(s, now), c = s.cloudbet || {}, b = s.sportybet || {}, n = s.job && s.job.next, r = s.report; $("dot").className = "dot " + j[0]; $("head").textContent = j[1]; $("line").textContent = j[2];
+    var j = judge(s, now), e = s.espn || {}, c = s.cloudbet || {}, b = s.sportybet || {}, n = s.job && s.job.next, r = s.report; $("dot").className = "dot " + j[0]; $("head").textContent = j[1]; $("line").textContent = j[2];
     var day = s.since ? Math.floor((now - Date.parse(s.since)) / DAY) + 1 : 0; $("weeks").hidden = !day; if (day) { $("fill").style.width = Math.min(100, 100 * day / (7 * WEEKS)) + "%"; $("weekText").textContent = day <= 7 * WEEKS ? "Day " + day + " of " + 7 * WEEKS + ". After " + WEEKS + " weeks the numbers decide." : WEEKS + " weeks are full. The numbers can decide now."; }
     var wrong = (s.job && s.job.wrong) || []; $("wrongBox").hidden = !wrong.length; $("wrong").textContent = ""; wrong.forEach(function (w) { var p = document.createElement("p"); p.textContent = w; $("wrong").appendChild(p); });
-    $("booksBox").hidden = false; rows("books", [["SportyBet, last page", ago(b.okAt, now)], ["SportyBet lists", num(b.games) + " games"], ["SportyBet refusals so far", num(b.limited || 0), b.pausedUntil > now ? "warn" : ""], ["Cloudbet, last answer", ago(c.okAt, now)], ["Cloudbet answers today", num(c.oks || 0) + " of " + num(c.tries || 0)]]);
-    $("nextBox").hidden = !n; if (n) rows("next", [["All games", num(n.games)], ["From SportyBet", num(n.sb)], ["From Cloudbet", num(n.cb)], ["Cloudbet, price open", num(n.priced) + (n.cb ? " (" + Math.round(100 * n.priced / n.cb) + "%)" : ""), n.cb && n.priced < n.cb / 2 ? "warn" : ""], ["From both", num(n.both)], ["Counted", ago(s.job.at, now)]]);
+    $("booksBox").hidden = false; rows("books", [["SportyBet, last page", ago(b.okAt, now)], ["SportyBet pages read", b.pages ? "the first " + b.pages + " of " + Math.max(b.pages, Math.ceil((b.games || 0) / 100)) : "–"], ["SportyBet refusals so far", num(b.limited || 0), b.pausedUntil > now ? "warn" : ""], ["ESPN, last answer", ago(e.okAt, now), e.okAt && now - e.okAt >= 60 * MIN ? "warn" : ""], ["ESPN answers today", num(e.oks || 0) + " of " + num(e.tries || 0)], ["Cloudbet, last answer", ago(c.okAt, now)], ["Cloudbet answers today", num(c.oks || 0) + " of " + num(c.tries || 0)]]);
+    $("nextBox").hidden = !n; if (n) rows("next", [["All games", num(n.games)], ["From SportyBet", num(n.sb)], ["With ESPN's price", num(n.es)], ["With Cloudbet's price", num(n.priced)], ["SportyBet and a fair price", num(n.both)], ["Counted", ago(s.job.at, now)]]);
     var d = s.days || []; $("daysBox").hidden = !d.length; $("days").textContent = ""; d.forEach(function (x) { var tr = document.createElement("tr"); [new Date(x.day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }), num(x.games), num(x.both), typeof x.score === "number" ? x.score + "%" : "–"].forEach(function (t) { var td = document.createElement("td"); td.textContent = t; tr.appendChild(td); }); $("days").appendChild(tr); });
-    var k = r && r.close, list = []; if (r && r.compared) list.push(["Compared with Cloudbet", num(r.compared)], ["Draw 2%+ above fair", num(r.good["2%"]) + " (" + pct(r.good["2%"] / r.compared) + ")"]); if (k && k.games) list.push(["Compared with closing prices", num(k.games)], ["Draw 2%+ above fair", num(k.good["2%"]) + " (" + pct(k.good["2%"] / k.games) + ")"], ["Those draws so far", k.n ? k.won + " of " + k.n + " won, " + pct(k.profit) + " a bet" : "none yet"]);
+    var k = r && r.close, list = []; if (r && r.compared) list.push(["Compared with a fair price", num(r.compared)], ["Draw 2%+ above fair", num(r.good["2%"]) + " (" + pct(r.good["2%"] / r.compared) + ")"]); if (k && k.games) list.push(["Compared with closing prices", num(k.games)], ["Draw 2%+ above fair", num(k.good["2%"]) + " (" + pct(k.good["2%"] / k.games) + ")"], ["Those draws so far", k.n ? k.won + " of " + k.n + " won, " + pct(k.profit) + " a bet" : "none yet"]);
     rows("report", list); $("reportText").textContent = list.length ? "From " + new Date(r.at).toLocaleDateString("en-GB", { day: "numeric", month: "long" }) + ". Under about 300 settled draws, profit or loss is mostly luck." : "The first numbers come after the first finished days.";
   }
   async function load() {

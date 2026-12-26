@@ -1,6 +1,6 @@
 {
  "tools/lines-core.mjs": {
-  "whole file": "23564871595fa223ee3a"
+  "whole file": "dbdcfcfecb0ded42ad3a"
  },
  "tools/ninety.mjs": {
   "whole file": "1b08bc16a2784f5f2ad6"
@@ -9,6 +9,12 @@
   "whole file": "c37b18e8bdad7fbf0cd0"
  },
  "worker/sporty.js": {
-  "whole file": "5e9a1a0d509c9ff05e82"
+  "whole file": "c432adb42d6f139882ea"
+ },
+ "tools/espn-leagues.mjs": {
+  "whole file": "836ac65859cc71d4c04f"
+ },
+ "worker/espn.js": {
+  "whole file": "c935b0f14dd1e23a503d"
  }
 }
