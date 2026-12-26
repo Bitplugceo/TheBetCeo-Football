@@ -43,6 +43,7 @@ jobs:
           node tests/value.test.mjs
           node tests/engine.test.mjs
           node tests/refresh-on-open.test.mjs
+          node tests/app-light-open.test.mjs
           node tests/server.test.mjs
 
       - name: Check the Cloudflare account ID and token (prints only lengths and Cloudflare's verdict, never the token)

@@ -195,3 +195,27 @@ Before: Lower leagues came without a country, so they stood under the wrong lett
 Now: The country is read from Cloudbet's own league key.  
 Where: `tools/slate-core.mjs`  
 Behaviour test: `tests/engine.test.mjs`
+
+**#33 Opening the app loads it once, and a chosen match stays**  
+Before: About a second after opening, the page could load itself again (always in ice hockey) and the chosen league and match were gone. The app file called the very same page a new version, and the page asked nobody before loading again.  
+Now: A version is new only when its text really differs from the saved copy. The page never loads itself again while a run or a save is busy, while typing, or within ten minutes after a tap or a choice; then a small button "New version ready" offers it. With nothing chosen the new version still comes by itself. The same in all six engines.  
+Where: `sw-app.js`  
+Behaviour test: `tests/refresh-open-page.test.mjs`
+
+**#34 The app file: empty pages, a full phone, two checks at once, missing pictures**  
+Before: An empty answer could take the place of the good saved page; "refresh" said it worked when the phone was too full to save; on a full phone the saved page could be lost; two checks at the same time could leave the older page; a missing picture got the page "Could not load"; an empty notification showed nothing; a tap on a notification could open another tab.  
+Now: Each of these is handled in the app file of all six engines and tested with a made-up phone.  
+Where: `sw-app.js`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#35 The refresh button says it when the newest version did not come**  
+Before: When the answer took too long, or was an error page, the button loaded the old copy again without a word.  
+Now: It loads again only when the newest version is really there; else it says "No connection" or "The phone is full". The same in all six engines.  
+Where: `app/phone.html`  
+Behaviour test: `tests/refresh-on-open.test.mjs`
+
+**#36 PIN lock is small, numeric, no zoom, instant**  
+Before: The other five engines got this on 26 December 2026, football not.  
+Now: As in the other five: the page does not zoom on a tap, and a complete PIN opens the engine by itself after a short pause, also the first time.  
+Where: `tools/build.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`

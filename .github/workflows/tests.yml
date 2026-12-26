@@ -22,6 +22,8 @@ jobs:
         run: node tests/server.test.mjs
       - name: The app refreshes itself on open
         run: node tests/refresh-on-open.test.mjs
+      - name: The app file (saved copy, full phone, no connection)
+        run: node tests/app-light-open.test.mjs
       - name: The page is the newest build
         run: node tools/build.mjs --check
       - name: Locked notes
@@ -38,3 +40,7 @@ jobs:
         run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
       - name: The app
         run: node tests/page.test.mjs
+      - name: Opening the app loads it once, a chosen match stays
+        run: node tests/refresh-open-page.test.mjs
+      - name: The PIN opens the engine by itself
+        run: node tests/pin-own-page.test.mjs
