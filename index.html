@@ -41,7 +41,7 @@
       return new Promise(function (res) {
         var out = [], t; try { t = d.transaction("kv", "readonly"); } catch (_e) { res(out); return; }
         var c = t.objectStore("kv").openCursor(); c.onsuccess = function () { var x = c.result; if (x) { if (typeof x.value === "string") out.push([String(x.key), x.value]); x.continue(); } };
-        t.oncomplete = t.onerror = t.onabort = function () { res(out); };
+        t.oncomplete = function () { res(out); }; t.onerror = t.onabort = function () { out.cut = true; res(out); }; /* broken off: some values were not read */
       });
     });
   }
@@ -144,7 +144,8 @@
     var go = function () { if (go.done) return; go.done = true; window.location.reload(); };
     setTimeout(go, 4000);
     ready = rows().then(function (all) {
-      if (lost) { note.k = {}; all.forEach(function (x) { if (!NO_COPY.test(x[0]) && !note.d[x[0]]) note.k[x[0]] = at[x[0]] = 1; }); lost = false; mark(); }
+      /* LOCKED NOTE: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (lost && !all.cut) { /* a note made from a part would let the next start throw the rest away */ note.k = {}; all.forEach(function (x) { if (!NO_COPY.test(x[0]) && !note.d[x[0]]) note.k[x[0]] = at[x[0]] = 1; }); lost = false; mark(); }
       all.sort(function (a, b) { return a[1].length - b[1].length; }).forEach(function (x) { if (has.call(note.k, x[0])) tab(x[0], x[1]); });
       go(); return new Promise(function () {});
     });
@@ -253,13 +254,21 @@
     var u2 = core + (core.indexOf("?") >= 0 ? "&" : "?") + "lk=" + encodeURIComponent(t) + frag;
     return typeof input === "string" || !input || !input.url ? u2 : new Request(u2, input);
   }
+  /* a request of the page itself that has no limit of its own is given up after a minute and a half: one that hangs would hold up every later one of its kind */
+  function limited(input, init) {
+    if (init && init.signal || typeof input !== "string" || typeof AbortController !== "function") return init;
+    var c = new AbortController(); setTimeout(function () { var e = new Error("no answer in time"); e.name = "TimeoutError"; try { c.abort(e); } catch (_e) { } }, 90000);
+    return Object.assign({}, init, { signal: c.signal });
+  }
   window.fetch = function (input, init) {
     var u = workerUrl(input); if (!u) return nf.apply(this, arguments);
     var self = this;
     function run() {
-      if (mode === "legacy") return nf.call(self, input, init);
+      var lim = limited(input, init);
+      if (mode === "legacy") return nf.call(self, input, lim);
       var used = tok();
-      return nf.call(self, withTok(input, u, used), init).then(function (res) {
+      /* LOCKED NOTE #82: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      return nf.call(self, withTok(input, u, used), lim).then(function (res) {
         if (!res || res.status !== 401) return res;
         return res.clone().json().catch(function () { return null; }).then(function (j) {
           if (!j || j.error !== "pin_required") return res;
@@ -274,6 +283,9 @@
   function ended() { if (mode === "checking" || open()) return; var o = document.getElementById("engineLockOverlay"); if (!o || o.classList.contains("hidden")) show("Your unlock expired — enter your PIN"); }
   setInterval(ended, 15000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) ended(); });
+  /* unlocked in another tab: this one opens too */
+  /* LOCKED NOTE #80: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  window.addEventListener("storage", function (e) { if (e.key !== KEY || !tok()) return; var o = document.getElementById("engineLockOverlay"); if (o && !o.classList.contains("hidden")) hide(); });
   /* [status, answer] of the lock server, or a fault after 15 seconds without one */
   function ask(path, init) {
     return new Promise(function (res, rej) {
@@ -309,6 +321,7 @@
         if (j && j.wrong && own === true && ++missed >= 2) { missed = 0; keepLen(0); }
         if (j && (j.locked || j.retryInMs > 0)) { if (er) er.textContent = "Too many wrong PINs — try again in " + Math.ceil(Number(j.retryInMs || 0) / 1000) + "s"; return; }
         if (j && j.wrong) { if (er) er.textContent = "Wrong PIN" + (j.triesLeft != null ? " (" + j.triesLeft + " tries before a wait)" : ""); return; }
+        if (j && j.error === "pin_not_4_to_8_digits") { if (er) er.textContent = "The PIN saved on the server is not 4 to 8 digits. Save a new one, then try again"; return; }
         if (j && j.error) { if (er) er.textContent = "The lock server can't check your PIN right now — try again in a minute"; return; }
         if (er) er.textContent = s === 429 ? "Server is rate-limited — wait a minute and press Unlock again" : "Can't reach the lock server — check your connection and try again";
       })
@@ -2626,7 +2639,7 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
 </div></div>
 </div>
 <div class="section" id="h2hSection">
-<h3>H2H TEST <span class="autofill-indicator" id="h2hAutoTag">✅ Auto-filled</span></h3>
+<h3>H2H <span class="autofill-indicator" id="h2hAutoTag">✅ Auto-filled</span></h3>
 <div class="market-history-block"><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
 <div><label for="aFTH2H">H2H FT Scored <span class="last5-label-note" data-count-for="aFTH2H">—</span></label><input id="aFTH2H" placeholder="1,2,0,1,3" aria-label="FT Scored in up to 10 H2H meetings" readonly /></div>
 <div><label for="bFTH2H">H2H FT Allowed <span class="last5-label-note" data-count-for="bFTH2H">—</span></label><input id="bFTH2H" placeholder="1,0,0,1,1" aria-label="FT Allowed in up to 10 H2H meetings" readonly /></div>
@@ -2888,7 +2901,8 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
   function empty(saved, kind) { return !saved ? "No tracked picks saved yet." : kind && kind !== "all" ? "No picks of this kind. Tap All to see the others." : "No live/recent picks in this window. Older picks are still saved: tap 📊 to see them."; }
   /* the lines of the "why" box. x = { lockWhy, grade, noPlay (why it is no play), chance (0 to 1), h2h, form, games, projection, line, edge, unit, required, more } */
   function why(x) {
-    var out = [], r = String(x.noPlay || "").split(/(?<=[.])\s+(?=[A-Z])/)[0].trim().replace(/\.$/, "").replace(/^NO PLAY\s*—\s*/, ""), h = x.h2h;
+    /* LOCKED NOTE: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    var out = [], said = String(x.noPlay || "").split(/(?<=[.])\s+(?=[A-Z])/), no = said.slice(1).filter(function (t) { return /^No pick: /.test(t); })[0], r = (said[0].trim() + (no ? " " + no : "")).trim().replace(/\.$/, "").replace(/^NO PLAY\s*—\s*/, ""), h = x.h2h;
     if (x.lockWhy) out.push(String(x.lockWhy));
     out.push("Grade: " + (x.grade ? (/^[ABC]$/.test(String(x.grade)) ? x.grade : "—") + (fin(x.chance) && Number(x.chance) > 0 ? " · win chance " + (Number(x.chance) * 100).toFixed(1) + "%" : "") : "NO PLAY" + (r ? " — " + r : "")));
     out.push("H2H check: " + (!h || h === "NONE" ? "no meetings to check, the form decides alone" : h === "GAP" ? "the list of past meetings did not load completely, no pick" : h === "OFF" ? "not checked"

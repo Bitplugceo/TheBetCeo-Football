@@ -441,3 +441,57 @@ Before: When you delete an older pick (of more than 8 days ago), your other phon
 Now: Every phone hears of it, whatever the day of the match. Basketball and ice hockey keep one list of all deletions already.  
 Where: `worker/picks.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#74 Audit issue 1530: the word TEST on the head-to-head box**  
+Before: The heading still says "H2H TEST", though these boxes count in the prediction. The same in all five engines.  
+Now: It is called H2H: these games count in the prediction.  
+Where: `app/page.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#75 Audit issue 1716: a write to the store that breaks off**  
+Before: A failed read is tried again, a failed write is not, so one hiccup can lose a whole update.  
+Now: It is tried again, like a read. Basketball has no such write.  
+Where: `worker/store.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#76 Audit issue 1941: a PIN that is no PIN**  
+Before: True and it matters: a PIN secret that is set but not 4 to 8 digits (a letter, a space inside, 3 digits) counts as "no PIN", so the engine stands open and says nothing.  
+Now: When the saved PIN is not 4 to 8 digits the engine stays shut and says so; a space around a good PIN does no harm.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#77 Audit issue 1944: the box of a NO PLAY**  
+Before: True and you can see it: tap a NO PLAY in tennis and the box shows the win chance but leaves out the real reason ("low confidence", "line not yet verified").  
+Now: It gives the win chance and also the reason.  
+Where: `shared/table-view.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#78 Audit issue 1967: a read of the large storage that breaks off**  
+Before: True: if the big storage breaks off in the middle of reading, right after the small note was lost, the values it did not reach are thrown away for good. It is rare, but what is lost does not come back.  
+Now: Nothing is thrown away on the strength of a part.  
+Where: `shared/phone-room.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#79 Audit issue 1984: a read of the store that breaks off**  
+Before: Only one of the two ways to read the store tries again after a hiccup, so a run can fail for nothing.  
+Now: Every read is tried once more. Basketball and ice hockey have no common read: there the request fails and its caller asks again.  
+Where: `worker/store.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#80 Audit issue 2040: unlocked in another tab**  
+Before: True and still live, but small: when you unlock the engine in one tab, another tab that stands on the PIN screen stays there until you load it again. Their text only says how to test it.  
+Now: A tab that stands on the PIN screen opens too.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#81 Audit issue 2091: the fault of the line recorder after midnight**  
+Before: After midnight the line recorder still shows yesterday's error as today's.  
+Now: A fault of yesterday is not shown as one of today.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#82 Audit issue 2141: requests that hang**  
+Before: Partly done: the league records already stop waiting after 15 seconds (locked note 219). The saved predictions and the minimum edges still wait without an end on a bad connection.  
+Now: A request to the engine that has no limit of its own is given up after 90 seconds; the saved predictions and the learnt edges after 15.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
