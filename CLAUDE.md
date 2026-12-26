@@ -15,7 +15,7 @@ There are six engines, and they are one product:
 | Baseball | `Bitplugceo/TheBetCeo-Baseball` |
 | Football | `Bitplugceo/TheBetCeo-Football` |
 
-This repository is **football** (soccer). It is new: today it is only a price recorder. It has no app, no prediction and no booking until the owner says yes to the engine.
+This repository is **football** (soccer). It has two markets and never more: **draw** and **correct score**, both after ninety minutes. It has no Auto Parlay, and no meetings or last-ten rule that decides a pick. Every game is predicted; picks run in shadow (NO PLAY, no codes) until their market has proven itself, then they open by themselves.
 
 - Whatever you fix, change or add in one engine, you do in the other five too, as far as they have that part, in the same piece of work. The owner must never have to ask for it.
 - Before you say that something is done, look in all six. The same feature has the same name, the same look, the same place and the same behaviour in each.
@@ -31,8 +31,9 @@ This repository is **football** (soccer). It is new: today it is only a price re
 ## Rule 3: how work is finished
 
 - Commit straight to `main`. A push to `main` deploys the engine.
-- `index.html` is only the status page of the recorder, with no prediction; there is no `shared/` folder yet. `worker/lines.js`, `tools/r2-store.mjs` and `tools/clock.mjs` hold the same text as in baseball; a fix there is made in all of them.
-- Give each change a test. In this engine a new test must be listed in `.github/workflows/tests.yml`.
+- `index.html` is built: change `app/` or `shared/`, then run `node tools/build.mjs`. Never change `index.html` itself. The formula is `shared/fb-formula.js`, one text for the page, the hourly job and the server.
+- `shared/{phone-room,table-view,data-quality,slip-book,raid}.js`, `tools/engine-lock.client.js`, `worker/engine-lock.js`, `worker/push.js`, `worker/lines.js`, `tools/r2-store.mjs` and `tools/clock.mjs` do the same as in baseball; a fix there is made in all of them.
+- Give each change a test. In this engine a new test must be listed in `.github/workflows/tests.yml` and, when it needs no browser, in `deploy-fb-worker.yml`.
 - Before a push, run the whole suite, `node tests/locked-notes.test.mjs` and `node tests/locked-inputs.test.mjs`.
 - The repositories and their job logs are public: no PIN, key, address or personal data in code, notes, commits or logs.
 - Report to the owner in short, plain words, and say honestly what was not done or not tested.

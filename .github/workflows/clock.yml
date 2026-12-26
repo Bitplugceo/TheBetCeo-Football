@@ -55,12 +55,18 @@ jobs:
         continue-on-error: true
         timeout-minutes: 25
         run: node tools/lines-job.mjs --write
+      - name: Predict, settle and judge (storage only)
+        id: engine
+        if: steps.guard.outputs.skip != '1'
+        continue-on-error: true
+        timeout-minutes: 15
+        run: node tools/engine-job.mjs --write
       - name: Start the next hour
         if: always() && steps.guard.outputs.skip != '1' && github.ref == 'refs/heads/main'
         run: |
           W=$(( ${T0:-0} + 3600 - $(date +%s) )); if [ "$W" -gt 0 ]; then sleep "$W"; fi
           gh workflow run clock.yml --ref main || echo "could not start the next hour (the timer will)"
       - name: Show a part that failed
-        if: steps.lines.outcome == 'failure'
+        if: steps.lines.outcome == 'failure' || steps.engine.outcome == 'failure'
         run: |
-          echo "the prices of this hour have a fault: see above"; exit 1
+          echo "the prices or the predictions of this hour have a fault: see above"; exit 1

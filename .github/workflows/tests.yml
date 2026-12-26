@@ -16,6 +16,12 @@ jobs:
         run: node tests/recorder.test.mjs
       - name: Price report, team names, clock
         run: node tests/value.test.mjs
+      - name: Engine (formula, picks, settlement, trust, learner, ratings)
+        run: node tests/engine.test.mjs
+      - name: Server (PIN, files, picks, notifications, booking)
+        run: node tests/server.test.mjs
+      - name: The page is the newest build
+        run: node tools/build.mjs --check
       - name: Locked notes
         run: node tests/locked-notes.test.mjs
       - name: Locked inputs
@@ -28,5 +34,5 @@ jobs:
         with: { node-version: 22 }
       - name: Install a headless browser
         run: npm i --no-save --no-package-lock playwright@1 && npx playwright install --with-deps chromium
-      - name: Status page
-        run: node tests/status-page.test.mjs
+      - name: The app
+        run: node tests/page.test.mjs

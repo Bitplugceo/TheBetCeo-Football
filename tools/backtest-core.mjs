@@ -1,0 +1,24 @@
+/* Design: The formula on past seasons. football-data.co.uk has 22 leagues with the closing average of many bookmakers and one big bookmaker's own price. The average gives the fair
+   chance as ESPN's price does here every day; the one bookmaker's price stands in for SportyBet's, whose old prices nobody has. It measures whether the promised chances come true, how often the
+   likeliest score is right, and what the rule would have earned. It changes nothing by itself. */
+import F from "../shared/fb-formula.js"; import { DIVS, season, british } from "./market.mjs"; import { loss, LEARN } from "./learn-core.mjs"; const DAY = 864e5, r4 = (x) => (Number.isFinite(x) ? Math.round(x * 1e4) / 1e4 : null);
+export function parseCsv(csv, div) {
+  const rows = String(csv).replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean).map((r) => r.split(",")), at = (k) => (rows[0] || []).indexOf(k), P = (r, ks) => { const x = ks.map((k) => (at(k) < 0 ? 0 : Math.round(1000 * Number(r[at(k)])))); return x.every((v) => v > 1000) ? x : null; }; if (!rows.length || at("FTHG") < 0) return [];
+  return rows.slice(1).map((r) => { const t = british(r[at("Date")], at("Time") < 0 ? "15:00" : r[at("Time")]), h = r[at("FTHG")], a = r[at("FTAG")], o = P(r, ["AvgC>2.5", "AvgC<2.5"]); return { t, li: div, k: "es", r: h === "" || a === "" || h === undefined ? null : [Number(h), Number(a)], fw: P(r, ["AvgCH", "AvgCD", "AvgCA"]), ft: o ? [2.5, o[0], o[1]] : null, one: (P(r, ["B365CD"]) || [0])[0] / 1000, top: (P(r, ["MaxCD"]) || [0])[0] / 1000 }; }).filter((x) => x.t > 0 && x.r && x.r.every(Number.isInteger) && x.fw && x.ft);
+}
+const money = (l) => { const n = l.length, m = n ? l.reduce((a, b) => a + b, 0) / n : null; return { n, won: l.filter((x) => x > 0).length, money: r4(m), err: n > 1 ? r4(Math.sqrt(l.reduce((s, x) => s + (x - m) ** 2, 0) / (n - 1) / n)) : null }; };
+export function backtest(rows, now) {
+  const by = {}, steps = [[0, 0.18], [0.18, 0.22], [0.22, 0.25], [0.25, 0.27], [0.27, 0.3], [0.3, 0.34], [0.34, 1]].map((x) => [...x, 0, 0, 0]), one = [], top = [], all = { n: 0, draws: 0, due: 0, right: 0, rightDue: 0 }, table = [0, 0], S = F.SETTINGS;
+  for (const x of rows) {
+    const c = F.chances({ fair: { k: "es", w: x.fw, t: x.ft } }, S); if (!c) continue; const drawn = x.r[0] === x.r[1], i = F.scoreIndex(x.r[0], x.r[1]), best = c.c.indexOf(Math.max(...c.c.slice(0, 25))), y = season(x.t), o = by[y] || (by[y] = { n: 0, draws: 0, due: 0, right: 0, rightDue: 0 }), p = c.w[1];
+    for (const z of [o, all]) { z.n++; if (drawn) z.draws++; z.due += p; if (best === i) z.right++; z.rightDue += c.c[best]; } const b = steps.find((s) => p >= s[0] && p < s[1]); b[2]++; if (drawn) b[3]++; b[4] += p;
+    const plain = F.cells(F.grid(c.goals[0], c.goals[1], null, S.rho)); table[0] -= Math.log(Math.max(1e-6, plain[i])); table[1] -= Math.log(Math.max(1e-6, c.c[i]));
+    if (!F.rule("draw", p, x.one)) one.push(drawn ? x.one - 1 : -1); if (!F.rule("draw", p, x.top)) top.push(drawn ? x.top - 1 : -1);
+  }
+  const tidy = (z) => Object.assign(z, { due: r4(z.due), rightDue: r4(z.rightDue) }); Object.values(by).forEach(tidy); tidy(all); steps.forEach((s) => { s[4] = r4(s[4]); });
+  /* would the learner's ideas have helped? Chosen on the older seasons, tested on the newest year */
+  const cut = Math.max(0, ...rows.map((x) => x.t)) - 365 * DAY, pick = (l, n) => l.filter((_, i) => i % Math.max(1, Math.ceil(l.length / n)) === 0), old = pick(rows.filter((x) => x.t < cut), 6000), fresh = pick(rows.filter((x) => x.t >= cut), 6000), gain = (l, s) => l.reduce((a, x) => a + loss(x, S) - loss(x, s), 0) / Math.max(1, l.length), ideas = [];
+  if (old.length > 500 && fresh.length > 500) for (const [k, l] of Object.entries(LEARN.steps)) if (k !== "mix") for (const v of l) ideas.push({ k, to: v, s: Object.assign({}, S, { [k]: v }) }); ideas.forEach((i) => { i.old = r4(gain(old, i.s)); }); ideas.sort((a, b) => b.old - a.old); const idea = ideas[0]; if (idea) { idea.fresh = r4(gain(fresh, idea.s)); delete idea.s; }
+  return { v: 1, at: now, f: F.VERSION, games: all.n, all, seasons: by, steps, one: money(one), top: money(top), table: all.n ? { without: r4(table[0] / all.n), with: r4(table[1] / all.n) } : null, idea: idea || null };
+}
+export async function readSeasons(now, years = 5, get = (u) => fetch(u, { signal: AbortSignal.timeout(20000) })) { const rows = []; let files = 0; for (let y = 0; y < years; y++) { const s = season(now - y * 365.25 * DAY); for (const d of Object.keys(DIVS)) try { const r = await get("https://www.football-data.co.uk/mmz4281/" + s + "/" + d + ".csv"); if (!r.ok) continue; const x = parseCsv(await r.text(), d); if (x.length) { files++; rows.push(...x); } } catch (_e) { /* that file is missing this week */ } } return { rows: rows.sort((a, b) => a.t - b.t), files }; }

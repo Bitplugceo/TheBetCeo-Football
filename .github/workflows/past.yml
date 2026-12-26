@@ -1,0 +1,31 @@
+name: Past games, team ratings, learner (every day)
+
+# Reads ESPN's day lists that are still missing (five years back), makes the team ratings, the last ten games and the meetings, lets the learner look, and once a week runs
+# the formula over past seasons. The clock starts it every day; it can be started by hand too.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: past
+  cancel-in-progress: false
+
+jobs:
+  past:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CF_ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      R2_BUCKET: thebetceo-football
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the past and learn from it
+        run: |
+          if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACC" ]; then echo "::notice::the Cloudflare secrets are not saved yet"; exit 0; fi
+          node tools/past-job.mjs --write

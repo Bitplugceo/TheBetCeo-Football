@@ -51,3 +51,75 @@ Before: Cloudbet shows most football games, the Premier League too, without a pr
 Now: The fair price is the one ESPN shows (DraftKings). Cloudbet's counts only where ESPN has none at that time. A pick is measured against the last price of the bookmaker it was made with. Football only: no other engine works with prices.  
 Where: `tools/value-core.mjs`  
 Behaviour test: `tests/value.test.mjs`
+
+**#9 SportyBet's score table is read the right way round**  
+Before: Read the other way round, 2-1 would be priced and settled as 1-2.  
+Now: Cell number = home goals + 5 x away goals, the last cell is every other score. The same rule prices, predicts, settles and books.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#10 Every game is predicted, but only a price held against a second bookmaker can be a pick**  
+Before: SportyBet's price held against SportyBet's own opinion, or against our weaker ratings, looks good exactly when it is wrong.  
+Now: Every game gets a draw chance and a likeliest score. A pick needs ESPN's or Cloudbet's fair price.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#11 A pick that was made never changes**  
+Before: A pick that follows the price until the start looks better afterwards than it could be played.  
+Now: The first moment the rule holds on the last day before the start is stored with price, chance, formula and time, and stays.  
+Where: `tools/slate-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#12 A market opens only after it has proven itself**  
+Before: A new engine that plays at once risks money on hope.  
+Now: Draw and correct score run in shadow until 300 settled picks beat the last fair price clearly and did not clearly lose money. They open and close by themselves.  
+Where: `tools/trust-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#13 A paused league is watched in shadow and released, and its old picks can not pause it again**  
+Before: A released league would have been paused again in the same hour by the picks that paused it the first time.  
+Now: A paused league is still predicted and settled. Only what came after its pause releases it, and only what came after that judges it.  
+Where: `tools/trust-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#14 Team ratings never see the future**  
+Before: A test on games the ratings have already seen shows a skill that is not there.  
+Now: Only games before the asked minute count, in the ratings and in their own test.  
+Where: `tools/ratings-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#15 The learner changes a number only when unseen games agree twice**  
+Before: The best of many tries on the same games is mostly luck.  
+Now: The idea is found on the older games and must win on both halves of the newer ones and clearly on all of them. One change at a time.  
+Where: `tools/learn-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`
+
+**#16 The server itself decides what may be booked**  
+Before: A page with old data, or a call by hand, could book a pick of a market that is in shadow.  
+Now: The server predicts the game again from its own files. Without an open market, before the start and with the same pick, SportyBet is not even asked. Without a PIN there are no codes at all.  
+Where: `worker/book.js`  
+Behaviour test: `tests/server.test.mjs`
+
+**#17 The PIN stands before everything but the counts**  
+Before: Predictions, picks and codes would be open to everybody who knows the address.  
+Now: Only /health, /fb/status, the lock itself and the copy of the app are open. They hold counts and times, nothing else.  
+Where: `worker/fb-worker.js`  
+Behaviour test: `tests/server.test.mjs`
+
+**#18 A file that can not be read is never written over**  
+Before: A damaged file of picks would be replaced by an empty one, and all picks would be gone.  
+Now: The write stops with an error and the file stays as it is.  
+Where: `worker/store.js`  
+Behaviour test: `tests/server.test.mjs`
+
+**#19 A deleted pick stays deleted on every phone**  
+Before: An old copy on another phone would bring it back.  
+Now: The deletion is stored. Only taking the pick back by hand undoes it.  
+Where: `worker/picks.js`  
+Behaviour test: `tests/server.test.mjs`
+
+**#20 The second pick of a game is saved at once**  
+Before: Draw and score saved together: the second waited up to ten minutes for the server, and was lost to other phones when the page was closed. Only football: the other engines send all unsaved picks each time.  
+Now: What was saved while a call was on its way goes with the next one at once.  
+Where: `app/app.js`  
+Behaviour test: `tests/page.test.mjs`

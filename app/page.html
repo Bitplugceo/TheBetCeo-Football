@@ -1,0 +1,42 @@
+<header class="app-header">
+  <span class="brand-name">TheBetCeo ⚡️</span>
+  <span class="header-center"><button class="header-error-btn" type="button" id="headerErrorBtn" title="Open Engine Health" aria-label="Show what went wrong" style="display:none">⚠️</button></span>
+  <span class="brand-right">
+    <button class="header-icon-btn" type="button" id="trackerToggleBtn" title="Open tracked picks" aria-label="Open tracked picks">📊</button>
+    <button class="header-icon-btn" type="button" id="healthBtn" title="Engine Health" aria-label="Open Engine Health">🔬</button>
+    <button class="header-icon-btn" type="button" id="engineRelockBtn" title="Lock the engine now (the server asks for the PIN again)" onclick="if (window.engineRelock) window.engineRelock();">PREDICTIONS</button>
+  </span>
+</header>
+<div class="wrapper">
+  <div class="section" id="leagueSection"><h3>League Tier</h3>
+    <label for="leagueSelect">Select League</label><select id="leagueSelect" class="league-box"><option value="">- All leagues -</option></select>
+  </div>
+  <div class="section" id="fixtureSection"><h3>⚡ Auto-Fetch</h3>
+    <div class="fixture-toolbar" id="dayBar"></div>
+    <label for="fixtureSelect">Select match</label><select id="fixtureSelect" class="league-box"><option value="">- Select match -</option></select>
+    <div id="fetchStatus" aria-live="polite"></div>
+  </div>
+  <div class="section shut" id="marketSection"><h3>Market Lines</h3><div id="marketBox" class="fb-box">Select a match first.</div></div>
+  <div class="section shut" id="teamASection"><h3 id="teamAHead">Team A - Overall</h3><div id="teamABox" class="fb-box">Select a match first.</div></div>
+  <div class="section shut" id="teamBSection"><h3 id="teamBHead">Team B - Overall</h3><div id="teamBBox" class="fb-box">Select a match first.</div></div>
+  <div class="section shut" id="h2hSection"><h3>H2H TEST</h3><div id="h2hBox" class="fb-box">Select a match first.</div></div>
+</div>
+<div class="actions"><button id="runBtn" type="button">Run</button><button id="clearBtn" type="button">Clear</button><button id="inputsCopyBtn" type="button" title="Copy this prediction" aria-label="Copy this prediction">🗒️</button></div>
+<div id="out"></div>
+<div class="wrapper" id="allWrap"><div class="section" id="allSection"><h3>All Predictions</h3><div id="allBox" class="fb-box"></div></div></div>
+
+<div id="trackerModal" class="tracker-modal" aria-hidden="true"><div class="tracker-panel">
+  <div class="tracker-head"><span id="trackerHeadTitle">Tracked Picks</span><span id="trackerStatusLabel"></span>
+    <div class="tracker-head-actions">
+      <button type="button" id="trackerResultsBtn" class="tracker-insights-btn" title="Results" aria-label="Results">📊</button>
+      <button type="button" id="trackerBookBtn" class="tracker-insights-btn" title="SportyBet code" aria-label="SportyBet code">🎟️</button>
+      <button type="button" id="trackerMilitaryRaidBtn" class="tracker-insights-btn" title="Military Raid: read everything new and settle" aria-label="Military Raid">🚨</button>
+      <button type="button" id="trackerConfigBtn" class="tracker-insights-btn" title="Self-learning engine" aria-label="Self-learning engine">⚙️</button>
+      <button type="button" id="trackerCopyDataBtn" class="tracker-insights-btn" title="Copy what this page shows" aria-label="Copy what this page shows">📑</button>
+      <button type="button" id="trackerCloseBtn" class="tracker-close" aria-label="Close">✕</button>
+    </div></div>
+  <div class="tracker-summary" id="trackerSummary"></div>
+  <div class="tracker-body-scroll" id="trackedPicksWrap"><div id="view"></div></div>
+</div></div>
+<div id="edgeLab" aria-hidden="true"><div class="el-head"><span class="el-title">📈 Edge Lab</span><button type="button" class="el-x" id="elClose" aria-label="Close">✕</button></div><div class="el-tabs" id="elTabs"></div><div class="el-body" id="elBody"></div></div>
+<div id="sheet" class="manual-settle-overlay" aria-hidden="true"><div class="manual-settle-card" role="dialog" aria-modal="true" id="sheetCard"></div></div>

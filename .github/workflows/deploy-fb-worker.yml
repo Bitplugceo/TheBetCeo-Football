@@ -7,6 +7,7 @@ on:
       - "worker/**"
       - "tests/**" # the deploy runs the tests first: a test fix must deploy again
       - "tools/**"
+      - "shared/**"
       - ".github/workflows/deploy-fb-worker.yml"
   workflow_dispatch:
 
@@ -40,6 +41,8 @@ jobs:
           node tests/locked-notes.test.mjs
           node tests/recorder.test.mjs
           node tests/value.test.mjs
+          node tests/engine.test.mjs
+          node tests/server.test.mjs
 
       - name: Check the Cloudflare account ID and token (prints only lengths and Cloudflare's verdict, never the token)
         env:
@@ -91,15 +94,18 @@ jobs:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Give the server its Cloudbet key and the usage token
+      - name: Give the server its PIN, the Cloudbet key and the usage token
         working-directory: worker
         env:
+          FB_PIN: ${{ secrets.FB_ENGINE_PIN || secrets.ENGINE_PIN || secrets.PIN || secrets.ENGINE_LOCK_PIN || secrets.LOCK_PIN || secrets.APP_PIN }}
           CB_KEY: ${{ secrets.CLOUDBET_API_KEY }}
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ANALYTICS: ${{ secrets.FB_CF_ANALYTICS_TOKEN }}
         run: |
           export CLOUDFLARE_API_TOKEN="$(printf '%s' "$RAW" | tr -d '[:space:]')" CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$ACC" | tr -d '[:space:]')"
+          PIN="$(printf '%s' "$FB_PIN" | tr -d '[:space:]')"
+          if printf '%s' "$PIN" | grep -Eq '^[0-9]{4,8}$'; then printf '%s' "$PIN" | npx --yes wrangler@latest secret put FB_ENGINE_PIN --config wrangler.toml; else echo "::warning::no PIN is saved (FB_ENGINE_PIN, 4 to 8 digits): the football server has NO lock and makes no codes"; fi
           CBK="$(printf '%s' "$CB_KEY" | tr -d '[:space:]')"
           if [ -n "$CBK" ]; then printf '%s' "$CBK" | npx --yes wrangler@latest secret put CLOUDBET_API_KEY --config wrangler.toml; else echo "::warning::CLOUDBET_API_KEY is not saved: only SportyBet's prices are recorded"; fi
           USAGE="$(printf '%s' "$ANALYTICS" | tr -d '[:space:]')"

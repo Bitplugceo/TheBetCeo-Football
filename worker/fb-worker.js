@@ -1,13 +1,22 @@
-/* Design: The football server. Today it is only the price recorder: every five minutes one read of Cloudbet when one is due, and every thirty minutes one page of
-   SportyBet, and one read of ESPN when one is due. It puts all away unread (worker/lines.js, worker/espn.js); tools/lines-job.mjs takes them apart every hour. It has no app, no prediction and no booking. */
+/* Design: The football server. Every five minutes it reads Cloudbet, ESPN and one page of SportyBet when one is due and puts the answers away unread (worker/lines.js, espn.js,
+   sporty.js). The heavy work is done on GitHub every hour (tools/lines-job.mjs, tools/engine-job.mjs) and once a day (tools/past-job.mjs); the server hands out their ready files as they
+   are stored, keeps the owner's own picks, sends the notifications and makes SportyBet codes once a market is open. Everything but the counts is behind the PIN. */
 import { linesTick } from "./lines.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
-export const BUILD = "fb-recorder-1.1.0";
-const json = (body, status) => new Response(JSON.stringify(body), { status: status || 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*" } });
+import { createEngineLock } from "./engine-lock.js"; import { pushRoute, pushSettled } from "./push.js"; import { picksGet, picksPost, settleTick } from "./picks.js"; import { bookPost } from "./book.js";
+export const BUILD = "fb-engine-1.0.0"; const LOCK = createEngineLock({ pinVars: ["FB_ENGINE_PIN"], salt: "fb", bucket: (env) => env && env.FB_BUCKET }), PUSH = { engine: "fb", name: "Football", subject: "https://bitplugceo.github.io/TheBetCeo-Football/" };
+const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, If-None-Match, X-FB-Key, X-Engine-Proxy-Token", "Access-Control-Expose-Headers": "ETag" };
+/* the ready files, by the address they are asked at */
+export const FILES = { "/fb/slate": "slate/slate.json", "/fb/auto": "slate/picks.json", "/fb/results": "slate/results.json", "/fb/learning": "slate/learning.json", "/fb/trust": "trust/trust.json" };
+async function ready(request, env, key) {
+  const o = env.FB_BUCKET ? await env.FB_BUCKET.get("fb/v1/" + key) : null; if (!o) return json({ ok: false, error: "not_made_yet" }, 404); const tag = '"' + o.etag + '"', H = Object.assign({}, CORS, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "private, no-cache", ETag: tag });
+  if (request.headers.get("If-None-Match") === tag) { try { await o.body.cancel(); } catch (_e) { /* nothing to stop */ } return new Response(null, { status: 304, headers: H }); } return new Response(o.body, { headers: H });
+}
+const json = (body, status) => new Response(JSON.stringify(body), { status: status || 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, CORS) });
 const file = async (env, key) => { try { const o = await env.FB_BUCKET.get(key); return o ? JSON.parse(await o.text()) : null; } catch (_e) { return null; } };
 /* times and counts only, never a price */
 async function health(env) {
   const store = !!(env && env.FB_BUCKET), c = store ? await file(env, PREFIX + "state.json") : null, s = store ? await file(env, STATE) : null, e = store ? await file(env, ESPN) : null, cb = (c && c.cb) || {};
-  return { ok: true, build: BUILD, sport: "Football", store, cloudbetKey: !!String((env && env.CLOUDBET_API_KEY) || "").trim(),
+  return { ok: true, build: BUILD, sport: "Football", store, pin: LOCK.configured(env), cloudbetKey: !!String((env && env.CLOUDBET_API_KEY) || "").trim(),
     cloudbet: { okAt: cb.okAt || null, tries: cb.tries || 0, oks: cb.oks || 0, err: cb.err || null, errAt: cb.errAt || null }, sportybet: s ? { okAt: s.okAt || null, games: s.totalNum || 0, pages: s.nPages || 0, today: s.count || 0, limited: s.limited || 0, pausedUntil: s.pausedUntil || null, err: s.err || null, errAt: s.errAt || null } : null,
     espn: e ? { okAt: e.okAt || null, tries: e.tries || 0, oks: e.oks || 0, pausedUntil: e.pausedUntil || null, err: e.err || null, errAt: e.errAt || null } : null };
 }
@@ -19,14 +28,46 @@ async function status(env) {
 }
 export default {
   async fetch(request, env) {
-    const p = new URL(request.url).pathname; if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405);
-    try { if (p === "/health") return json(await health(env)); if (p === "/fb/status") return json(await status(env)); if (p === "/usage/v1") return usageRoute(env, json); return json({ ok: false, error: "not_found" }, 404); } catch (e) { return json({ ok: false, error: "worker_exception", detail: String((e && e.message) || e).slice(0, 160) }, 500); }
+    try {
+      let url = new URL(request.url); if (url.pathname.startsWith("/app-mirror/")) return await appMirrorRoute(request, url, "/TheBetCeo-Football/"); if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+      const lock = await LOCK.route(request, env, url); if (lock) return lock; const read = request.method === "GET", body = (r) => json(r.body, r.status);
+      /* counts and times only, so the state of the recorder can be looked at without the PIN */
+      if (read && url.pathname === "/health") return json(await health(env)); if (read && url.pathname === "/fb/status") return json(await status(env));
+      /* LOCKED NOTE #17: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      const g = await LOCK.gate(request, env, url); if (g.response) return g.response; request = g.request; url = g.url; const p = url.pathname, push = await pushRoute(request, url, env, PUSH); if (push) return push;
+      if (p === "/fb/picks" && request.method === "POST") return body(await picksPost(request, env)); if (p === "/fb/book" && request.method === "POST") return LOCK.configured(env) ? body(await bookPost(request, env)) : json({ ok: false, error: "pin_not_set" }, 403); if (!read) return json({ ok: false, error: "method_not_allowed" }, 405);
+      if (p === "/fb/picks") return body(await picksGet(request, env)); if (p === "/usage/v1") return usageRoute(env, json); if (Object.prototype.hasOwnProperty.call(FILES, p)) return await ready(request, env, FILES[p]); return json({ ok: false, error: "not_found" }, 404);
+    } catch (e) { return json({ ok: false, error: "worker_exception", detail: String((e && e.message) || e).slice(0, 160) }, 500); }
   },
   async scheduled(event, env, ctx) {
     const at = (event && event.scheduledTime) || Date.now(); if (!(env && env.FB_BUCKET)) { console.log("no storage"); return; }
     const bg = await backgroundAllowed(env); if (!bg.ok) { console.log("background paused: " + bg.used + " requests used today"); return; }
-    /* the three work on their own: a fault of one never stops the others */
+    /* they work on their own: a fault of one never stops the others */
     const run = (name, p) => ctx.waitUntil(p.then((r) => { if (r.task || r.page) console.log(name, JSON.stringify(r)); }).catch((e) => console.log(name + " failed", String((e && e.message) || e))));
     run("cloudbet", linesTick(env, env.FB_BUCKET, at)); run("sportybet", sportyTick(env.FB_BUCKET, at)); run("espn", espnTick(env.FB_BUCKET, at));
+    if (new Date(at).getUTCMinutes() % 10 < 5) run("settle", settleTick(env, at).then(async (r) => { const n = r.notify || []; if (n.length) await pushSettled(env, PUSH, n); return n.length ? { task: "settled", n: n.length } : {}; }));
   },
 };
+
+/* Design: The page is also served by this worker, so the Home Screen app updates without a VPN. */
+const APP_MIRROR_ORIGIN = "https://bitplugceo.github.io";
+const APP_MIRROR_TYPES = { html: "text/html; charset=utf-8", js: "text/javascript; charset=utf-8", json: "application/json", webmanifest: "application/manifest+json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", svg: "image/svg+xml", css: "text/css; charset=utf-8" };
+async function appMirrorRoute(request, url, repoPath) {
+  if (!url.pathname.startsWith("/app-mirror/")) return null;
+  const H = { "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store", "X-App-Mirror": "1" };
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: Object.assign({ "Access-Control-Allow-Methods": "GET", "Access-Control-Allow-Headers": "*" }, H) });
+  if (request.method !== "GET") return new Response("method not allowed", { status: 405, headers: H });
+  let rel = null; try { rel = decodeURIComponent(url.pathname.slice("/app-mirror/".length)); } catch (_e) { return new Response("bad path", { status: 400, headers: H }); }
+  if (!/^[A-Za-z0-9._\/-]{0,200}$/.test(rel) || rel.indexOf("..") >= 0 || rel.indexOf("//") >= 0) return new Response("bad path", { status: 400, headers: H });
+  const file = rel === "" || rel.endsWith("/") ? rel + "index.html" : rel;
+  const ext = (/\.([a-z0-9]+)$/i.exec(file) || [])[1] || "";
+  if (!Object.prototype.hasOwnProperty.call(APP_MIRROR_TYPES, ext.toLowerCase())) return new Response("not served", { status: 404, headers: H });
+  let r;
+  try { r = await fetch(APP_MIRROR_ORIGIN + repoPath + file, { cf: { cacheTtl: 20, cacheEverything: true } }); }
+  catch (_e) { return new Response("github unreachable", { status: 502, headers: H }); }
+  if (!r.ok) return new Response("github " + r.status, { status: r.status === 404 ? 404 : 502, headers: H });
+  const tag = String(r.headers.get("ETag") || "").replace(/^W\//, "");
+  if (tag && url.searchParams.get("have") === tag) { try { await r.body.cancel(); } catch (_c) {} return new Response(null, { status: 204, headers: H }); }
+  H["X-App-Tag"] = tag; H["Access-Control-Expose-Headers"] = "X-App-Tag";
+  return new Response(r.body, { status: 200, headers: Object.assign({ "Content-Type": APP_MIRROR_TYPES[ext.toLowerCase()] }, H) });
+}

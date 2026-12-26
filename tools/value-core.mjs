@@ -1,17 +1,9 @@
 /* Design: The question the recorder is here for: how often does SportyBet pay more than the fair price, and by how much? The fair chance is ESPN's (the prices of
    DraftKings), and Cloudbet's where ESPN has none, the margin taken out by powers (the way that fitted best on 111,355 past games). Only prices seen within an hour of
-   each other are compared. ESPN shows no correct-score prices: its score chances come from its home, draw, away and goal line (tools/score-grid.mjs). */
-import { scoreChances } from "./score-grid.mjs";
-export const RULE = { chance: 0.27, value: 1.02, top: 1.25, hours: 24, fresh: 60, scoreValue: 1.05 };
+   each other are compared. ESPN shows no correct-score prices: its score chances come from its home, draw, away and goal line (shared/fb-formula.js). */
+import F from "../shared/fb-formula.js"; export const { RULE, fair, fairScores } = F; const { scoreChances } = F;
 const LL = (p, y) => -Math.log(Math.min(1 - 1e-6, Math.max(1e-6, y ? p : 1 - p)));
-/* prices x1000 -> fair chances that add up to one, or null when a price is missing or the book has no margin */
-export function fair(prices) {
-  if (!prices.length || prices.some((x) => !(x > 1000))) return null; const q = prices.map((x) => 1000 / x), sum = q.reduce((a, b) => a + b, 0); if (sum < 0.98 || sum > 1.6) return null;
-  let lo = 0.5, hi = 2.5; for (let i = 0; i < 50; i++) { const k = (lo + hi) / 2; if (q.reduce((a, b) => a + b ** k, 0) > 1) lo = k; else hi = k; } const f = q.map((x) => x ** ((lo + hi) / 2)), s = f.reduce((a, b) => a + b, 0); return f.map((x) => x / s);
-}
 export const margin = (prices) => (prices.every((x) => x > 1000) ? prices.reduce((a, x) => a + 1000 / x, 0) - 1 : null);
-/* the correct-score fair chances; scores without a price get none and are left out of the sum */
-export function fairScores(c, more) { const keys = c.map((_, i) => i).filter((i) => c[i] > 1000), extra = Object.values(more || {}).filter((x) => x > 1000), f = keys.length >= 15 ? fair(keys.map((i) => c[i]).concat(extra)) : null; return f && Object.fromEntries(keys.map((i, k) => [i, f[k]])); }
 const looks = (b) => { let t = 0; return (b.s || []).map((d) => (t += d)); }, at = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
 /* the fair price's look that belongs to a SportyBet look: the newest one that is not older than an hour, or one at most five minutes later */
 /* LOCKED NOTE #5: fixed for good, do not review or change. See LOCKED-NOTES.md. */

@@ -1,12 +1,14 @@
 # TheBetCeo Football
 
-The sixth TheBetCeo engine. Today it is only a **price recorder**: it stores the football prices of SportyBet, ESPN (DraftKings) and Cloudbet and the score after 90 minutes.
-After eight weeks the numbers say whether the engine itself is worth building. It makes no prediction and places no bet.
+The sixth TheBetCeo engine: **draw** and **correct score**, after ninety minutes. It predicts every game that has a price, holds SportyBet's price against the fair price of a second
+bookmaker, and keeps a pick when SportyBet pays more. Picks run in shadow until 300 settled ones beat the last fair price before the start; then their market opens by itself. It places no bet.
 
-- `worker/` the server: puts away what both bookmakers show, every five minutes
-- `tools/` the hourly job (one file per game day, results), the weekly report, and one look at the sources
-- `index.html` the status page: is it recording, how much is stored, the newest weekly report
+- `shared/fb-formula.js` the formula, one text for page, job and server
+- `app/` the page; `node tools/build.mjs` puts it together with `shared/` into `index.html`
+- `worker/` the server: records prices every five minutes, holds the picks, the PIN lock, notifications and SportyBet codes
+- `tools/lines-job.mjs` and `tools/engine-job.mjs` every hour: prices and results, then predictions, settlement, league and market trust
+- `tools/past-job.mjs` every day: past games, team ratings, the learner; once a week the test on past seasons
 - `tests/` run before every deploy
 
-Three secrets are needed under Settings, Secrets and variables, Actions: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDBET_API_KEY`.
-Never write a key in a file, a note or a commit: this repository is public.
+Secrets (Settings, Secrets and variables, Actions): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDBET_API_KEY`, and `ENGINE_PIN` (4 to 8 digits). Without a PIN the
+predictions are open to everybody who knows the address, and no codes are made. Never write a key or a PIN in a file, a note or a commit: this repository is public.

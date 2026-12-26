@@ -22,7 +22,10 @@ jobs:
           node-version: 22
       - name: Look at what was recorded
         run: node tools/lines-job.mjs
-      - name: What the status page gets
+      - name: Predict, settle and judge without storing
+        if: always()
+        run: node tools/engine-job.mjs
+      - name: What the server says to everybody
         if: always()
         run: |
           URL="$(grep -Eo 'https://[a-z0-9.-]+\.workers\.dev' index.html | head -1)"
