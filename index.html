@@ -195,6 +195,9 @@
   function tok() { var t = load(); return t && t.token && Number(t.exp) > Date.now() + 30000 ? String(t.token) : ""; }
   function save(t) { mem = t; try { localStorage.setItem(KEY, JSON.stringify(t)); memLost = false; } catch (_e) { memLost = true; } }
   function clearTok() { mem = null; try { localStorage.removeItem(KEY); memLost = false; } catch (_e) { memLost = true; } }
+  /* until when an unlock counts, by the clock of this phone. A clock that is wrong, or an answer without an end, gets the 12 hours of an unlock from now: the server itself says when it is over */
+  /* LOCKED NOTE #175: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function until(exp) { var left = Number(exp) - Date.now(); return left > 6e4 && left < 432e5 + 6e4 ? Number(exp) : Date.now() + 432e5; }
   /* the unlock another tab got in the meantime, or "" */
   function newer(used) { if (mem && String(mem.token) === used) mem = null; var t = tok(); return t && t !== used ? t : ""; }
   function open() { return mode === "legacy" || !!tok(); }
@@ -207,16 +210,20 @@
     + ".engine-lock-input{width:100%;font-size:22px;letter-spacing:8px;text-align:center;padding:12px 10px;border-radius:8px;border:1px solid #3a3a40;background:#0c0c0e;color:#fff;margin-bottom:12px;box-sizing:border-box}"
     + ".engine-lock-btn{width:100%;padding:12px;border-radius:8px;border:none;background:#c91920;color:#fff;font-weight:800;font-size:14px;cursor:pointer}"
     + ".engine-lock-error{color:#ff5c61;font-size:12px;font-weight:700;min-height:16px;margin-top:10px}";
+  /* LOCKED NOTE #180: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function css() { if (document.getElementById("engineLockCss")) return; var st = document.createElement("style"); st.id = "engineLockCss"; st.textContent = CSS; (document.head || document.documentElement).appendChild(st); }
   function overlay() {
     var o = document.getElementById("engineLockOverlay");
     if (o) { wire(o); return o; }
     if (!document.body) return null;
-    if (!document.getElementById("engineLockCss")) { var st = document.createElement("style"); st.id = "engineLockCss"; st.textContent = CSS; (document.head || document.body).appendChild(st); }
+    css();
     o = document.createElement("div"); o.id = "engineLockOverlay"; o.className = "hidden";
     o.innerHTML = '<div class="engine-lock-card"><div class="engine-lock-title"></div><div class="engine-lock-sub">Enter PIN to unlock</div>'
-      + '<div class="engine-lock-sub" style="font-size:10px;opacity:.7;margin-top:6px;">Checked by the server: without your PIN the engine\'s data and feeds stay closed. One unlock lasts 12 hours on this device.</div>'
+      /* LOCKED NOTE #173: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      + '<div class="engine-lock-sub" style="font-size:10px;margin-top:6px;">Checked by the server: without your PIN the engine\'s data and feeds stay closed. One unlock lasts 12 hours on this device.</div>'
       + '<input type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="8" id="engineLockInput" class="engine-lock-input" placeholder="••••" aria-label="Engine PIN">'
-      + '<button type="button" class="engine-lock-btn" id="engineLockBtn">Unlock</button><div class="engine-lock-error" id="engineLockError"></div></div>';
+      /* LOCKED NOTE #172: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      + '<button type="button" class="engine-lock-btn" id="engineLockBtn">Unlock</button><div class="engine-lock-error" id="engineLockError" role="alert"></div></div>';
     o.querySelector(".engine-lock-title").textContent = "🔒 " + (C.title || "TheBetCeo") + " ⚡";
     document.body.appendChild(o); wire(o);
     return o;
@@ -236,16 +243,20 @@
   var typed = 0, missed = 0, autoTimer = null, autoSent = "";
   function pinLen() { try { var n = Number(localStorage.getItem(KEY + "_LEN")); return n >= 4 && n <= 8 ? n : 0; } catch (_e) { return 0; } }
   function keepLen(n) { try { if (n) localStorage.setItem(KEY + "_LEN", String(n)); else localStorage.removeItem(KEY + "_LEN"); } catch (_e) { } }
+  /* the PIN that was sent never stays in the field; one that was typed since then does */
+  /* LOCKED NOTE #176: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function emptied(inp, pin) { if (inp && inp.value.trim() === pin) inp.value = ""; typed = inp ? inp.value.trim().length : 0; }
   var pendingShow = null;
   function show(msg) {
     clearTok();
     var o = overlay(); if (!o) { pendingShow = msg || ""; return; }
     plain(); var wasHidden = o.classList.contains("hidden"), inp = document.getElementById("engineLockInput"), er = document.getElementById("engineLockError");
     o.classList.remove("hidden");
-    if (wasHidden) { if (inp) { inp.value = ""; try { inp.focus(); } catch (_f) { } } if (er) er.textContent = msg || ""; }
+    if (wasHidden) { typed = 0; if (inp) { inp.value = ""; try { inp.focus(); } catch (_f) { } } if (er) er.textContent = msg || ""; }
     else if (er && msg && !er.textContent) er.textContent = msg;
   }
-  function hide() { pendingShow = null; plain(); var o = document.getElementById("engineLockOverlay"); if (o) o.classList.add("hidden"); }
+  /* LOCKED NOTE #178: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function hide() { pendingShow = null; plain(); var o = document.getElementById("engineLockOverlay"); if (!o) return; o.classList.add("hidden"); var i = o.querySelector("#engineLockInput"); if (i) i.value = ""; typed = 0; }
   /* the server answered: the line under the title no longer says that it did not */
   /* LOCKED NOTE #48: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function plain() { var o = document.getElementById("engineLockOverlay"), s = o && o.querySelector(".engine-lock-sub"); if (s) s.textContent = "Enter PIN to unlock"; }
@@ -313,7 +324,8 @@
     var t = load(), asked = String(t && t.token || "");
     ask("/lock/v1/check?token=" + encodeURIComponent(asked), { cache: "no-store" }).then(function (a) { var j = a[1];
       if (j && j.configured === true) { mode = "worker"; retries = 0; if (j.valid === true ? tok() : newer(asked)) hide(); else show(""); return; }
-      if (j && (j.configured === false || j.locked === false)) { mode = "legacy"; retries = 0; hide(); return; }
+      /* LOCKED NOTE #174: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (a[0] >= 200 && a[0] < 300 && j && (j.configured === false || j.locked === false)) { mode = "legacy"; retries = 0; hide(); return; } /* only a good answer opens the engine without a PIN */
       throw new Error("lock check: unexpected answer");
     }).catch(function () {
       mode = "unreachable";
@@ -330,10 +342,10 @@
     ask("/lock/v1/unlock", { method: "POST", cache: "no-store", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ pin: pin }) })
       .then(function (a) {
         var s = a[0], j = a[1];
-        if (j && j.ok && j.token) { save({ token: String(j.token), exp: Number(j.exp) }); keepLen(pin.length); missed = typed = 0; mode = "worker"; if (er) er.textContent = ""; if (inp) inp.value = ""; hide(); return; }
+        if (j && j.ok && j.token) { save({ token: String(j.token), exp: until(j.exp) }); keepLen(pin.length); missed = typed = 0; mode = "worker"; if (er) er.textContent = ""; if (inp) inp.value = ""; hide(); return; }
         /* LOCKED NOTE #148: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-        if (j && j.configured === false) { mode = "legacy"; if (inp) inp.value = ""; typed = 0; /* a typed PIN never stays in the page */ hide(); return; }
-        if (inp) inp.value = ""; typed = 0;
+        if (s >= 200 && s < 300 && j && j.configured === false) { mode = "legacy"; if (inp) inp.value = ""; typed = 0; /* a typed PIN never stays in the page */ hide(); return; }
+        emptied(inp, pin);
         if (j && j.wrong && own === true && ++missed >= 2) { missed = 0; keepLen(0); }
         if (j && (j.locked || j.retryInMs > 0)) { if (er) er.textContent = "Too many wrong PINs — try again in " + Math.ceil(Number(j.retryInMs || 0) / 1000) + "s"; return; }
         if (j && j.wrong) { if (er) er.textContent = "Wrong PIN" + (j.triesLeft != null ? " (" + j.triesLeft + " tries before a wait)" : ""); return; }
@@ -342,12 +354,17 @@
         if (j && j.error) { if (er) er.textContent = "The lock server can't check your PIN right now — try again in a minute"; return; }
         if (er) er.textContent = s === 429 ? "Server is rate-limited — wait a minute and press Unlock again" : "Can't reach the lock server — check your connection and try again";
       })
-      .catch(function () { if (er) er.textContent = "Can't reach the lock server — check your connection and try again"; })
+      /* LOCKED NOTE #177: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      .catch(function () { emptied(inp, pin); if (er) er.textContent = "Can't reach the lock server — check your connection and try again"; })
       .then(function () { busy = false; });
   }
-  window.__engineLock = { mode: function () { return mode; }, token: tok, show: show, check: check };
+  /* called by the first line of the page itself: the PIN screen stands over the page before anything of it is drawn */
+  var early = false;
+  function cover() { var o = overlay(); if (!o) return; early = true; if (!tok()) o.classList.remove("hidden"); }
+  window.__engineLock = { mode: function () { return mode; }, token: tok, show: show, check: check, cover: cover };
   window.engineRelock = function () { mode = mode === "legacy" ? "legacy" : "worker"; if (mode === "legacy") return; show(""); };
-  function boot() { var o = overlay(); if (!o) return; var i = document.getElementById("engineLockInput"); if (i) i.value = ""; if (pendingShow !== null) show(pendingShow); else if (!tok()) { o.classList.remove("hidden"); } check(); }
+  /* LOCKED NOTE #179: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function boot() { var o = overlay(); if (!o) return; var i = document.getElementById("engineLockInput"); if (i && !early) i.value = ""; /* what is typed while the page still loads stays */ if (pendingShow !== null) show(pendingShow); else if (!tok()) { o.classList.remove("hidden"); if (i) try { i.focus(); } catch (_f) { } } check(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
 })();
 </script>
@@ -369,7 +386,10 @@
 --input-bg: #ffffff;
 --input-border: #cfd4da;
 --table-head: #3a404c;
---muted: #7b8088;
+--muted: #666c75;
+/* LOCKED NOTE #183: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+--win-text: #18803d;
+--loss-text: #c91920;
 --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 --section-toggle-text: #20242c;
 --table-border: #dfe2e7;
@@ -397,6 +417,8 @@ body.dark-mode {
 --input-border: #333;
 --table-head: #1a1a1a;
 --muted: #9a9a9a;
+--win-text: #37b565;
+--loss-text: #ff6b70;
 --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 --section-toggle-text: #f2f2f2;
 --table-border: #2a2a2a;
@@ -515,6 +537,8 @@ text-transform: uppercase !important;
 cursor: pointer !important;
 opacity: 1 !important;
 }
+/* LOCKED NOTE #182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+#engineRelockBtn { color: #fff !important; }
 .header-center {
 position: absolute;
 left: 50%;
@@ -863,6 +887,8 @@ animation: spin 0.6s linear infinite;
 vertical-align: middle;
 margin-right: 4px;
 }
+/* LOCKED NOTE #184: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s !important; } }
 @keyframes spin {
 to {
 transform: rotate(360deg);
@@ -1683,9 +1709,6 @@ width: 18%;
 .tracker-gods-eye-table .ge-col-context {
 width: 24%;
 }
-.tracker-gods-eye-table td:nth-child(2) {
-white-space: normal;
-}
 .tracker-gods-eye-table td:nth-child(4) {
 overflow-wrap: anywhere;
 word-break: break-word;
@@ -1842,9 +1865,6 @@ display: none !important;
 .tracker-panel.health-view #trackerConfigBtn,
 .tracker-panel.health-view #trackerCopyDataBtn {
 display: none !important;
-}
-.tracker-panel.analytics-view .tracker-body-scroll {
-padding-top: 0;
 }
 .tracker-analytics-panel {
 padding: 10px;
@@ -2067,75 +2087,6 @@ padding: 10px 1px !important;
 opacity: 0.8;
 }
 #trackedPicksTable td:nth-child(8) {
-}
-#engineLockOverlay {
-position: fixed;
-inset: 0;
-z-index: 2147483646;
-background: #0c0c0e;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 24px;
-padding-top: max(24px, env(safe-area-inset-top));
-padding-bottom: max(24px, env(safe-area-inset-bottom));
-box-sizing: border-box;
-}
-#engineLockOverlay.hidden {
-display: none !important;
-}
-.engine-lock-card {
-width: 100%;
-max-width: 300px;
-background: #17171a;
-border: 1px solid #2b2b30;
-border-radius: 14px;
-padding: 28px 22px;
-text-align: center;
-box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-}
-.engine-lock-title {
-color: #ffffff;
-font-size: 16px;
-font-weight: 900;
-letter-spacing: 0.5px;
-margin: 0 0 6px 0;
-}
-.engine-lock-sub {
-color: #9aa0a8;
-font-size: 12px;
-margin: 0 0 18px 0;
-}
-.engine-lock-input {
-width: 100%;
-font-size: 22px;
-letter-spacing: 8px;
-text-align: center;
-padding: 12px 10px;
-border-radius: 8px;
-border: 1px solid #3a3a40;
-background: #0c0c0e;
-color: #fff;
-margin-bottom: 12px;
-box-sizing: border-box;
-}
-.engine-lock-btn {
-width: 100%;
-padding: 12px;
-border-radius: 8px;
-border: none;
-background: #c91920;
-color: #fff;
-font-weight: 800;
-font-size: 14px;
-cursor: pointer;
-}
-.engine-lock-error {
-color: #ff5c61;
-font-size: 12px;
-font-weight: 700;
-min-height: 16px;
-margin-top: 10px;
 }
 html.bb-at-top {
 background-color: #e41827 !important;
@@ -2598,13 +2549,14 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
 </style>
 </head>
 <body>
+<script>if (window.__engineLock) window.__engineLock.cover();</script>
 <header class="app-header">
 <span class="brand-name">TheBetCeo ⚡️</span>
-<span class="header-center"><button class="header-error-btn" type="button" id="headerErrorBtn" title="Open debug page — engine errors" aria-label="Show fetch and input issues" onclick="AFDB.open();">⚠️</button></span>
+<span class="header-center"><button class="header-error-btn" type="button" id="headerErrorBtn" title="Open debug page — engine errors" aria-label="Show fetch and input issues" onclick="if (window.AFDB && AFDB.open) AFDB.open();">⚠️</button></span>
 <span class="brand-right">
 <button class="header-icon-btn" type="button" id="trackerToggleBtn" title="Open tracked picks" aria-label="Open tracked picks">📊</button>
-<button class="header-icon-btn" type="button" id="afdbBtn" title="Auto-Fetch Debugger" aria-label="Open Auto-Fetch Debugger" onclick="AFDB.open();">🔬</button>
-<button class="header-icon-btn" type="button" id="engineRelockBtn" title="Lock the engine now (PIN needed to open it again)" onclick="if (window.engineRelock) window.engineRelock();">PREDICTIONS</button>
+<button class="header-icon-btn" type="button" id="afdbBtn" title="Auto-Fetch Debugger" aria-label="Open Auto-Fetch Debugger" onclick="if (window.AFDB && AFDB.open) AFDB.open();">🔬</button>
+<button class="header-icon-btn" type="button" id="engineRelockBtn" aria-label="PREDICTIONS, lock the engine now" title="Lock the engine now (PIN needed to open it again)" onclick="if (window.engineRelock) window.engineRelock();">PREDICTIONS</button>
 </span>
 </header>
 <div class="wrapper">
@@ -3240,7 +3192,7 @@ return o.value;
 });
 }
 function letterOf(t) {
-var c = String(t || "").trim().charAt(0).toUpperCase();
+var c = String(t || "").trim().charAt(0).normalize("NFD").charAt(0).toUpperCase(); c = { "Ø": "O", "Ł": "L", "Đ": "D", "Æ": "A", "Þ": "T" }[c] || c;
 return /[A-Z]/.test(c) ? c : "#";
 }
 function label() {
@@ -3265,7 +3217,7 @@ function render(q) {
 q = String(q || "").toLowerCase().trim();
 list.innerHTML = "";
 var have = {}, last = null;
-opts().forEach(function(o) {
+opts().sort(function (a, b) { return (letterOf(a.textContent) === "#" ? 0 : 1) - (letterOf(b.textContent) === "#" ? 0 : 1); }).forEach(function(o) {
 var t = o.textContent;
 if (q && t.toLowerCase().indexOf(q) < 0 && o.value.indexOf(q) < 0) return;
 var L = letterOf(t);
@@ -3273,7 +3225,7 @@ if (L !== last) {
 var h = document.createElement("div");
 h.className = "bbh";
 h.textContent = L;
-h.id = "bbLL_" + L;
+if (!have[L]) h.id = "bbLL_" + L;
 list.appendChild(h);
 have[L] = 1;
 last = L;
@@ -3286,7 +3238,7 @@ list.appendChild(d);
 });
 offs = {};
 az.innerHTML = "";
-"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(L) {
+((have["#"] ? "#" : "") + "ABCDEFGHIJKLMNOPQRSTUVWXYZ").split("").forEach(function(L) {
 var b = document.createElement("b");
 b.textContent = L;
 b.dataset.l = L;
@@ -3365,9 +3317,9 @@ bubbles: true
 label();
 close();
 });
-var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), dragging = false;
+var letters = [], dragging = false;
 function letterAtY(y) {
-var r = az.getBoundingClientRect();
+letters = Array.prototype.map.call(az.children, function (b) { return b.dataset.l; }); var r = az.getBoundingClientRect();
 var i = Math.floor((y - r.top) / (r.height / letters.length));
 i = Math.max(0, Math.min(letters.length - 1, i));
 return letters[i];
@@ -3620,7 +3572,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (sc && sc !== ov) {
         mark(sc, "v4-scroller"); shim(sc);
         for (var p = sc.parentElement; p && p !== ov; p = p.parentElement) mark(p, "v4-chain");
-        for (var b = sc.parentElement.firstElementChild; b && b !== sc; b = b.nextElementSibling) { var bs = cs(b); if (bs && bs.display !== "none" && bs.position !== "absolute" && bs.position !== "fixed") mark(b, "v4-stick"); }
+        /* LOCKED NOTE #188: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+        for (var b = sc.parentElement.firstElementChild, tall = 0, n = 0; b && b !== sc; b = b.nextElementSibling) { var bs = cs(b); if (!(bs && bs.display !== "none" && bs.position !== "absolute" && bs.position !== "fixed")) continue; var bh = b.getBoundingClientRect().height; if (n && tall + bh > innerHeight * 0.35) continue; /* too high together: this row is never fixed, so it is not fixed and freed again and again */ n++; tall += bh; mark(b, "v4-stick"); }
       } else mark(ov, "v4-pad");
       (function walk(n) {
         for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
@@ -3637,8 +3590,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
     if (!ov) { root.classList.remove("v4-flow"); return; }
     root.classList.add("v4-flow");
     setVar(root, "--v4-full-h", fullH());
-    var top = 0, max = innerHeight * 0.35, st = Array.prototype.slice.call(doc.getElementsByClassName("v4-stick"));
-    st.forEach(function (e, i) { if (i > 0 && top + e.getBoundingClientRect().height > max) { e.classList.remove("v4-stick"); e.style.removeProperty("--v4-top"); return; } setVar(e, "--v4-top", top + "px"); top += e.getBoundingClientRect().height; });
+    var top = 0, st = Array.prototype.slice.call(doc.getElementsByClassName("v4-stick"));
+    st.forEach(function (e) { setVar(e, "--v4-top", top + "px"); top += e.getBoundingClientRect().height; });
     var bg = bgOf(ov) || "#fff"; setVar(root, "--v4-bg", bg);
     var hb = ov.classList.contains("tracker-modal") ? ((cs(ov) || {getPropertyValue: function () { return ""; }}).getPropertyValue("--tracker-head-bg") || "").trim() : "";
     setVar(root, "--v4-strip", hb || bgOf(st[0]) || bg);
@@ -4155,7 +4108,8 @@ window.AFDB = AFDB;
     $("apAllWrap").innerHTML = list.length ? '<div class="apTblWrap"><table id="apAllTbl" class="apFull"><thead><tr><th>Time</th><th>League</th><th>Match</th><th>Market</th><th>Pick</th><th>Grade</th><th>Win%</th></tr></thead><tbody>' + body.join("") + "</tbody></table></div>" + (list.length > S.more ? '<p style="text-align:center"><button type="button" class="apTool" data-do="more">Show more (' + (list.length - S.more) + " games left)</button></p>" : "") : '<div class="apEmpty">' + (js("slate") ? "No games here. Choose another day or tap Leagues." : "Reading the predictions…") + "</div>";
   }
   function openAp() { S.more = 60; $("apModal").classList.add("open"); $("apModal").setAttribute("aria-hidden", "false"); drawAp(); } function closeAp() { $("apModal").classList.remove("open"); $("apModal").setAttribute("aria-hidden", "true"); dayMenu(); }
-  function apLeagues() { var q = $("apLeagueSearch").value.trim().toLowerCase(), by = {}, last = "", have = {}; shown().forEach(function (g) { by[leagueOf(g)] = (by[leagueOf(g)] || 0) + 1; }); var names = Object.keys(by).sort(function (a, b) { return a.localeCompare(b); }).filter(function (k) { return !q || k.toLowerCase().indexOf(q) >= 0; }); $("apLeagueList").innerHTML = names.map(function (k) { var c = k.charAt(0).toUpperCase(), h = ""; if (c !== last) { h = '<div class="aplh" data-l="' + esc(c) + '">' + esc(c) + "</div>"; last = c; have[c] = 1; } return h + '<label><input type="checkbox" data-lg="' + esc(k) + '"' + (!S.few || S.few.indexOf(k) >= 0 ? " checked" : "") + "> <span>" + esc(k) + " (" + by[k] + ")</span></label>"; }).join("") || '<div class="apEmpty">No league with this name has a game on this day.</div>'; $("apLeagueAZ").innerHTML = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(function (c) { return '<b data-az="' + c + '"' + (have[c] ? "" : ' class="off"') + ">" + c + "</b>"; }).join(""); $("apLeagueCount").textContent = (S.few ? S.few.length : names.length) + " chosen"; }
+  /* LOCKED NOTE #187: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function apLeagues() { var q = $("apLeagueSearch").value.trim().toLowerCase(), by = {}, last = "", have = {}; shown().forEach(function (g) { by[leagueOf(g)] = (by[leagueOf(g)] || 0) + 1; }); var letter = function (k) { var c = k.trim().charAt(0).normalize("NFD").charAt(0).toUpperCase(); return /^[A-Z]$/.test(c) ? c : "#"; }, names = Object.keys(by).sort(function (a, b) { return (letter(a) === "#" ? 0 : 1) - (letter(b) === "#" ? 0 : 1) || a.localeCompare(b); }).filter(function (k) { return !q || k.toLowerCase().indexOf(q) >= 0; }); $("apLeagueList").innerHTML = names.map(function (k) { var c = letter(k), h = ""; if (c !== last) { h = '<div class="aplh" data-l="' + esc(c) + '">' + esc(c) + "</div>"; last = c; have[c] = 1; } return h + '<label><input type="checkbox" data-lg="' + esc(k) + '"' + (!S.few || S.few.indexOf(k) >= 0 ? " checked" : "") + "> <span>" + esc(k) + " (" + by[k] + ")</span></label>"; }).join("") || '<div class="apEmpty">No league with this name has a game on this day.</div>'; $("apLeagueAZ").innerHTML = ((have["#"] ? "#" : "") + "ABCDEFGHIJKLMNOPQRSTUVWXYZ").split("").map(function (c) { return '<b data-az="' + c + '"' + (have[c] ? "" : ' class="off"') + ">" + c + "</b>"; }).join(""); $("apLeagueCount").textContent = (S.few ? S.few.length : names.length) + " chosen"; }
   function apPick(names, on) { var all = Array.from(new Set(shown().map(leagueOf))), cur = new Set(S.few || all); names.forEach(function (k) { if (on) cur.add(k); else cur.delete(k); }); S.few = all.every(function (k) { return cur.has(k); }) ? null : Array.from(cur); $("apLeagueCount").textContent = (S.few ? S.few.length : all.length) + " chosen"; }
 
   /* the Engine Report, card for card basketball's. A push does not exist here: "Promised" stands in its place, what the chances said. LOCKED NOTE #30: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -4166,7 +4120,8 @@ window.AFDB = AFDB;
     var table = function (head, rows, none) { return '<div class="table-wrap tracker-report-table-wrap"><table class="tracker-analytics-table"><thead><tr>' + head.map(function (h, i) { return "<th" + (i ? ' class="num"' : "") + ">" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + (rows.length ? rows.map(function (r) { return "<tr>" + r.map(function (c, i) { return "<td" + (i ? ' class="num"' : "") + ">" + c + "</td>"; }).join("") + "</tr>"; }).join("") : '<tr><td colspan="' + head.length + '" class="note">' + (none || "No settled picks yet.") + "</td></tr>") + "</tbody></table></div>"; }, five = function (o, name) { return [name, o.n, o.w, o.l, rate(o.w, o.n), rate(o.due, o.n)]; }, H = ["Settled", "Wins", "Losses", "Win rate", "Promised"];
     var kpi = function (a, b, c, on) { return '<div class="tracker-kpi-card' + (on ? " featured" : "") + '"><div class="tracker-kpi-label">' + a + '</div><div class="tracker-kpi-value">' + b + '</div><div class="tracker-kpi-sub">' + c + "</div></div>"; }, M = (L.trust || {}).markets || {}, need = 300, dn = Math.min((M.draw || {}).n || 0, (M.score || {}).n || 0), said = ((js("auto") || {}).said || []).filter(function (x) { return x.r; }).map(function (x) { return Object.assign(look({ id: x.id, m: "score", pick: F.scoreName(x.i), t: x.t, h: x.h, a: x.a, l: x.l, c: x.c, p: x.pi, r: x.r }, "said"), { d: x.d }); });
     var games3 = rec(said), lines = ["draw", "score"].map(function (m) { var o = rec(all.filter(function (p) { return p.m === m; })), w = o.n ? 100 * o.w / o.n : 0; return '<div class="tracker-line-row"><div class="tracker-line-top"><div class="tracker-line-name">' + MARKET[m] + '</div><div class="tracker-line-meta">' + rate(o.w, o.n) + '</div></div><div class="tracker-line-track"><div class="tracker-line-fill" style="width:' + (o.n ? Math.max(6, w) : 0) + '%"></div></div><div class="tracker-line-meta">Wins ' + o.w + " • Losses " + o.l + " • Promised " + rate(o.due, o.n) + "</div></div>"; }).join("");
-    var eye = done.concat(all.filter(function (p) { return p.resultStatus === "void"; }), said).sort(function (a, b) { return b.t - a.t; }).slice(0, 60).map(function (p) { var s = p.resultStatus, c = p.d != null; return "<tr><td><strong>" + esc(p.h + " vs " + p.a) + '</strong><br><span style="color: var(--muted); font-size: 9px;">' + MARKET[p.m] + " · " + esc((p.c ? p.c + " - " : "") + p.l) + '</span></td><td style="font-weight:bold;">' + esc(nb(p.pick)) + '</td><td style="font-weight:900; text-transform:uppercase; color: ' + (s === "win" ? "#3a9c35" : s === "loss" ? "#c91920" : "#888") + ';">' + s + (p.score ? '<br><span style="font-size:9px; color:var(--muted);">Score: ' + esc(p.score.replace("-", " - ")) + "</span>" : "") + '</td><td style="font-size: 9px; color: var(--muted); line-height: 1.4;"><strong>Chance:</strong> <span style="color:var(--text)">' + pct(p.p) + "</span>" + (c ? "<br><strong>Draw:</strong> " + pct(p.d) : " | <strong>Grade:</strong> " + esc(p.g || "—")) + "<br><strong>" + (c ? "Predicted" : p.src === "my" ? "My pick" : "Auto") + "</strong></td></tr>"; }).join("");
+    /* LOCKED NOTE #186: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    var eye = done.concat(all.filter(function (p) { return p.resultStatus === "void"; }), said).sort(function (a, b) { return b.t - a.t; }).slice(0, 60).map(function (p) { var s = p.resultStatus, c = p.d != null; return "<tr><td><strong>" + esc(p.h + " vs " + p.a) + '</strong><br><span style="color: var(--muted); font-size: 9px;">' + MARKET[p.m] + " · " + esc((p.c ? p.c + " - " : "") + p.l) + '</span></td><td style="font-weight:bold;">' + esc(nb(p.pick)) + '</td><td style="font-weight:900; text-transform:uppercase; color: ' + (s === "win" ? "var(--win-text)" : s === "loss" ? "var(--loss-text)" : "var(--muted)") + ' !important;">' + s + (p.score ? '<br><span style="font-size:9px; color:var(--muted);">Score: ' + esc(p.score.replace("-", " - ")) + "</span>" : "") + '</td><td style="font-size: 9px; color: var(--muted); line-height: 1.4;"><strong>Chance:</strong> <span style="color:var(--text)">' + pct(p.p) + "</span>" + (c ? "<br><strong>Draw:</strong> " + pct(p.d) : " | <strong>Grade:</strong> " + esc(p.g || "—")) + "<br><strong>" + (c ? "Predicted" : p.src === "my" ? "My pick" : "Auto") + "</strong></td></tr>"; }).join("");
     $("trackerSummary").style.display = "none"; $("view").innerHTML = '<div class="tracker-analytics-panel" style="display:block"><div class="tracker-analytics-shell"><div class="tracker-analytics-topbar"><div class="tracker-analytics-heading"><div class="tracker-analytics-kicker">Engine report</div><div class="tracker-analytics-title">Tracked results and learning</div><div class="tracker-analytics-subtitle">Pick record, feedback, and post-checkpoint suggestions live here.</div></div></div><div class="tracker-kpi-grid">' +
       kpi("Overall (same as Tracked Picks header)", T.w + "W", "Losses " + T.l + " • Voids " + T.v + " • Win rate " + rate(T.w, T.n) + " • " + T.n + " settled picks", true) + kpi("Active picks", all.filter(function (p) { return p.resultStatus === "pending"; }).length, "Current model " + F.VERSION) + kpi("Every game predicted", N(A.n || 0), "settled games • " + N(L.waiting || 0) + " wait for a result") + kpi("Review status", dn >= need ? "Review ready" : "Building", "Draw " + ((M.draw || {}).n || 0) + " and Correct Score " + ((M.score || {}).n || 0) + " of " + need + " picks") + "</div>" +
       card("Out-of-sample validation", A.n ? N(A.n) + " games" : "Not yet available", A.n ? sub("Every game predicted before it started, held against what came. No game is left out.") + table(["All games", "Settled", "Came", "Promised"], [["Draws", N(A.n), N(A.draws), A.due == null ? "—" : A.due.toFixed(0)], ["Likeliest score right", N(A.n), N(A.right), A.rightDue == null ? "—" : A.rightDue.toFixed(0)]]) : '<div class="tracker-empty-note">No settled game yet. This fills by itself with the first results.</div>') +
@@ -4548,7 +4503,8 @@ window.AFDB = AFDB;
       var reg = await swReg();
       if (!reg || !reg.pushManager) { push.on = false; push.err = "Background notifications need the Home Screen app (iPhone iOS 16.4 or newer)."; return false; }
       var s0 = saved(), sub = await reg.pushManager.getSubscription();
-      if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 10 * 6e4) { push.on = true; push.err = ""; return true; }
+      /* LOCKED NOTE #191: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 10 * 6e4 && Date.now() >= s0.at /* a clock that was ahead */) { push.on = true; push.err = ""; return true; }
       var k = await api("key"); if (!k || !k.key) { push.err = "The worker did not answer (" + (k && k.error || "network") + ")."; return false; }
       /* the key the phone was signed up with: the browser knows it, else our own note; when neither does, it signs up anew */
       /* LOCKED NOTE #49: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -4647,15 +4603,16 @@ window.AFDB = AFDB;
 (function () {
   "use strict";
   var root = document.documentElement, cur = "", busy = false;
-  function solid(c) { var m = /rgba?\(([^)]+)\)/.exec(String(c || "")); if (!m) return ""; var p = m[1].split(",").map(function (x) { return parseFloat(x); }); if (p.length > 3 && !(p[3] > 0.05)) return ""; return "rgb(" + Math.round(p[0]) + "," + Math.round(p[1]) + "," + Math.round(p[2]) + ")"; }
+  /* LOCKED NOTE #190: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function solid(c) { var m = /rgba?\(([^)]+)\)/.exec(String(c || "")); if (!m) return ""; var p = m[1].split(",").map(function (x) { return parseFloat(x); }); if (p.length > 3 && !(p[3] >= 0.9)) return ""; /* half see-through is no colour of its own */ return "rgb(" + Math.round(p[0]) + "," + Math.round(p[1]) + "," + Math.round(p[2]) + ")"; }
   function bgOf(el, stop) { for (var e = el; e && e !== document.body && e !== root; e = e.parentElement) { var c = solid(getComputedStyle(e).backgroundColor); if (c) return c; if (e === stop) break; } return ""; }
-  function fixedAncestor(el) { for (var e = el; e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.position === "fixed" && cs.display !== "none" && cs.visibility !== "hidden") return e; } return null; }
+  /* the full-screen page at this point: a small fixed thing on top of it, such as the refresh button, is passed over */
+  function overlayAt(x, y, w, h) { for (var e = document.elementFromPoint(x, y); e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue; var r = e.getBoundingClientRect(); if (r.width >= w * 0.9 && r.height >= h * 0.6) return e; } return null; }
   function check() {
     busy = false;
     try {
-      var w = window.innerWidth, h = window.innerHeight, ov = null;
-      var el = document.elementFromPoint(w / 2, h / 2), f = el && fixedAncestor(el);
-      if (f) { var r = f.getBoundingClientRect(); if (r.width >= w * 0.9 && r.height >= h * 0.6) ov = f; }
+      /* LOCKED NOTE #189: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var w = window.innerWidth, h = window.innerHeight, ov = overlayAt(w / 2, h / 2, w, h) || overlayAt(w / 4, h * 0.4, w, h) || overlayAt(w * 0.75, h * 0.6, w, h);
       var col = "";
       if (ov) {
         var rb = ov.getBoundingClientRect(), y = Math.min(h - 2, rb.bottom - 2);

@@ -9,7 +9,10 @@
 --input-bg: #ffffff;
 --input-border: #cfd4da;
 --table-head: #3a404c;
---muted: #7b8088;
+--muted: #666c75;
+/* LOCKED NOTE #183: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+--win-text: #18803d;
+--loss-text: #c91920;
 --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 --section-toggle-text: #20242c;
 --table-border: #dfe2e7;
@@ -37,6 +40,8 @@ body.dark-mode {
 --input-border: #333;
 --table-head: #1a1a1a;
 --muted: #9a9a9a;
+--win-text: #37b565;
+--loss-text: #ff6b70;
 --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
 --section-toggle-text: #f2f2f2;
 --table-border: #2a2a2a;
@@ -155,6 +160,8 @@ text-transform: uppercase !important;
 cursor: pointer !important;
 opacity: 1 !important;
 }
+/* LOCKED NOTE #182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+#engineRelockBtn { color: #fff !important; }
 .header-center {
 position: absolute;
 left: 50%;
@@ -503,6 +510,8 @@ animation: spin 0.6s linear infinite;
 vertical-align: middle;
 margin-right: 4px;
 }
+/* LOCKED NOTE #184: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s !important; } }
 @keyframes spin {
 to {
 transform: rotate(360deg);
@@ -1323,9 +1332,6 @@ width: 18%;
 .tracker-gods-eye-table .ge-col-context {
 width: 24%;
 }
-.tracker-gods-eye-table td:nth-child(2) {
-white-space: normal;
-}
 .tracker-gods-eye-table td:nth-child(4) {
 overflow-wrap: anywhere;
 word-break: break-word;
@@ -1482,9 +1488,6 @@ display: none !important;
 .tracker-panel.health-view #trackerConfigBtn,
 .tracker-panel.health-view #trackerCopyDataBtn {
 display: none !important;
-}
-.tracker-panel.analytics-view .tracker-body-scroll {
-padding-top: 0;
 }
 .tracker-analytics-panel {
 padding: 10px;
@@ -1707,75 +1710,6 @@ padding: 10px 1px !important;
 opacity: 0.8;
 }
 #trackedPicksTable td:nth-child(8) {
-}
-#engineLockOverlay {
-position: fixed;
-inset: 0;
-z-index: 2147483646;
-background: #0c0c0e;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 24px;
-padding-top: max(24px, env(safe-area-inset-top));
-padding-bottom: max(24px, env(safe-area-inset-bottom));
-box-sizing: border-box;
-}
-#engineLockOverlay.hidden {
-display: none !important;
-}
-.engine-lock-card {
-width: 100%;
-max-width: 300px;
-background: #17171a;
-border: 1px solid #2b2b30;
-border-radius: 14px;
-padding: 28px 22px;
-text-align: center;
-box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-}
-.engine-lock-title {
-color: #ffffff;
-font-size: 16px;
-font-weight: 900;
-letter-spacing: 0.5px;
-margin: 0 0 6px 0;
-}
-.engine-lock-sub {
-color: #9aa0a8;
-font-size: 12px;
-margin: 0 0 18px 0;
-}
-.engine-lock-input {
-width: 100%;
-font-size: 22px;
-letter-spacing: 8px;
-text-align: center;
-padding: 12px 10px;
-border-radius: 8px;
-border: 1px solid #3a3a40;
-background: #0c0c0e;
-color: #fff;
-margin-bottom: 12px;
-box-sizing: border-box;
-}
-.engine-lock-btn {
-width: 100%;
-padding: 12px;
-border-radius: 8px;
-border: none;
-background: #c91920;
-color: #fff;
-font-weight: 800;
-font-size: 14px;
-cursor: pointer;
-}
-.engine-lock-error {
-color: #ff5c61;
-font-size: 12px;
-font-weight: 700;
-min-height: 16px;
-margin-top: 10px;
 }
 html.bb-at-top {
 background-color: #e41827 !important;

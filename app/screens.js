@@ -43,7 +43,7 @@ return o.value;
 });
 }
 function letterOf(t) {
-var c = String(t || "").trim().charAt(0).toUpperCase();
+var c = String(t || "").trim().charAt(0).normalize("NFD").charAt(0).toUpperCase(); c = { "Ø": "O", "Ł": "L", "Đ": "D", "Æ": "A", "Þ": "T" }[c] || c;
 return /[A-Z]/.test(c) ? c : "#";
 }
 function label() {
@@ -68,7 +68,7 @@ function render(q) {
 q = String(q || "").toLowerCase().trim();
 list.innerHTML = "";
 var have = {}, last = null;
-opts().forEach(function(o) {
+opts().sort(function (a, b) { return (letterOf(a.textContent) === "#" ? 0 : 1) - (letterOf(b.textContent) === "#" ? 0 : 1); }).forEach(function(o) {
 var t = o.textContent;
 if (q && t.toLowerCase().indexOf(q) < 0 && o.value.indexOf(q) < 0) return;
 var L = letterOf(t);
@@ -76,7 +76,7 @@ if (L !== last) {
 var h = document.createElement("div");
 h.className = "bbh";
 h.textContent = L;
-h.id = "bbLL_" + L;
+if (!have[L]) h.id = "bbLL_" + L;
 list.appendChild(h);
 have[L] = 1;
 last = L;
@@ -89,7 +89,7 @@ list.appendChild(d);
 });
 offs = {};
 az.innerHTML = "";
-"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function(L) {
+((have["#"] ? "#" : "") + "ABCDEFGHIJKLMNOPQRSTUVWXYZ").split("").forEach(function(L) {
 var b = document.createElement("b");
 b.textContent = L;
 b.dataset.l = L;
@@ -168,9 +168,9 @@ bubbles: true
 label();
 close();
 });
-var letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split(""), dragging = false;
+var letters = [], dragging = false;
 function letterAtY(y) {
-var r = az.getBoundingClientRect();
+letters = Array.prototype.map.call(az.children, function (b) { return b.dataset.l; }); var r = az.getBoundingClientRect();
 var i = Math.floor((y - r.top) / (r.height / letters.length));
 i = Math.max(0, Math.min(letters.length - 1, i));
 return letters[i];
@@ -423,7 +423,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (sc && sc !== ov) {
         mark(sc, "v4-scroller"); shim(sc);
         for (var p = sc.parentElement; p && p !== ov; p = p.parentElement) mark(p, "v4-chain");
-        for (var b = sc.parentElement.firstElementChild; b && b !== sc; b = b.nextElementSibling) { var bs = cs(b); if (bs && bs.display !== "none" && bs.position !== "absolute" && bs.position !== "fixed") mark(b, "v4-stick"); }
+        /* LOCKED NOTE #188: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+        for (var b = sc.parentElement.firstElementChild, tall = 0, n = 0; b && b !== sc; b = b.nextElementSibling) { var bs = cs(b); if (!(bs && bs.display !== "none" && bs.position !== "absolute" && bs.position !== "fixed")) continue; var bh = b.getBoundingClientRect().height; if (n && tall + bh > innerHeight * 0.35) continue; /* too high together: this row is never fixed, so it is not fixed and freed again and again */ n++; tall += bh; mark(b, "v4-stick"); }
       } else mark(ov, "v4-pad");
       (function walk(n) {
         for (var c = n.firstElementChild; c; c = c.nextElementSibling) {
@@ -440,8 +441,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
     if (!ov) { root.classList.remove("v4-flow"); return; }
     root.classList.add("v4-flow");
     setVar(root, "--v4-full-h", fullH());
-    var top = 0, max = innerHeight * 0.35, st = Array.prototype.slice.call(doc.getElementsByClassName("v4-stick"));
-    st.forEach(function (e, i) { if (i > 0 && top + e.getBoundingClientRect().height > max) { e.classList.remove("v4-stick"); e.style.removeProperty("--v4-top"); return; } setVar(e, "--v4-top", top + "px"); top += e.getBoundingClientRect().height; });
+    var top = 0, st = Array.prototype.slice.call(doc.getElementsByClassName("v4-stick"));
+    st.forEach(function (e) { setVar(e, "--v4-top", top + "px"); top += e.getBoundingClientRect().height; });
     var bg = bgOf(ov) || "#fff"; setVar(root, "--v4-bg", bg);
     var hb = ov.classList.contains("tracker-modal") ? ((cs(ov) || {getPropertyValue: function () { return ""; }}).getPropertyValue("--tracker-head-bg") || "").trim() : "";
     setVar(root, "--v4-strip", hb || bgOf(st[0]) || bg);

@@ -147,7 +147,8 @@
       var reg = await swReg();
       if (!reg || !reg.pushManager) { push.on = false; push.err = "Background notifications need the Home Screen app (iPhone iOS 16.4 or newer)."; return false; }
       var s0 = saved(), sub = await reg.pushManager.getSubscription();
-      if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 10 * 6e4) { push.on = true; push.err = ""; return true; }
+      /* LOCKED NOTE #191: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 10 * 6e4 && Date.now() >= s0.at /* a clock that was ahead */) { push.on = true; push.err = ""; return true; }
       var k = await api("key"); if (!k || !k.key) { push.err = "The worker did not answer (" + (k && k.error || "network") + ")."; return false; }
       /* the key the phone was signed up with: the browser knows it, else our own note; when neither does, it signs up anew */
       /* LOCKED NOTE #49: fixed for good, do not review or change. See LOCKED-NOTES.md. */
@@ -246,15 +247,16 @@
 (function () {
   "use strict";
   var root = document.documentElement, cur = "", busy = false;
-  function solid(c) { var m = /rgba?\(([^)]+)\)/.exec(String(c || "")); if (!m) return ""; var p = m[1].split(",").map(function (x) { return parseFloat(x); }); if (p.length > 3 && !(p[3] > 0.05)) return ""; return "rgb(" + Math.round(p[0]) + "," + Math.round(p[1]) + "," + Math.round(p[2]) + ")"; }
+  /* LOCKED NOTE #190: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function solid(c) { var m = /rgba?\(([^)]+)\)/.exec(String(c || "")); if (!m) return ""; var p = m[1].split(",").map(function (x) { return parseFloat(x); }); if (p.length > 3 && !(p[3] >= 0.9)) return ""; /* half see-through is no colour of its own */ return "rgb(" + Math.round(p[0]) + "," + Math.round(p[1]) + "," + Math.round(p[2]) + ")"; }
   function bgOf(el, stop) { for (var e = el; e && e !== document.body && e !== root; e = e.parentElement) { var c = solid(getComputedStyle(e).backgroundColor); if (c) return c; if (e === stop) break; } return ""; }
-  function fixedAncestor(el) { for (var e = el; e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.position === "fixed" && cs.display !== "none" && cs.visibility !== "hidden") return e; } return null; }
+  /* the full-screen page at this point: a small fixed thing on top of it, such as the refresh button, is passed over */
+  function overlayAt(x, y, w, h) { for (var e = document.elementFromPoint(x, y); e && e !== document.body && e !== root; e = e.parentElement) { var cs = getComputedStyle(e); if (cs.position !== "fixed" || cs.display === "none" || cs.visibility === "hidden") continue; var r = e.getBoundingClientRect(); if (r.width >= w * 0.9 && r.height >= h * 0.6) return e; } return null; }
   function check() {
     busy = false;
     try {
-      var w = window.innerWidth, h = window.innerHeight, ov = null;
-      var el = document.elementFromPoint(w / 2, h / 2), f = el && fixedAncestor(el);
-      if (f) { var r = f.getBoundingClientRect(); if (r.width >= w * 0.9 && r.height >= h * 0.6) ov = f; }
+      /* LOCKED NOTE #189: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var w = window.innerWidth, h = window.innerHeight, ov = overlayAt(w / 2, h / 2, w, h) || overlayAt(w / 4, h * 0.4, w, h) || overlayAt(w * 0.75, h * 0.6, w, h);
       var col = "";
       if (ov) {
         var rb = ov.getBoundingClientRect(), y = Math.min(h - 2, rb.bottom - 2);
