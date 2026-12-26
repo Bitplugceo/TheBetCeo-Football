@@ -291,13 +291,25 @@
  },
  {
   "n": 27,
-  "title": "Home-screen name is TheBetCeo ⚽",
+  "title": "Home-screen name is TheBetCeo \u26bd",
   "was": "Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.",
-  "now": "The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.",
+  "now": "The manifest, the apple title and the page title are all TheBetCeo \u26bd. An icon already on the home screen keeps its old name until it is removed and added again.",
   "file": "tools/build.mjs",
   "has": [
-   "apple-mobile-web-app-title\" content=\"TheBetCeo ⚽\""
+   "apple-mobile-web-app-title\" content=\"TheBetCeo \u26bd\""
   ],
   "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 28,
+  "title": "The app refreshes itself on open",
+  "was": "Opening the home-screen app could show the saved old copy until the owner refreshed by hand.",
+  "now": "On open, and on coming back after a minute away, the app asks for the newest copy and reloads once only if a new version arrived, never while typing. The unlock and settings stay. Changed in all six engines and the VCF page.",
+  "file": "index.html",
+  "has": [
+   "REFRESH-ON-OPEN START",
+   "display-mode: standalone"
+  ],
+  "test": "tests/refresh-on-open.test.mjs"
  }
 ]

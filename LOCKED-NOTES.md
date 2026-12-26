@@ -165,3 +165,9 @@ Before: Add to Home Screen showed Football. The owner ordered the name TheBetCeo
 Now: The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.  
 Where: `tools/build.mjs`  
 Behaviour test: `tests/page.test.mjs`
+
+**#28 The app refreshes itself on open**  
+Before: Opening the home-screen app could show the saved old copy until the owner refreshed by hand.  
+Now: On open, and on coming back after a minute away, the app asks for the newest copy and reloads once only if a new version arrived, never while typing. The unlock and settings stay. Changed in all six engines and the VCF page.  
+Where: `index.html`  
+Behaviour test: `tests/refresh-on-open.test.mjs`
