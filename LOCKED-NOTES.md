@@ -130,32 +130,8 @@ Now: A complete PIN is sent by itself: at once when its length is known, else wh
 Where: `tools/engine-lock.client.js`  
 Behaviour test: `tests/page.test.mjs`
 
-**#22 A league season gives the scores after ninety minutes**  
-Before: Teams of leagues no bookmaker prices had no past games, so their coming games had no prediction. Only football: the other engines read their own past games.  
-Now: One request for each league season, once a day. Only finished games count, with the score after ninety minutes, never the one after extra time or penalties.  
-Where: `tools/season-core.mjs`  
-Behaviour test: `tests/engine.test.mjs`
-
-**#23 The coming two weeks are read, the near days most often**  
-Before: Only the next days were read, so later days had no games. Only football: the other engines show today and tomorrow.  
-Now: Yesterday, today and tomorrow every hour, a week every six hours, two weeks once a day, and a day that is missing at once.  
-Where: `tools/lines-job.mjs`  
-Behaviour test: `tests/recorder.test.mjs`
-
-**#24 Every game is listed and predicted**  
-Before: A game without a price or with teams the engine did not know was left out. The owner: every pick should predict too. Only football: the others need their own sport's stats.  
-Now: Every coming game with two names is listed. With no price the strength of the teams is used, then the average of the league, and the page says when little is known. A guess is never a pick.  
-Where: `tools/slate-core.mjs`  
-Behaviour test: `tests/engine.test.mjs`
-
-**#25 Today, Tomorrow, All, and only leagues with games on that day**  
-Before: The day was chosen in another way than in basketball, and all leagues stood in the list. Only football, by the owner's own words of 26 December 2026: three day filters, a list with counts behind All, and only leagues with a game on the chosen day.  
-Now: Three filters. All opens a list with All, Today, Tomorrow, the five days after, and Weekend, each with its number of games. The league list holds only leagues with a game on the chosen day.  
-Where: `app/app.js`  
-Behaviour test: `tests/page.test.mjs`
-
-**#26 Close in the league list can be read**  
-Before: The word Close was white on light grey, taken over from basketball.  
-Now: It is dark on light grey.  
-Where: `app/app.css`  
-Behaviour test: `tests/page.test.mjs`
+**#22 Home-screen name is TheBetCeo ⚽**  
+Before: Add to Home Screen showed a different name (engine title/short name), so the owner had to rename it by hand on her phone.  
+Now: Owner order 26 Dec 2026: manifest name and short_name, apple-mobile-web-app-title and page title are all exactly "TheBetCeo ⚽", with the shared TheBetCeo engine icon, so Add to Home Screen shows that name and icon by itself. Existing home-screen icons keep their old name until removed and re-added.  
+Where: `index.html`  
+Behaviour test: `tests/locked-notes.test.mjs`

@@ -9,3 +9,4 @@ for (const f of new Set(notes.map((x) => x.file))) for (const m of (fs.existsSyn
 bad.forEach((b) => console.error("FAIL " + b));
 console.log(`locked notes: ${notes.length} checked, ${bad.length} failed`);
 process.exit(bad.length ? 1 : 0);
+/* LOCKED NOTE #22 (LOCKED #22): home-screen name is TheBetCeo ⚽ (manifest, apple title and page title). */
