@@ -109,6 +109,7 @@ self.addEventListener("message", (e) => {
   }
 });
 self.addEventListener("push", (e) => {
+  /* LOCKED NOTE #98: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   let d = {}; try { d = e.data ? e.data.json() : {}; if (!d || typeof d !== "object") d = { body: d == null ? "" : String(d) }; } catch (_e) { d = { title: "Football", body: e.data ? e.data.text() : "" }; }
   e.waitUntil(self.registration.showNotification(String(d.title || "Football"), { body: String(d.body || ""), tag: String(d.tag || "push"), icon: "icons/app-192.png" }));
 });

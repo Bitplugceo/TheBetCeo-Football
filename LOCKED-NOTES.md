@@ -531,3 +531,69 @@ Before: True, but it needs a phone that is so full that the unlock could not be 
 Now: It never hides a newer one of another tab. Basketball keeps no unlock in the memory once it is over.  
 Where: `tools/engine-lock.client.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#89 Audit issue 11: a colour name that no part of the page used**  
+Before: A colour setting for the section arrows that never has an effect.  
+Now: It is gone.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#90 Audit issue 150: the PIN lock without its counter**  
+Before: The spare PIN check has no total limit of tries; it is only used without the main lock, which is there.  
+Now: All callers together have some tries too, and without a place to count nobody is let in. Basketball already counts them.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#91 Audit issue 161: the address of a phone for messages**  
+Before: A very long push address could not be removed.  
+Now: It is kept whole, or refused.  
+Where: `worker/push.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#92 Audit issue 170: an exact team name beside a longer second name**  
+Before: A team with an extra name like "North Rangers" can not be matched to "Rangers".  
+Now: The exact name counts. Basketball already takes the best name; the other engines have fixed names.  
+Where: `tools/team-names.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#93 Audit issue 184: a function that stands twice in the page**  
+Before: If a function were written twice in the page, the tests would read the first and the page would run the last. No function is written twice today.  
+Now: A test says so, because the page runs the last one.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#94 Audit issue 227: a locked note that is broken**  
+Before: The tool for the locked notes stops with an unclear message when a note is written wrongly. It still stops.  
+Now: It is told by its number, and the list is not written while one is broken.  
+Where: `tools/locked-notes.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#95 Audit issue 228: a locked file that is gone**  
+Before: The check of the locked blocks stops with an unclear message when a whole file is gone. It still stops.  
+Now: Each of its parts is told, and the check does not crash.  
+Where: `tools/lock-inputs.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#96 Audit issue 264: a prediction that is prepared twice**  
+Before: If a table were connected twice, a tap would open and close it. It is connected once.  
+Now: One tap still opens it.  
+Where: `shared/table-view.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#97 Audit issue 267: two SportyBet pages of the same moment**  
+Before: Two pages read at the very same moment would overwrite each other. The timer reads one page at a time.  
+Now: Each has its own file. Basketball saves its games as one pack.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#98 Audit issue 272: a message without content**  
+Before: An empty notification would show nothing. The engine never sends one.  
+Now: It is shown with the name of the engine.  
+Where: `sw-app.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#99 Audit issue 276: two runs of the recorder at the same moment**  
+Before: Two timer rounds at the same time would ask Cloudbet twice. A round takes seconds and the next comes minutes later.  
+Now: The second leaves the read to the first. Basketball has one recorder that no other run can start.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`

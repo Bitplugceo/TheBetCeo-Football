@@ -974,5 +974,126 @@
    "if (memLost && (!mem || Number(mem.exp) > Date.now() + 30000)) return mem;"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 89,
+  "title": "Audit issue 11: a colour name that no part of the page used",
+  "was": "A colour setting for the section arrows that never has an effect.",
+  "now": "It is gone.",
+  "file": "app/look.css",
+  "gone": [
+   "--section-toggle-icon"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 90,
+  "title": "Audit issue 150: the PIN lock without its counter",
+  "was": "The spare PIN check has no total limit of tries; it is only used without the main lock, which is there.",
+  "now": "All callers together have some tries too, and without a place to count nobody is let in. Basketball already counts them.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "const allKey = \"lock/v1/fails/all\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 91,
+  "title": "Audit issue 161: the address of a phone for messages",
+  "was": "A very long push address could not be removed.",
+  "now": "It is kept whole, or refused.",
+  "file": "worker/push.js",
+  "has": [
+   "if (String(s.endpoint).length > 4000)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 92,
+  "title": "Audit issue 170: an exact team name beside a longer second name",
+  "was": "A team with an extra name like \"North Rangers\" can not be matched to \"Rangers\".",
+  "now": "The exact name counts. Basketball already takes the best name; the other engines have fixed names.",
+  "file": "tools/team-names.mjs",
+  "has": [
+   "if (m < 0.95 && all.some((s) => s < 0)) return -1;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 93,
+  "title": "Audit issue 184: a function that stands twice in the page",
+  "was": "If a function were written twice in the page, the tests would read the first and the page would run the last. No function is written twice today.",
+  "now": "A test says so, because the page runs the last one.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "same(\"no function of the page is written twice\", twice, []);"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 94,
+  "title": "Audit issue 227: a locked note that is broken",
+  "was": "The tool for the locked notes stops with an unclear message when a note is written wrongly. It still stops.",
+  "now": "It is told by its number, and the list is not written while one is broken.",
+  "file": "tools/locked-notes.mjs",
+  "has": [
+   "if (process.argv.includes(\"--write\") && !bad.length)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 95,
+  "title": "Audit issue 228: a locked file that is gone",
+  "was": "The check of the locked blocks stops with an unclear message when a whole file is gone. It still stops.",
+  "now": "Each of its parts is told, and the check does not crash.",
+  "file": "tools/lock-inputs.mjs",
+  "has": [
+   "if (e.code !== \"ENOENT\") throw e; return out;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 96,
+  "title": "Audit issue 264: a prediction that is prepared twice",
+  "was": "If a table were connected twice, a tap would open and close it. It is connected once.",
+  "now": "One tap still opens it.",
+  "file": "shared/table-view.js",
+  "has": [
+   "if (el.__tvToggle) return; el.__tvToggle = true;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 97,
+  "title": "Audit issue 267: two SportyBet pages of the same moment",
+  "was": "Two pages read at the very same moment would overwrite each other. The timer reads one page at a time.",
+  "now": "Each has its own file. Basketball saves its games as one pack.",
+  "file": "worker/lines.js",
+  "has": [
+   "(page > 1 ? \"-p\" + page : \"\")"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 98,
+  "title": "Audit issue 272: a message without content",
+  "was": "An empty notification would show nothing. The engine never sends one.",
+  "now": "It is shown with the name of the engine.",
+  "file": "sw-app.js",
+  "has": [
+   "if (!d || typeof d !== \"object\") d = { body:"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 99,
+  "title": "Audit issue 276: two runs of the recorder at the same moment",
+  "was": "Two timer rounds at the same time would ask Cloudbet twice. A round takes seconds and the next comes minutes later.",
+  "now": "The second leaves the read to the first. Basketball has one recorder that no other run can start.",
+  "file": "worker/lines.js",
+  "has": [
+   "why: \"another_run\" }"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]

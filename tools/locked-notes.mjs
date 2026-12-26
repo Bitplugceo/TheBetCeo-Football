@@ -55,7 +55,8 @@ export function markdown(notes = load()) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const bad = check();
   bad.forEach((b) => console.error(b));
-  if (process.argv.includes("--write")) fs.writeFileSync(at("LOCKED-NOTES.md"), markdown());
+  /* LOCKED NOTE #94: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  if (process.argv.includes("--write") && !bad.length) fs.writeFileSync(at("LOCKED-NOTES.md"), markdown());
   console.log(`${load().length} locked notes, ${bad.length} broken`);
   process.exit(bad.length ? 1 : 0);
 }
