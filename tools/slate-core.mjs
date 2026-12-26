@@ -1,8 +1,8 @@
-/* Design: From the day files to predictions. Every coming game with a price of any bookmaker, or with two rated teams on SportyBet's list, gets a prediction for both markets.
+/* Design: From the day files to predictions. Every game of the coming two weeks gets a prediction for both markets, also without any price: then from the ratings.
    A pick is a prediction whose price rule holds. It is stored the first time that happens on the last day before the start, with both prices, the chance, the formula and the
    time, and never changes afterwards: in shadow until its market has proven itself. What the prediction said at the last look before the start is kept too, for every game. */
 import F from "../shared/fb-formula.js"; import { draws } from "./value-core.mjs"; import { expect } from "./ratings-core.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
-export const AHEAD = 4 * DAY; const r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4), minuteAt = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
+export const AHEAD = 15 * DAY; const r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4), minuteAt = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
 const looks = (b) => { let t = 0; return ((b && b.s) || []).map((d) => (t += d)); }, lastLook = (b, min) => { let x = null; for (const m of looks(b)) { if (m > min) break; x = m; } return x; };
 /* what was known about a game at a moment, in the shape the formula reads. books: which fair prices may be used */
 export function snapshot(id, g, at, extra = {}) {
@@ -11,15 +11,18 @@ export function snapshot(id, g, at, extra = {}) {
   /* ESPN first, then Cloudbet: the first that shows an open price now, not older than an hour beside SportyBet's look when there is one */
   for (const k of ["es", "cb"]) { const x = take(g[k]), w = x && minuteAt(g[k].w, x.m); if (!w || !F.fair(w.slice(1, 4))) continue; const f = { k, at: x.m * MIN, w: w.slice(1, 4) }; if (sb && o.sb.at - f.at > F.RULE.fresh * MIN && !o.fair) { o.late = f; continue; }
     if (k === "es") { const t = minuteAt(g.es.t, x.m); if (t && t[2] > 1000) f.t = t.slice(1, 4); } else { const c = minuteAt(g.cb.c, x.m), t = minuteAt(g.cb.o, x.m); if (c) { f.c = c[1]; if (c[2]) f.cx = c[2]; } if (t && t[1] > 1000 && t[2] > 1000) f.t = [2.5, t[1], t[2]]; } o.fair = f; break; }
-  if (!o.fair && o.late) o.fair = o.late; delete o.late; const rt = extra.rate && extra.rate(g); if (rt) o.rt = rt.map(r4); return o;
+  if (!o.fair && o.late) o.fair = o.late; delete o.late; const rt = extra.rate && extra.rate(g); if (rt) { o.rt = rt.slice(0, 2).map(r4); if (rt[2]) o.few = 1; } return o;
 }
-/* the expected goals of a game by our ratings: ids gives ESPN's team number for Sportradar's */
-export const rater = (R, ids) => (g) => { const h = R && ids && ids[g.hi], a = R && ids && ids[g.ai]; return h && a && h !== a ? expect(R, h, a, null) : null; };
+/* the expected goals of a game by our ratings: ids gives ESPN's team number for Sportradar's. A team ESPN does not know is rated from its season (S, Sportradar's own numbers).
+   Third number 1: too little is known of one of them, so it is little more than the league's average.
+   LOCKED NOTE #24: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+export const rater = (R, ids, S) => (g) => { const h = R && ids && ids[g.hi], a = R && ids && ids[g.ai], x = h && a && h !== a ? expect(R, h, a, null) : null; if (x) return x; if (!S || !(g.hi > 0) || !(g.ai > 0) || g.hi === g.ai) return S ? guess(S, g) : null; const li = Number(g.li), y = expect(S, Number(g.hi), Number(g.ai), li); return y || guess(S, g); };
+const guess = (S, g) => { const L = S.leagues.get(Number(g.li)) || [1.25, 1.2], t = (k) => S.teams.get(Number(k)) || [1, 1], h = t(g.hi), a = t(g.ai); return [L[0] * L[1] * h[0] * a[1], L[0] * a[0] * h[1], 1]; };
 /* first and last SportyBet draw price of the day, so the page can show that it moved */
 const moved = (g) => { const l = ((g.sb && g.sb.w) || []).filter((x) => x[2] > 1000); return l.length > 1 && l[0][2] !== l[l.length - 1][2] ? l[0][2] : null; };
 export function slate(days, now, rate, forms) {
   const out = []; for (const games of days.values()) for (const [id, g] of Object.entries(games)) {
-    if (!(g.t > now) || g.t > now + AHEAD || g.void || !(g.sb || g.es || g.cb)) continue; const o = snapshot(id, g, now, { rate }); if (!o.fair && !o.rt && !(o.sb && F.fair(o.sb.w))) continue; const m = moved(g); if (m) o.sb.was = m; const f = forms && forms(g); if (f) Object.assign(o, f); out.push(o);
+    if (!(g.t > now) || g.t > now + AHEAD || g.void || !g.h || !g.a) continue; const o = snapshot(id, g, now, { rate }); const m = moved(g); if (m) o.sb.was = m; const f = forms && forms(g); if (f) Object.assign(o, f); out.push(o);
   } return out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
 const small = (p, m) => ({ p: r4(m.chance), x: r4(m.price), k: p.src, e: r4(m.edge) });
@@ -29,7 +32,7 @@ export function record(row, id, g, now, ctx) {
   o.h = g.h || o.h; o.a = g.a || o.a; if (!started || !o.end) o.t = g.t;
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
-    if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), i: p.score.i, pi: r4(p.score.chance), x: r4(p.draw.price), xi: r4(p.score.price), y: [p.draw.why && p.draw.why[0], p.score.why && p.score.why[0]], rt: p.rt ? p.rt.map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null };
+    if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), i: p.score.i, pi: r4(p.score.chance), x: r4(p.draw.price), xi: r4(p.score.price), y: [p.draw.why && p.draw.why[0], p.score.why && p.score.why[0]], few: s.few, rt: p.rt ? p.rt.map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null };
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     /* LOCKED NOTE #11: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!o.d || !o.s) for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at || (o.d && o.s)) continue; const q = F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when); if (!q.ok) continue;

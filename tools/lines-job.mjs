@@ -7,8 +7,9 @@ import { fileURLToPath } from "url"; import path from "path";
 import { PREFIX, SPORTRADAR } from "../worker/lines-sport.js"; import { STATE, PLAN } from "../worker/sporty.js"; import { STATE as ESPN } from "../worker/espn.js"; import { openStore } from "./r2-store.mjs";
 import { packSporty, packCloudbet, packEspn, packScores, readable, newStore, loadDay, foldPiece, joinCloudbet, joinEspn, open, coverage, pieceCount, countPiece, pagePlan, dayOf } from "./lines-core.mjs";
 const HOUR = 3600e3, MIN = 60e3, DAY = 864e5, RAW = PREFIX + "raw/", DAYS = PREFIX + "days/", SR = process.env.SR_BASE || "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/";
-/* which days' games are asked: today's and yesterday's every hour, the days around them every six hours and the first time */
-export const scoreDays = (now, first) => (first || new Date(now).getUTCHours() % 6 === 0 ? [-3, -2, -1, 0, 1, 2, 3, 4] : [-1, 0, 1]).map((d) => dayOf(now + d * DAY));
+/* which days' games are asked: today's and its neighbours every hour, the week every six hours, two weeks once a day, and a day that has no file yet at once.
+   LOCKED NOTE #23: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+export const scoreDays = (now, have = []) => { const h = new Date(now).getUTCHours(), all = Array.from({ length: 18 }, (_, i) => i - 3), near = h === 0 ? all : h % 6 === 0 ? all.filter((d) => d < 8) : [-1, 0, 1]; return all.filter((d) => near.includes(d) || !have.includes(dayOf(now + d * DAY))).map((d) => dayOf(now + d * DAY)); };
 const ago = (t, now) => (Number(t) > 0 ? Math.round((now - t) / MIN) + " min ago" : "never");
 /* what is wrong with the recorder: a list, empty when all is well. { wait } is not a fault: it waits for the owner or for the first run. SportyBet's own pauses are no
    fault before twelve hours without a page */
@@ -30,8 +31,8 @@ async function readScores(day) {
 }
 /* the coming games in counts, for the status page. priced and es: Cloudbet and ESPN show an open home, draw, away price. both: SportyBet does too, beside one of the two */
 export function coming(st, now) {
-  const o = { games: 0, sb: 0, cb: 0, both: 0, priced: 0, es: 0 }, on = (b) => !!b && open((b.w || []).slice(-1)[0]);
-  for (const games of st.days.values()) for (const g of Object.values(games)) { if (!(g.t > now) || !(g.sb || g.cb || g.es)) continue; const c = on(g.cb), e = on(g.es); o.games++; if (g.sb) o.sb++; if (g.cb) o.cb++; if (c) o.priced++; if (e) o.es++; if (on(g.sb) && (c || e)) o.both++; } return o;
+  const o = { games: 0, all: 0, sb: 0, cb: 0, both: 0, priced: 0, es: 0 }, on = (b) => !!b && open((b.w || []).slice(-1)[0]);
+  for (const games of st.days.values()) for (const g of Object.values(games)) { if (!(g.t > now) || g.void) continue; o.all++; if (!(g.sb || g.cb || g.es)) continue; const c = on(g.cb), e = on(g.es); o.games++; if (g.sb) o.sb++; if (g.cb) o.cb++; if (c) o.priced++; if (e) o.es++; if (on(g.sb) && (c || e)) o.both++; } return o;
 }
 const top = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => k + " " + v).join(", ") || "none";
 export async function main(store = openStore(), WRITE = process.argv.includes("--write"), now = Date.now()) {
@@ -45,7 +46,7 @@ export async function main(store = openStore(), WRITE = process.argv.includes("-
     /* LOCKED NOTE #3: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (p) countPiece(seen, p); if (!p || !readable(p)) { kept++; continue; } rows += foldPiece(st, p); times[p.src].push(p.at); if (p.src === "sb") { packs.push({ src: "sb", page: p.page, at: p.at, g: p.g.map((g) => ({ t: g.t })) }); const L = pages[p.page] = {}; for (const g of p.g) L[g.c + " - " + g.l] = (L[g.c + " - " + g.l] || 0) + 1; } done.push(k);
   }
-  for (const day of scoreDays(now, !have.length)) { const p = await readScores(day); if (!p) { console.log("::warning::The games of " + day + " could not be read."); continue; } foldPiece(st, p); countPiece(seen, p); }
+  for (const day of scoreDays(now, have)) { const p = await readScores(day); if (!p) { console.log("::warning::The games of " + day + " could not be read."); continue; } foldPiece(st, p); countPiece(seen, p); }
   const found = (name, j) => { const soon = j.missing.filter((g) => g.t < now + 36 * HOUR); return name + " games joined to their game now: " + j.joined + ", not found: " + j.open + ", of them within 36 hours " + soon.length + soon.slice(0, 25).map((g) => "\n  " + g.h + " - " + g.a + " (" + g.li + "), nearest: " + (g.near.join("; ") || "none")).join(""); };
   console.log("Folded " + done.length + " pieces (" + rows + " looks at a game), kept " + kept + " that could not be read. " + found("ESPN", joinEspn(st)) + "\n" + found("Cloudbet", joinCloudbet(st)));
   for (const [k, L] of Object.entries(pages)) console.log("SportyBet page " + k + ": " + top(L, 20));
@@ -58,7 +59,7 @@ export async function main(store = openStore(), WRITE = process.argv.includes("-
     if (packs.length) { const old = (await store.json(PLAN)) || {}; await store.save(PLAN, { v: 1, at: now, soon: Object.assign({}, old.soon, pagePlan(packs, now)) }); }
     for (let i = 0; i < done.length; i += 8) await Promise.all(done.slice(i, i + 8).map((k) => store.remove(k)));
   }
-  const next = coming(st, now); console.log("Coming games: " + next.games + ", SportyBet " + next.sb + ", ESPN with a price " + next.es + ", Cloudbet " + next.cb + " (with an open price " + next.priced + "), SportyBet and a fair price " + next.both + ".");
+  const next = coming(st, now); console.log("Coming games: " + next.all + " in two weeks, with a price of any bookmaker " + next.games + ", SportyBet " + next.sb + ", ESPN with a price " + next.es + ", Cloudbet " + next.cb + " (with an open price " + next.priced + "), SportyBet and a fair price " + next.both + ".");
   console.log((WRITE ? "Stored " : "Would store ") + changed.length + " day files" + (WRITE ? ", deleted " + done.length + " folded pieces." : ".")); const bad = troubles(state, sb, seen, now, es); if (kept) bad.push(kept + " pieces could not be read and are kept (not understood: " + top(Object.assign({}, seen.sb.odd, seen.cb.odd, seen.es.odd), 4) + ")");
   if (WRITE) await store.save(PREFIX + "now.json", { v: 1, at: now, next, wrong: bad.map((w) => w.wait || w) }); return bad;
 }

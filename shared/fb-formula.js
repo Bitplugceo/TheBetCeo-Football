@@ -109,7 +109,7 @@
     var top = order.slice(0, 5).map(function (i) { return { i: i, name: scoreName(i), chance: x.c[i], price: P(c[i]) }; });
     if (x.rt && x.solid) { var gap = x.rt[1] - x.w[1]; if (Math.abs(gap) > 0.06) warn.push("Our own ratings see the draw at " + pct(x.rt[1]) + ", the bookmaker at " + pct(x.w[1]) + "."); var ht = Math.max(Math.abs(x.rt[0] - x.w[0]), Math.abs(x.rt[2] - x.w[2])); if (ht > 0.15) warn.push("The bookmaker sees one team much stronger or weaker than our ratings do: an injury, a rested team or news we do not know."); }
     if (d.rule && z.rule && best % 6 === 0) warn.push("Draw and " + scoreName(best) + " in one game are nearly the same bet. Play one of them.");
-    if (!x.solid) warn.push(x.src === "rt" ? "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker." : "Only SportyBet has a price: this prediction repeats its opinion without its margin.");
+    if (!x.solid) warn.push(x.src === "rt" ? (g.few ? "No bookmaker's price and few past games of these teams: this prediction is little more than the average of the league." : "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker.") : "Only SportyBet has a price: this prediction repeats its opinion without its margin.");
     return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: x.w, goals: x.goals, line: x.line, c: x.c, rt: x.rt, draw: d, score: z, top: top, warn: warn };
   }
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */

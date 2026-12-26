@@ -233,5 +233,60 @@
    "if (v.length === 8) send(); else autoTimer = setTimeout(send, 900);"
   ],
   "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 22,
+  "title": "A league season gives the scores after ninety minutes",
+  "was": "Teams of leagues no bookmaker prices had no past games, so their coming games had no prediction. Only football: the other engines read their own past games.",
+  "now": "One request for each league season, once a day. Only finished games count, with the score after ninety minutes, never the one after extra time or penalties.",
+  "file": "tools/season-core.mjs",
+  "has": [
+   "const t = Number(m && m.time && m.time.uts) * 1000, ft = m && m.periods && m.periods.ft"
+  ],
+  "test": "tests/engine.test.mjs"
+ },
+ {
+  "n": 23,
+  "title": "The coming two weeks are read, the near days most often",
+  "was": "Only the next days were read, so later days had no games. Only football: the other engines show today and tomorrow.",
+  "now": "Yesterday, today and tomorrow every hour, a week every six hours, two weeks once a day, and a day that is missing at once.",
+  "file": "tools/lines-job.mjs",
+  "has": [
+   "near = h === 0 ? all : h % 6 === 0 ? all.filter((d) => d < 8) : [-1, 0, 1]"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 24,
+  "title": "Every game is listed and predicted",
+  "was": "A game without a price or with teams the engine did not know was left out. The owner: every pick should predict too. Only football: the others need their own sport's stats.",
+  "now": "Every coming game with two names is listed. With no price the strength of the teams is used, then the average of the league, and the page says when little is known. A guess is never a pick.",
+  "file": "tools/slate-core.mjs",
+  "has": [
+   "return [L[0] * L[1] * h[0] * a[1], L[0] * a[0] * h[1], 1]; };"
+  ],
+  "test": "tests/engine.test.mjs"
+ },
+ {
+  "n": 25,
+  "title": "Today, Tomorrow, All, and only leagues with games on that day",
+  "was": "The day was chosen in another way than in basketball, and all leagues stood in the list. Only football, by the owner's own words of 26 December 2026: three day filters, a list with counts behind All, and only leagues with a game on the chosen day.",
+  "now": "Three filters. All opens a list with All, Today, Tomorrow, the five days after, and Weekend, each with its number of games. The league list holds only leagues with a game on the chosen day.",
+  "file": "app/app.js",
+  "has": [
+   "l = [[\"all\", \"All\", null], [\"0\", \"Today\", [0]], [\"1\", \"Tomorrow\", [1]]]"
+  ],
+  "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 26,
+  "title": "Close in the league list can be read",
+  "was": "The word Close was white on light grey, taken over from basketball.",
+  "now": "It is dark on light grey.",
+  "file": "app/app.css",
+  "has": [
+   "#bbLeagueClose { color: #111; }"
+  ],
+  "test": "tests/page.test.mjs"
  }
 ]
