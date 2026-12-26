@@ -1822,5 +1822,60 @@
    "d.setAttribute(\"aria-label\", \"Notifications\");"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 166,
+  "title": "Audit issue 1968: the badge of the data quality",
+  "was": "True: a broken first note hides a good one behind it. No pick of now carries such a broken note.",
+  "now": "A note that can not be read hides no good one behind it.",
+  "file": "shared/data-quality.js",
+  "has": [
+   "a note that can not be read hides no good one behind it"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 167,
+  "title": "Audit issue 2092: a time of the last read that is still to come",
+  "was": "A time stamp in the future stops one reading of the line recorder.",
+  "now": "It is no read, so the lines are asked for again. Basketball keeps no such list.",
+  "file": "worker/lines.js",
+  "has": [
+   "/* a time still to come is no read */"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 168,
+  "title": "Audit issue 2094: a very long name in a notification",
+  "was": "A notification with very long names could be too long to send.",
+  "now": "It is cut, so the message can be sent. Basketball and ice hockey cut it already.",
+  "file": "worker/push.js",
+  "has": [
+   "(a && b ? a + \" vs \" + b : \"\").slice(0, 120)"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 169,
+  "title": "Audit issue 2130: an empty file in the storage",
+  "was": "True: an empty stored file stops the reader. The engine never writes an empty file.",
+  "now": "It holds nothing and stops no reader, and nothing is never saved.",
+  "file": "tools/r2-store.mjs",
+  "has": [
+   "return b && b.length ? JSON.parse"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 170,
+  "title": "Audit issue 2133: a locked note without a title or a file",
+  "was": "True, I ran it: a note without a title prints \"undefined\". The check before it already refuses such a note.",
+  "now": "No word \"undefined\" is printed.",
+  "file": "tools/locked-notes.mjs",
+  "has": [
+   "const esc = (s) => String(s == null ? \"\" : s).replace"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]

@@ -993,3 +993,33 @@ Before: True: only for people who use a screen reader or a keyboard.
 Now: Its button has a name, the Escape key closes it, and the place you came from gets the focus back.  
 Where: `app/phone.html`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#166 Audit issue 1968: the badge of the data quality**  
+Before: True: a broken first note hides a good one behind it. No pick of now carries such a broken note.  
+Now: A note that can not be read hides no good one behind it.  
+Where: `shared/data-quality.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#167 Audit issue 2092: a time of the last read that is still to come**  
+Before: A time stamp in the future stops one reading of the line recorder.  
+Now: It is no read, so the lines are asked for again. Basketball keeps no such list.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#168 Audit issue 2094: a very long name in a notification**  
+Before: A notification with very long names could be too long to send.  
+Now: It is cut, so the message can be sent. Basketball and ice hockey cut it already.  
+Where: `worker/push.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#169 Audit issue 2130: an empty file in the storage**  
+Before: True: an empty stored file stops the reader. The engine never writes an empty file.  
+Now: It holds nothing and stops no reader, and nothing is never saved.  
+Where: `tools/r2-store.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#170 Audit issue 2133: a locked note without a title or a file**  
+Before: True, I ran it: a note without a title prints "undefined". The check before it already refuses such a note.  
+Now: No word "undefined" is printed.  
+Where: `tools/locked-notes.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
