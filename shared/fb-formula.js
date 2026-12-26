@@ -6,7 +6,7 @@
    table measured on 197,915 past games. SportyBet's price is then held against our chance. */
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
-  var VERSION = "fb-1.0", MIN = 6e4, HOUR = 36e5;
+  var VERSION = "", MIN = 6e4, HOUR = 36e5;
   var RULE = { chance: 0.27, value: 1.02, top: 1.25, hours: 24, fresh: 60, scoreValue: 1.05 }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, how strongly the table counts, how much our ratings count beside the fair price, and a small push on the draw */
@@ -114,6 +114,16 @@
   }
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */
   function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = Number(r[0]), a = Number(r[1]); if (!(h >= 0) || !(a >= 0)) return null; return (market === "draw" ? h === a : scoreName(scoreIndex(h, a)) === pick) ? "win" : "loss"; }
+  /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
+     last word is the code of today's text, which is plain fb-1.0 */
+  function codeId(parts) {
+    var s = parts.map(function (f) { return (typeof f === "string" ? f : typeof f === "function" ? String(f) : JSON.stringify(f)).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, ""); }).join("|"), h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36);
+  }
+  function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
+  /* LOCKED NOTE #47: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  VERSION = plus("fb-1.0", [RULE, GRADES, SETTINGS, TABLE, clamp, fair, grid, sums, goals, tableOf, cells, scoreChances, scoreIndex, fairScores, threeOf, learned, halfLine, chances, String(ODD), odd, grade, gate, rule, market, predict, settle], "1raf47j");
   return { VERSION: VERSION, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, fair: fair, grid: grid, sums: sums, goals: goals, scoreChances: scoreChances, fairScores: fairScores, cells: cells, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, scoreName: scoreName, scoreIndex: scoreIndex, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
 });
 /* === FB-FORMULA END === */

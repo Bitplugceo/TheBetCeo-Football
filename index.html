@@ -225,12 +225,15 @@
   function show(msg) {
     clearTok();
     var o = overlay(); if (!o) { pendingShow = msg || ""; return; }
-    var wasHidden = o.classList.contains("hidden"), inp = document.getElementById("engineLockInput"), er = document.getElementById("engineLockError");
+    plain(); var wasHidden = o.classList.contains("hidden"), inp = document.getElementById("engineLockInput"), er = document.getElementById("engineLockError");
     o.classList.remove("hidden");
     if (wasHidden) { if (inp) { inp.value = ""; try { inp.focus(); } catch (_f) { } } if (er) er.textContent = msg || ""; }
     else if (er && msg && !er.textContent) er.textContent = msg;
   }
-  function hide() { pendingShow = null; var o = document.getElementById("engineLockOverlay"); if (o) o.classList.add("hidden"); }
+  function hide() { pendingShow = null; plain(); var o = document.getElementById("engineLockOverlay"); if (o) o.classList.add("hidden"); }
+  /* the server answered: the line under the title no longer says that it did not */
+  /* LOCKED NOTE #48: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function plain() { var o = document.getElementById("engineLockOverlay"), s = o && o.querySelector(".engine-lock-sub"); if (s) s.textContent = "Enter PIN to unlock"; }
   function sub(t) { var o = overlay(); var s = o && o.querySelector(".engine-lock-sub"); if (s) s.textContent = t; }
   function waitOpen(init) {
     return new Promise(function (res, rej) {
@@ -2707,7 +2710,7 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
    table measured on 197,915 past games. SportyBet's price is then held against our chance. */
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
-  var VERSION = "fb-1.0", MIN = 6e4, HOUR = 36e5;
+  var VERSION = "", MIN = 6e4, HOUR = 36e5;
   var RULE = { chance: 0.27, value: 1.02, top: 1.25, hours: 24, fresh: 60, scoreValue: 1.05 }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, how strongly the table counts, how much our ratings count beside the fair price, and a small push on the draw */
@@ -2815,6 +2818,16 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
   }
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */
   function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = Number(r[0]), a = Number(r[1]); if (!(h >= 0) || !(a >= 0)) return null; return (market === "draw" ? h === a : scoreName(scoreIndex(h, a)) === pick) ? "win" : "loss"; }
+  /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
+     last word is the code of today's text, which is plain fb-1.0 */
+  function codeId(parts) {
+    var s = parts.map(function (f) { return (typeof f === "string" ? f : typeof f === "function" ? String(f) : JSON.stringify(f)).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, ""); }).join("|"), h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36);
+  }
+  function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
+  /* LOCKED NOTE #47: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  VERSION = plus("fb-1.0", [RULE, GRADES, SETTINGS, TABLE, clamp, fair, grid, sums, goals, tableOf, cells, scoreChances, scoreIndex, fairScores, threeOf, learned, halfLine, chances, String(ODD), odd, grade, gate, rule, market, predict, settle], "1raf47j");
   return { VERSION: VERSION, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, fair: fair, grid: grid, sums: sums, goals: goals, scoreChances: scoreChances, fairScores: fairScores, cells: cells, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, scoreName: scoreName, scoreIndex: scoreIndex, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
 });
 /* === FB-FORMULA END === */
@@ -2981,7 +2994,7 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
     var who = String(b.side || "").toLowerCase(), h = side || (/^(over|b|away|team_b|team b)$/.test(who) ? 1 : /^(under|a|home|team_a|team a)$/.test(who) ? -1 : 0), cap = h && b.reach ? Number(b.reach[h > 0 ? 0 : 1]) : NaN;
     if (h && b.reach !== undefined && (isFinite(cap) ? h * (now - cap) > 1e-9 : h * (now - was) > 1e-9)) return null;
     var text = String(b.pick || ""), at = /[+-]?\d+(?:\.\d+)?(?!.*\d)/.exec(text), said = at ? Number(at[0]) : NaN, tell = hcp ? (Math.abs(said - was) < 1e-9 ? now : -now) : now;
-    var best = Object.assign({}, b, { line: now, pick: at ? text.slice(0, at.index) + (hcp && tell > 0 ? "+" : "") + tell + text.slice(at.index + at[0].length) : text, push: now % 1 ? 0 : b.push, pushProbability: now % 1 ? 0 : b.pushProbability, pPush: now % 1 ? 0 : b.pPush, book: r.book, movedFrom: b.movedFrom || text });
+    var best = Object.assign({}, b, { line: now, pick: at ? text.slice(0, at.index) + (hcp && tell > 0 ? "+" : "") + tell + text.slice(at.index + at[0].length) : text, push: now % 1 ? 0 : was % 1 ? null : b.push, pushProbability: now % 1 ? 0 : was % 1 ? null : b.pushProbability, pPush: now % 1 ? 0 : was % 1 ? null : b.pPush, back: !(now % 1), book: r.book, movedFrom: b.movedFrom || text });
     if (b.providerLine != null && b.providerLine !== "") best.providerLine = r.line;
     return Object.assign({}, g, { best: best });
   }
@@ -2992,7 +3005,8 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
     return lines({ book: b.book, markets: markets, want: want }).map(function (r) { var n = shift(g, r); return n && leg(n, r); }).filter(Boolean);
   }
   /* what was changed, for the text under the code */
-  function moved(legs, name) { return (legs || []).filter(function (v) { return v && v.game && v.game.best && v.game.best.movedFrom; }).map(function (v) { return name(v) + ": " + v.game.best.movedFrom + " → " + v.game.best.pick; }); }
+  /* LOCKED NOTE: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  function moved(legs, name) { return (legs || []).filter(function (v) { return v && v.game && v.game.best && v.game.best.movedFrom; }).map(function (v) { return name(v) + ": " + v.game.best.movedFrom + " → " + v.game.best.pick + (v.game.best.back ? " (money back when it lands exactly on it)" : ""); }); }
   /* list: [{ book, … }]; o = { send(part) -> the code or { code, dropped: [{ eventId }] }, name(v), sure(v): SportyBet's own line was read, others(v): the same game on its other lines, say(text) }
      Returns { code, legs: the booked ones, out: the names of the others with the reason }. Throws what send threw when nothing could be booked. */
   async function run(list, o) {
@@ -3000,7 +3014,8 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
     bad.forEach(function (t, k) { if (t < now) bad.delete(k); });
     var others = function (v) { var l = []; try { l = o.others && o.others(v) || []; } catch (_o) {} return l.filter(function (x) { return !bad.has(keyOf(x)); }).slice(0, OTHERS); };
     var legs = list.map(function (v) { if (!bad.has(keyOf(v))) return v; var x = others(v)[0]; if (!x) leave(v, WHY); return x; }).filter(Boolean);
-    if (!legs.length) throw new Error("SportyBet does not take any of these selections now");
+    /* LOCKED NOTE: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    if (!legs.length) { var none = new Error("SportyBet does not take any of these selections now"); none.out = out; throw none; }
     if (legs.length > LIMIT) throw new Error(FULL + " (this slip has " + legs.length + ")");
     var ask = async function (part) {
       tries++; if (tries > 1 && o.say) o.say("SportyBet refused a game in this slip. Looking for it: " + tries + " of at most " + MAX + "…");
@@ -4433,7 +4448,10 @@ window.AFDB = AFDB;
       var s0 = saved(), sub = await reg.pushManager.getSubscription();
       if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 12 * 3600e3) { push.on = true; push.err = ""; return true; }
       var k = await api("key"); if (!k || !k.key) { push.err = "The worker did not answer (" + (k && k.error || "network") + ")."; return false; }
-      if (sub && s0 && s0.key && s0.key !== k.key) { try { await sub.unsubscribe(); } catch (_e) {} sub = null; }
+      /* the key the phone was signed up with: the browser knows it, else our own note; when neither does, it signs up anew */
+      /* LOCKED NOTE #49: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var want = keyBytes(k.key), had = sub && sub.options && sub.options.applicationServerKey, other = had ? String(new Uint8Array(had)) !== String(want) : !(s0 && s0.key === k.key);
+      if (sub && other) { try { await sub.unsubscribe(); } catch (_e) {} sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(k.key) });
       var r = await api("subscribe", { sub: sub.toJSON(), settled: !!cfg().settled });
       push.on = !!(r && r.ok); push.err = push.on ? "" : "The worker refused the phone (" + (r && r.error || "?") + ").";

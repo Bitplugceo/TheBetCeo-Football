@@ -279,3 +279,33 @@ Before: After a deploy the check only prints the server's answer. An error answe
 Now: A server that answers with an error makes the deploy red. Tennis had this right already.  
 Where: `.github/workflows/deploy-fb-worker.yml`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#47 Audit issue 277: the number of the formula**  
+Before: Every pick carries the number of the formula that made it. When the trust shares or the list of open markets change, that number stays the same, so old and new picks are counted together.  
+Now: A change of any number or function of the formula makes a new version, also of the trust shares and the open markets. The number of today stays, so nothing learnt is lost. Tennis has no number of this kind: its picks carry the build of the app.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#48 Audit issue 278: the line under the title of the PIN screen**  
+Before: After one lost connection the PIN screen keeps saying "lock server not reachable", also when it is reachable again.  
+Now: It is plain again as soon as the server answers. Basketball had this right already.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#49 Audit issue 307: a new key for notifications**  
+Before: If the server's notification key changes and the phone lost its note of the old key, notifications never come back.  
+Now: The phone asks the browser which key it was signed up with, and signs up anew when it is another one.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#50 Audit issue 314: a slip of games that were all refused before**  
+Before: When every game of a slip was refused before, the message does not name them.  
+Now: The message names them.  
+Where: `shared/slip-book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#51 Audit issue 315: a pick that goes to a whole line**  
+Before: A pick on a .5 line can be booked on a whole line when the bookmaker has only whole lines, and the possible "money back" is then not counted.  
+Now: It is said that the money comes back when the game lands exactly on it, and the chance of that is shown as not known rather than as nothing.  
+Where: `shared/slip-book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`

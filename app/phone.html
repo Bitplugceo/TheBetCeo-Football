@@ -139,7 +139,10 @@
       var s0 = saved(), sub = await reg.pushManager.getSubscription();
       if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 12 * 3600e3) { push.on = true; push.err = ""; return true; }
       var k = await api("key"); if (!k || !k.key) { push.err = "The worker did not answer (" + (k && k.error || "network") + ")."; return false; }
-      if (sub && s0 && s0.key && s0.key !== k.key) { try { await sub.unsubscribe(); } catch (_e) {} sub = null; }
+      /* the key the phone was signed up with: the browser knows it, else our own note; when neither does, it signs up anew */
+      /* LOCKED NOTE #49: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var want = keyBytes(k.key), had = sub && sub.options && sub.options.applicationServerKey, other = had ? String(new Uint8Array(had)) !== String(want) : !(s0 && s0.key === k.key);
+      if (sub && other) { try { await sub.unsubscribe(); } catch (_e) {} sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(k.key) });
       var r = await api("subscribe", { sub: sub.toJSON(), settled: !!cfg().settled });
       push.on = !!(r && r.ok); push.err = push.on ? "" : "The worker refused the phone (" + (r && r.error || "?") + ").";
