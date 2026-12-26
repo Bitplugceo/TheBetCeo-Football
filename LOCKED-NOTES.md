@@ -495,3 +495,39 @@ Before: Partly done: the league records already stop waiting after 15 seconds (l
 Now: A request to the engine that has no limit of its own is given up after 90 seconds; the saved predictions and the learnt edges after 15.  
 Where: `tools/engine-lock.client.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#83 Audit issue 2264: a pick deleted on a phone whose clock is ahead**  
+Before: True. When the clock of the phone is more than a minute ahead, the server drops the deletion but answers "ok". The phone then forgets it, and the pick comes back.  
+Now: The deletion counts as made now. Basketball and ice hockey do not look at the clock for a deletion.  
+Where: `worker/picks.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#84 Audit issue 2274: a field you tap in the dark mode**  
+Before: True, small, I tried it: in the dark mode the frame of a field stays grey when you tap it; only a very weak green glow is left. In the light mode it does turn green.  
+Now: Its frame turns green, as in the light mode.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#85 Audit issue 2277: a note about the large storage that can not be read**  
+Before: True, I ran it. With an empty note ("{}") on the phone and a value in the large storage, the start deletes that value: the setting was gone afterwards. It needs an app that was closed in the first second, or a damaged note.  
+Now: Nothing is thrown away because of it. Basketball has its own storage code: it never throws a value away that is missing in a note.  
+Where: `shared/phone-room.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#86 Audit issue 2283: a name in the note without a value**  
+Before: True, I ran it three times: when the note names a value that the large storage does not have, every new start of the app loads the page twice, and the note is never cleaned. It happens when a full phone closes the app before the value was stored. It is slower, not wrong.  
+Now: It is taken out, so only one start waits for it. In basketball a start never waits.  
+Where: `shared/phone-room.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#87 Audit issue 2284: two open tabs on a full phone**  
+Before: True, rare. Two open tabs on a full phone: the value that stands in the large storage only is not renewed in the first tab, so that tab goes on with the older value.  
+Now: The newer value of the other tab counts, and its deletion too.  
+Where: `shared/phone-room.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#88 Audit issue 2450: an unlock that is over**  
+Before: True, but it needs a phone that is so full that the unlock could not be saved, a second tab with a newer unlock, and 12 hours. You then type your PIN once more than needed.  
+Now: It never hides a newer one of another tab. Basketball keeps no unlock in the memory once it is over.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`

@@ -1,4 +1,10 @@
 /* Checks for the fixes made from the owner's list of 2,475 issues ("Audit issue N" in LOCKED-NOTES.md). Made-up data only, nothing is sent anywhere. */
+/* LOCKED NOTE #88 (LOCKED #88): issue 2450, an unlock that is over. */
+/* LOCKED NOTE #87 (LOCKED #87): issue 2284, two open tabs on a full phone. */
+/* LOCKED NOTE #86 (LOCKED #86): issue 2283, a name in the note without a value. */
+/* LOCKED NOTE #85 (LOCKED #85): issue 2277, a note about the large storage that can not be read. */
+/* LOCKED NOTE #84 (LOCKED #84): issue 2274, a field you tap in the dark mode. */
+/* LOCKED NOTE #83 (LOCKED #83): issue 2264, a pick deleted on a phone whose clock is ahead. */
 /* LOCKED NOTE #82 (LOCKED #82): issue 2141, requests that hang. */
 /* LOCKED NOTE #81 (LOCKED #81): issue 2091, the fault of the line recorder after midnight. */
 /* LOCKED NOTE #80 (LOCKED #80): issue 2040, unlocked in another tab. */
@@ -289,4 +295,21 @@ if (there("tools/run-end.js")) { const w = file("tools/run-end.js"); ok("a run t
 if (!there("app/phone.html")) ok("a cancelled game says VOID in Results too", has('status: TableView.isVoid(p) ? "void" :'));
 { const stand = { setTimeout: (f, ms) => setTimeout(f, ms / 9000), AbortController }, bb = !there("tools/engine-lock.client.js") || /BB_LOCK_TOKEN_V2/.test(html), L = bb ? use(["limited"], stand).limited : part("tools/engine-lock.client.js", ["limited"], stand).limited, own = new AbortController().signal, x = L("https://x.test/", { method: "POST" }); await wait(40);
   same("a request without a limit of its own is given up, one with a limit keeps its own", [x.method, x.signal.aborted, x.signal.reason && x.signal.reason.message, L("https://x.test/", { signal: own }).signal === own], ["POST", true, "no answer in time", true]); }
+
+/* batch 11 */
+const need11 = (await import("node:module")).createRequire(import.meta.url);
+if (there("shared/line-watch.js")) { const LW = need11("../shared/line-watch.js"), T0 = Date.now(), go = (n) => { const p = { off: true, seen: T0 }, P = LW.page({ picks: () => [p], open: () => true, ids: () => ["1"], market: () => "ft", side: () => "over", line: () => 210.5, at: () => T0 - 9e5, start: () => T0 + 36e5, steps: () => [0.5, 40], opened: () => null, off: () => p.off, seen: () => p.seen, shown: () => 213.5, newest: () => ({ at: n, line: 210.5, side: "over", plays: true, reach: null, edge: 30, need: 2 }), now: () => null, self: () => null, move: (q, x) => { q.off = !x.play; q.moved = x.at; } }); P.step(p); return p.off; };
+  same("an older answer does not wake a pick that a newer one put on NO PLAY; a newer one does", [go(T0 - 6e4), go(T0 + 6e4)], [true, false]); }
+if (there("shared/match-open.js")) { const T0 = Date.now(), mk = (list) => ({ options: list.map((x) => ({ value: x[0], dataset: { srMatchId: x[0], home: "A", away: "B", eventDate: new Date(x[1]).toISOString() } })), value: "", dispatchEvent() {} }), w = file("shared/match-open.js"), at = w.indexOf("  function choose(sel, x) {"), f = new Function("conf", "Event", "return (" + w.slice(at, w.indexOf("\n  }\n", at) + 4).trim() + ")")(null, class { constructor() {} }), x = { id: "sr:match:9", home: "A", away: "B", start: T0 };
+  const day = mk([["5", T0 + 864e5]]), near = mk([["5", T0 + 864e5], ["6", T0 + 36e5]]), own = mk([["6", T0], ["9", T0 + 2 * 864e5]]); same("the same two a day later are another match", [f(day, x), f(near, x), near.value, f(own, x), own.value, f(mk([["5", T0 + 864e5]]), { ...x, start: 0 })], [false, true, "6", true, "9", true]);
+  if (/conf\.of/.test(w) && /of: function \(o\) \{ var f = AppState\.fixtures/.test(html)) ok("the list of the page tells the start time", /of: function \(o\) \{ var f = AppState\.fixtures\[Number\(o\.value\)\] \|\| \{\}; return \{ [^}]*start: f\.start \}/.test(html)); }
+if (there("shared/edge-lab.js")) { const w = file("shared/edge-lab.js"), at = w.indexOf("  function clv(p) {"), num = (v) => (v === null || v === undefined || v === "" || !Number.isFinite(Number(v)) ? null : Number(v)), f = new Function("num", "C", "low", "return (" + w.slice(at, w.indexOf("\n  }\n", at) + 4).trim() + ")")(num, { side: () => 1, market: () => "tg" }, (x) => String(x || "").toLowerCase()), p = { marketKey: "tg", side: "OVER", line: 22.5, nowLine: 22.5 };
+  same("a pick without its first line has no line value", [f(p), typeof f({ ...p, openLine: 21.5 })], [null, "number"]); }
+{ const css = file("app/look.css"); ok("a field you tap in the dark mode has a green frame", /body\.dark-mode input:focus,\s*body\.dark-mode select:focus \{\s*border-color: #4aa346 !important;/.test(css)); ok("the battery of the engine health is filled", /\.engine-battery-fill \{\s*display: block;/.test(css)); }
+if (there("shared/phone-room.js")) { const w = file("shared/phone-room.js"); same("the note about the large storage: unreadable is none, a name without a value goes, another tab is heard", [/first = !note;/.test(w), /if \(all\.whole\) Object\.keys\(note\.k\)\.forEach/.test(w), /if \(chan\) chan\.postMessage\(\{ k: put, d: del \}\);/.test(w)], [true, true, true]); }
+if (there("tools/engine-lock.client.js")) { const now = Date.now(), L = (mem, stored, lost) => { const w = file("tools/engine-lock.client.js"), at = w.indexOf("  function load() {"), end = w.indexOf("\n", w.indexOf("  function tok() {")); return new Function("mem", "memLost", "localStorage", "KEY", w.slice(at, end) + "\nreturn tok();")(mem, lost, { getItem: () => JSON.stringify(stored) }, "k"); };
+  same("an unlock that is over never hides a newer one of another tab", [L({ token: "old", exp: now - 1 }, { token: "new", exp: now + 9e6 }, true), L({ token: "own", exp: now + 9e6 }, { token: "x", exp: now + 9e6 }, true), L(null, { token: "new", exp: now + 9e6 }, false)], ["new", "own", "new"]); }
+
+/* batch 11, football */
+{ const w = file("worker/picks.js"); ok("a deletion from a phone whose clock is ahead counts", /at: Math\.min\(Number\(d\.at\), now\)/.test(w) && !/Number\(d\.at\) <= now \+ 6e4/.test(w)); }
 console.log(good + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);

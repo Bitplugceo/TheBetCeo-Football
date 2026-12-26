@@ -273,6 +273,12 @@ background: var(--input-bg) !important;
 border-color: var(--input-border) !important;
 color: var(--text) !important;
 }
+/* LOCKED NOTE #84: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+body.dark-mode input:focus,
+body.dark-mode select:focus {
+  border-color: #4aa346 !important;
+  box-shadow: 0 0 0 2px rgba(74, 163, 70, 0.45);
+}
 body.dark-mode input::placeholder {
 color: var(--muted) !important;
 opacity: 0.75;
