@@ -606,4 +606,10 @@ if (there("shared/brain-watch.js")) ok("a status of the brain from the future is
   const t = await shortText({ body: long, text: async () => "" }, 200); ok("a long question at the lock is not read to its end", t.length === 200 && given < 10, given); same("a short one is whole", await shortText(new Request("https://x.example/", { method: "POST", body: '{"pin":"é"}' }), 200), '{"pin":"é"}');
  }
 }
+/* the lock of the real server, with nothing but the storage its own settings name: the right PIN opens it, a wrong one does not */
+{ const f = ["af-worker.js", "bz-worker.js", "fb-worker.js"].find((x) => there("worker/" + x));
+  if (f) { const bind = /\[\[r2_buckets\]\]\s*binding = "(\w+)"/.exec(file("worker/wrangler.toml"))[1], pinVar = /pinVars: \["(\w+)"\]/.exec(file("worker/" + f))[1], mem = new Map(), shelf = { async get(k) { return mem.has(k) ? { etag: "e" + mem.get(k), text: async () => mem.get(k) } : null; }, async put(k, v) { mem.set(k, String(v)); return {}; }, async delete(k) { mem.delete(k); }, async list() { return { objects: [], truncated: false }; } };
+    const { default: server } = await import("../worker/" + f), env = { [pinVar]: "4321", [bind]: shelf }, ask = async (path, opt) => { const r = await server.fetch(new Request("https://engine.example" + path, opt), env, { waitUntil() {} }); return { status: r.status, body: await r.json() }; }, pin = (p) => ask("/lock/v1/unlock", { method: "POST", body: JSON.stringify({ pin: p }) });
+    const yes = await pin("4321"); ok("the right PIN opens the real server with the storage it has" + (yes.body.error ? " (" + yes.body.error + ")" : ""), yes.status === 200 && !!yes.body.token); same("a wrong one does not", (await pin("1111")).status, 403); same("the token holds", (await ask("/lock/v1/check?token=" + encodeURIComponent(yes.body.token || ""))).body.valid, true); } }
+
 console.log(good + " passed, " + bad + " failed"); process.exit(bad ? 1 : 0);
