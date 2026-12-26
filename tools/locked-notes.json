@@ -222,5 +222,16 @@
    "return fine && Object.keys(mine.out).length ? sync() : fine;"
   ],
   "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 21,
+  "title": "Instant unlock every time, even first time on an address",
+  "was": "On a new phone or address the Unlock button had to be pressed. Brought over from the other five engines, where the owner ordered it on 26 December 2026.",
+  "now": "A complete PIN is sent by itself: at once when its length is known, else when typing pauses, or at eight digits. The button and Enter still work.",
+  "file": "tools/engine-lock.client.js",
+  "has": [
+   "if (v.length === 8) send(); else autoTimer = setTimeout(send, 900);"
+  ],
+  "test": "tests/page.test.mjs"
  }
 ]

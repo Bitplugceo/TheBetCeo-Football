@@ -123,3 +123,9 @@ Before: Draw and score saved together: the second waited up to ten minutes for t
 Now: What was saved while a call was on its way goes with the next one at once.  
 Where: `app/app.js`  
 Behaviour test: `tests/page.test.mjs`
+
+**#21 Instant unlock every time, even first time on an address**  
+Before: On a new phone or address the Unlock button had to be pressed. Brought over from the other five engines, where the owner ordered it on 26 December 2026.  
+Now: A complete PIN is sent by itself: at once when its length is known, else when typing pauses, or at eight digits. The button and Enter still work.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/page.test.mjs`
