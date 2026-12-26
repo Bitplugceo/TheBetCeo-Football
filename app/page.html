@@ -16,7 +16,7 @@
 <div id="leagueNote"></div>
 </div>
 <div class="section" id="espnSection" style="display: none">
-<h3>⚡ Auto-Fetch <span style="font-size: 11px; color: #aaa">(Lines: SportyBet, ESPN and Cloudbet, read every hour — Stats: ESPN and Sportradar for all leagues)</span></h3>
+<h3>⚡ Auto-Fetch <span style="font-size: 11px; color: #aaa">(Games and stats: Sportradar, ESPN and Cloudbet, read every hour)</span></h3>
 <div id="fixtureToolbar" class="fixture-toolbar" data-daybar></div>
 <label id="fixtureSelectLabel" for="fixtureSelect" style="font-size: 12px">Select match</label>
 <select id="fixtureSelect" class="league-box"><option value="">- Select match -</option></select>
@@ -26,20 +26,6 @@
 <div class="autocomplete-wrap"><input id="teamBName" placeholder="e.g. Chelsea" autocomplete="off" aria-label="Team B Name (Away)" /><div class="autocomplete-list" id="dropB"></div></div>
 <button class="fetch-btn" id="fetchBtn" type="button">📡 Fetch Stats</button>
 <div id="fetchStatus" aria-live="polite"></div>
-</div>
-<div class="section" id="marketSection">
-<h3>Market Lines <span class="autofill-indicator" id="mAutoTag">✅ Auto-filled</span></h3>
-<div id="marketAutoStatus" style="font-size: 10px; min-height: 12px; margin: -4px 0 6px"></div>
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 0">
-<div><label for="mDraw">Draw</label><input id="mDraw" placeholder="e.g. 3.40" aria-label="SportyBet's price for a draw" inputmode="decimal" /></div>
-<div><label for="mScore">Correct Score <span id="mScoreOf"></span></label><input id="mScore" placeholder="e.g. 7.50" aria-label="SportyBet's price for the likeliest score" inputmode="decimal" /></div>
-<div><label for="mHome">Team A Win</label><input id="mHome" placeholder="e.g. 2.10" aria-label="SportyBet's price for team A" inputmode="decimal" /></div>
-<div><label for="mAway">Team B Win</label><input id="mAway" placeholder="e.g. 3.60" aria-label="SportyBet's price for team B" inputmode="decimal" /></div>
-<div><label for="fDraw">Fair Draw</label><input id="fDraw" placeholder="3.35" aria-label="The second bookmaker's price for a draw" readonly /></div>
-<div><label for="fGoals">Fair Goals O/U</label><input id="fGoals" placeholder="2.5 (1.90 / 1.95)" aria-label="The second bookmaker's goal line with the prices over and under" readonly /></div>
-<div><label for="fHome">Fair Team A Win</label><input id="fHome" placeholder="2.05" aria-label="The second bookmaker's price for team A" readonly /></div>
-<div><label for="fAway">Fair Team B Win</label><input id="fAway" placeholder="3.70" aria-label="The second bookmaker's price for team B" readonly /></div>
-</div>
 </div>
 <div class="section" id="teamASection">
 <h3>Team A - Overall <span class="autofill-indicator" id="aAutoTag">✅ Auto-filled</span></h3>
@@ -70,7 +56,7 @@
 <div class="actions">
 <button id="runBtn" type="button">Run</button>
 <button id="clearBtn" type="button">Clear</button>
-<button id="inputsCopyBtn" type="button" title="Copy Inputs &amp; Market Lines" aria-label="Copy Inputs and Market Lines" style="background: #d4af37 !important; color: #111 !important; box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35) !important; font-weight: 700 !important; border: none !important; padding: 5px 14px !important; font-size: 12px !important; cursor: pointer !important; width: auto !important; min-width: 0 !important;">🗒️</button>
+<button id="inputsCopyBtn" type="button" title="Copy Inputs" aria-label="Copy Inputs" style="background: #d4af37 !important; color: #111 !important; box-shadow: 0 2px 8px rgba(212, 175, 55, 0.35) !important; font-weight: 700 !important; border: none !important; padding: 5px 14px !important; font-size: 12px !important; cursor: pointer !important; width: auto !important; min-width: 0 !important;">🗒️</button>
 </div>
 <div class="table-wrap">
 <table id="results" style="display: none"></table>
@@ -95,7 +81,7 @@
 <div id="trackerEmpty" class="tracker-empty">No tracked picks saved yet.</div>
 <div class="table-wrap tracker-table-wrap" id="pickTableWrap">
 <table id="trackedPicksTable">
-<thead><tr><th>Date</th><th>League</th><th>Match</th><th>Market</th><th>Odds</th><th>Pick</th><th>Grade</th><th>Status</th></tr></thead>
+<thead><tr><th>Date</th><th>League</th><th>Match</th><th>Market</th><th>Win%</th><th>Pick</th><th>Grade</th><th>Status</th></tr></thead>
 <tbody id="trackedPicksBody"></tbody>
 </table>
 </div>

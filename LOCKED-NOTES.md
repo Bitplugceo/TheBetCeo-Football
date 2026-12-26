@@ -171,3 +171,27 @@ Before: Opening the home-screen app could show the saved old copy until the owne
 Now: On open, and on coming back after a minute away, the app asks for the newest copy and reloads once only if a new version arrived, never while typing. The unlock and settings stay. Changed in all six engines and the VCF page.  
 Where: `index.html`  
 Behaviour test: `tests/refresh-on-open.test.mjs`
+
+**#29 The engine says its prediction itself, and shows no odds**  
+Before: The Prediction column said only NO PLAY, and a Market Lines box asked for prices. The owner, 26 December 2026: what SportyBet pays is none of our concern, the engine predicts. Only football: the other engines predict against a line and need it.  
+Now: The Market Lines box is gone. Every game says DRAW or NO DRAW and its likeliest score, never NO DRAW beside a score that is a draw, with SHADOW or NO PLAY below. Prices are read and checked only behind the scenes, where a market proves itself.  
+Where: `app/app.js`  
+Behaviour test: `tests/page.test.mjs`
+
+**#30 Tracker Report opens the Engine Report**  
+Before: In the debug page the button opened a list of settled games by day, not the report basketball has. Only football had that page.  
+Now: It opens the Engine Report, card for card basketball's.  
+Where: `app/app.js`  
+Behaviour test: `tests/page.test.mjs`
+
+**#31 The day filters are never wider than the league box**  
+Before: Three buttons went past the end of the Select League box. Only football has three.  
+Now: They share the width of the league box, in one row.  
+Where: `app/app.css`  
+Behaviour test: `tests/page.test.mjs`
+
+**#32 A game only Cloudbet lists stands under its country**  
+Before: Lower leagues came without a country, so they stood under the wrong letter in the league list. Only football takes games from Cloudbet that no other list has.  
+Now: The country is read from Cloudbet's own league key.  
+Where: `tools/slate-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`

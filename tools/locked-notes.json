@@ -291,12 +291,12 @@
  },
  {
   "n": 27,
-  "title": "Home-screen name is TheBetCeo \u26bd",
+  "title": "Home-screen name is TheBetCeo ⚽",
   "was": "Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.",
-  "now": "The manifest, the apple title and the page title are all TheBetCeo \u26bd. An icon already on the home screen keeps its old name until it is removed and added again.",
+  "now": "The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.",
   "file": "tools/build.mjs",
   "has": [
-   "apple-mobile-web-app-title\" content=\"TheBetCeo \u26bd\""
+   "apple-mobile-web-app-title\" content=\"TheBetCeo ⚽\""
   ],
   "test": "tests/page.test.mjs"
  },
@@ -311,5 +311,49 @@
    "display-mode: standalone"
   ],
   "test": "tests/refresh-on-open.test.mjs"
+ },
+ {
+  "n": 29,
+  "title": "The engine says its prediction itself, and shows no odds",
+  "was": "The Prediction column said only NO PLAY, and a Market Lines box asked for prices. The owner, 26 December 2026: what SportyBet pays is none of our concern, the engine predicts. Only football: the other engines predict against a line and need it.",
+  "now": "The Market Lines box is gone. Every game says DRAW or NO DRAW and its likeliest score, never NO DRAW beside a score that is a draw, with SHADOW or NO PLAY below. Prices are read and checked only behind the scenes, where a market proves itself.",
+  "file": "app/app.js",
+  "has": [
+   "p.score.i % 6 === 0 || d.chance >= F.RULE.chance ? \"DRAW\" : \"NO DRAW\""
+  ],
+  "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 30,
+  "title": "Tracker Report opens the Engine Report",
+  "was": "In the debug page the button opened a list of settled games by day, not the report basketball has. Only football had that page.",
+  "now": "It opens the Engine Report, card for card basketball's.",
+  "file": "app/app.js",
+  "has": [
+   "<div class=\"tracker-analytics-kicker\">Engine report</div>"
+  ],
+  "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 31,
+  "title": "The day filters are never wider than the league box",
+  "was": "Three buttons went past the end of the Select League box. Only football has three.",
+  "now": "They share the width of the league box, in one row.",
+  "file": "app/app.css",
+  "has": [
+   ".fixture-toolbar[data-daybar] { flex-wrap: nowrap; width: 100%; max-width: 260px;"
+  ],
+  "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 32,
+  "title": "A game only Cloudbet lists stands under its country",
+  "was": "Lower leagues came without a country, so they stood under the wrong letter in the league list. Only football takes games from Cloudbet that no other list has.",
+  "now": "The country is read from Cloudbet's own league key.",
+  "file": "tools/slate-core.mjs",
+  "has": [
+   "export function landOf(g, L) {"
+  ],
+  "test": "tests/engine.test.mjs"
  }
 ]
