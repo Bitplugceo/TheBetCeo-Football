@@ -957,3 +957,39 @@ Before: An address for notifications is not checked for a strange port or a pass
 Now: No other door, name or mark in it.  
 Where: `worker/push.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#160 Audit issue 1931: an empty debug log with a level chosen**  
+Before: True: with the filter on WARN the debug log can say "no entries yet" although there are entries of another kind. Only the words.  
+Now: It is called empty.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#161 Audit issue 1940: a very long question at the lock**  
+Before: True: the whole message is read before it is cut to 200 signs. Cloudflare itself stops very big messages, so it can cost work but it opens nothing.  
+Now: No more of it is read than a PIN can need.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#162 Audit issue 1946: the button on the Learning page that copies it all**  
+Before: True: one of the two copy buttons asks "are you sure" and the other does not. It only fills the clipboard.  
+Now: It asks first, like the one in the header.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#163 Audit issue 1955: two taps on the refresh button**  
+Before: True only when a key and a finger are used at the same moment.  
+Now: One refresh at a time.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#164 Audit issue 1970: a settled pick that could not be told**  
+Before: True: a result that came in before you allowed notifications is not told later. The result itself stands in Tracked Picks.  
+Now: It is tried again for an hour, so it comes when you allow the notifications.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#165 Audit issue 1972: the panel of the notifications**  
+Before: True: only for people who use a screen reader or a keyboard.  
+Now: Its button has a name, the Escape key closes it, and the place you came from gets the focus back.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`

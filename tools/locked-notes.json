@@ -1756,5 +1756,71 @@
    "!u.port && !u.username && !u.password && !u.hash ? u.hostname : \"\";"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 160,
+  "title": "Audit issue 1931: an empty debug log with a level chosen",
+  "was": "True: with the filter on WARN the debug log can say \"no entries yet\" although there are entries of another kind. Only the words.",
+  "now": "It is called empty.",
+  "file": "app/screens.js",
+  "has": [
+   "const emptyMsg = _log.length ? \"No entries at this level.\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 161,
+  "title": "Audit issue 1940: a very long question at the lock",
+  "was": "True: the whole message is read before it is cut to 200 signs. Cloudflare itself stops very big messages, so it can cost work but it opens nothing.",
+  "now": "No more of it is read than a PIN can need.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "body = JSON.parse(await shortText(request, 200));"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 162,
+  "title": "Audit issue 1946: the button on the Learning page that copies it all",
+  "was": "True: one of the two copy buttons asks \"are you sure\" and the other does not. It only fills the clipboard.",
+  "now": "It asks first, like the one in the header.",
+  "file": "app/phone.html",
+  "has": [
+   "ev.target.closest(\"#trackerCopyDataBtn, ["
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 163,
+  "title": "Audit issue 1955: two taps on the refresh button",
+  "was": "True only when a key and a finger are used at the same moment.",
+  "now": "One refresh at a time.",
+  "file": "app/phone.html",
+  "has": [
+   "if (btn.disabled) return; /* one at a time */"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 164,
+  "title": "Audit issue 1970: a settled pick that could not be told",
+  "was": "True: a result that came in before you allowed notifications is not told later. The result itself stands in Tracked Picks.",
+  "now": "It is tried again for an hour, so it comes when you allow the notifications.",
+  "file": "app/phone.html",
+  "has": [
+   "function tell(k, title, body) { owed[k] = { at: Date.now(), title: title, body: body }; pay(k); }"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 165,
+  "title": "Audit issue 1972: the panel of the notifications",
+  "was": "True: only for people who use a screen reader or a keyboard.",
+  "now": "Its button has a name, the Escape key closes it, and the place you came from gets the focus back.",
+  "file": "app/phone.html",
+  "has": [
+   "d.setAttribute(\"aria-label\", \"Notifications\");"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]
