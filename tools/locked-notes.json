@@ -1535,5 +1535,126 @@
    "e.target.matches(\".tracker-disp-toggle,.tracker-custom-settle-btn"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 140,
+  "title": "Audit issue 1320: the log that is open while new lines come in",
+  "was": "When you read back in the log, it moves a little with each new line.",
+  "now": "The line that is being read stays in its place.",
+  "file": "app/screens.js",
+  "has": [
+   "panel.children[1].scrollTop = wasAt + Math.max(0, panel.children[1].scrollHeight - wasHigh);"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 141,
+  "title": "Audit issue 1325: an answer of SportyBet that is only a code",
+  "was": "Some refusals of SportyBet are shown as a code word.",
+  "now": "The message says it in plain words; a bare code never reaches the page.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "return \"the slip was not booked (\" + w.replace(/_/g, \" \") + \")\"; }"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 142,
+  "title": "Audit issue 1371: the remark about whole lines in the slip part",
+  "was": "When no half line is open, a whole line is taken, though the remark says never.",
+  "now": "It says what the code does: a whole line only when no .5 line is offered.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "a pick on a .5 line only when no .5 line is offered."
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 143,
+  "title": "Audit issue 1391: the tries that are left before a wait",
+  "was": "\"0 tries left\" is shown when there is still one.",
+  "now": "The number is the true one.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "triesLeft: Math.max(0, FREE_TRIES + 1 - "
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 144,
+  "title": "Audit issue 1519: stored keys for the notifications that do not belong together",
+  "was": "A damaged key for messages is never made new.",
+  "now": "They are made anew.",
+  "file": "worker/push.js",
+  "has": [
+   "if (!pushPairOk(st.vapid)) {"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 145,
+  "title": "Audit issue 1528: the question before deleting on a very small screen",
+  "was": "On a very low screen the buttons of the delete question can fall off.",
+  "now": "The card can be scrolled, so its buttons are always in reach.",
+  "file": "app/look.css",
+  "has": [
+   "max-height: 100%;\nbox-sizing: border-box;\noverflow-y: auto;\noverscroll-behavior: contain;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 146,
+  "title": "Audit issue 1531: the buttons that are only a sign",
+  "was": "Five buttons with a picture have no name for a screen reader.",
+  "now": "They have a name for a screen reader.",
+  "file": "app/screens.js",
+  "has": [
+   "id=\"appNotifyBtn\" title=\"Notifications\" aria-label=\"Notifications\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 147,
+  "title": "Audit issue 1553: the PIN typed from another website",
+  "was": "Another website could send wrong PINs in your browser and make you wait. It can not find your PIN that way.",
+  "now": "It works on the engine's own page and in its own jobs only; another page gets no try and no answer.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "error: \"not_the_engines_page\" }, 403);"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 148,
+  "title": "Audit issue 1571: a typed PIN when the server has no lock",
+  "was": "The PIN can stay in the hidden box when there is no lock.",
+  "now": "It does not stay in the page. Basketball empties the box already.",
+  "file": "tools/engine-lock.client.js",
+  "has": [
+   "mode = \"legacy\"; if (inp) inp.value = \"\"; typed = 0;"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 149,
+  "title": "Audit issue 1573: an option that the page builder does not know",
+  "was": "A typing mistake in the build command writes the page.",
+  "now": "It stops and writes nothing.",
+  "file": "tools/build.mjs",
+  "has": [
+   "unknown option \" + odd"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 150,
+  "title": "Audit issue 1605: an old fault that comes back with other blanks",
+  "was": "A guard can be passed with an extra space.",
+  "now": "The guard finds it.",
+  "file": "tools/locked-notes.mjs",
+  "has": [
+   "lean(t).includes(lean(k))"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]

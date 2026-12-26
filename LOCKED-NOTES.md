@@ -837,3 +837,69 @@ Before: The settle and delete signs can not be reached with a keyboard.
 Now: They can be reached with keys too.  
 Where: `shared/table-view.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#140 Audit issue 1320: the log that is open while new lines come in**  
+Before: When you read back in the log, it moves a little with each new line.  
+Now: The line that is being read stays in its place.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#141 Audit issue 1325: an answer of SportyBet that is only a code**  
+Before: Some refusals of SportyBet are shown as a code word.  
+Now: The message says it in plain words; a bare code never reaches the page.  
+Where: `shared/slip-book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#142 Audit issue 1371: the remark about whole lines in the slip part**  
+Before: When no half line is open, a whole line is taken, though the remark says never.  
+Now: It says what the code does: a whole line only when no .5 line is offered.  
+Where: `shared/slip-book.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#143 Audit issue 1391: the tries that are left before a wait**  
+Before: "0 tries left" is shown when there is still one.  
+Now: The number is the true one.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#144 Audit issue 1519: stored keys for the notifications that do not belong together**  
+Before: A damaged key for messages is never made new.  
+Now: They are made anew.  
+Where: `worker/push.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#145 Audit issue 1528: the question before deleting on a very small screen**  
+Before: On a very low screen the buttons of the delete question can fall off.  
+Now: The card can be scrolled, so its buttons are always in reach.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#146 Audit issue 1531: the buttons that are only a sign**  
+Before: Five buttons with a picture have no name for a screen reader.  
+Now: They have a name for a screen reader.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#147 Audit issue 1553: the PIN typed from another website**  
+Before: Another website could send wrong PINs in your browser and make you wait. It can not find your PIN that way.  
+Now: It works on the engine's own page and in its own jobs only; another page gets no try and no answer.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#148 Audit issue 1571: a typed PIN when the server has no lock**  
+Before: The PIN can stay in the hidden box when there is no lock.  
+Now: It does not stay in the page. Basketball empties the box already.  
+Where: `tools/engine-lock.client.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#149 Audit issue 1573: an option that the page builder does not know**  
+Before: A typing mistake in the build command writes the page.  
+Now: It stops and writes nothing.  
+Where: `tools/build.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#150 Audit issue 1605: an old fault that comes back with other blanks**  
+Before: A guard can be passed with an extra space.  
+Now: The guard finds it.  
+Where: `tools/locked-notes.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
