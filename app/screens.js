@@ -149,6 +149,7 @@ if (e.target === modal) close();
 });
 search.addEventListener("input", function() {
 render(search.value);
+list.scrollTop = 0;
 measure();
 });
 list.addEventListener("click", function(e) {
@@ -208,6 +209,12 @@ dragging = false;
 }, {
 passive: true
 });
+/* LOCKED NOTE #54: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+az.addEventListener("touchcancel", function() {
+dragging = false;
+}, {
+passive: true
+});
 if (window.PointerEvent) {
 az.addEventListener("pointerdown", function(e) {
 if (e.pointerType === "touch") return;
@@ -226,6 +233,11 @@ if (e.pointerType !== "touch" && dragging) go(e.clientY);
 passive: true
 });
 az.addEventListener("pointerup", function() {
+dragging = false;
+}, {
+passive: true
+});
+az.addEventListener("pointercancel", function() {
 dragging = false;
 }, {
 passive: true
@@ -556,7 +568,8 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       var lgCount = {}, lgLabel = {};
       games.forEach(function (g) { lgCount[g.league] = (lgCount[g.league] || 0) + 1; lgLabel[g.league] = g.leagueLabel; });
       var lgs = Object.keys(lgCount).sort(function (a, b) { return String(lgLabel[a]).localeCompare(String(lgLabel[b])); });
-      var sel = Array.isArray(S.leagues) ? S.leagues.filter(function (x) { return lgCount[x]; }) : [];
+      /* LOCKED NOTE #56: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var sel = Array.isArray(S.leagues) ? S.leagues.slice() : []; /* a league you chose stays chosen on a day without its games */
       var useSel = sel.length > 0, selSet = new Set(sel), all = S.mode === "all";
       var shownGames = useSel ? games.filter(function (g) { return selSet.has(g.league); }) : games;
       var c = { win: 0, loss: 0, push: 0, pending: 0, void: 0 };
@@ -574,9 +587,10 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       var html = '<div class="rv-seg"><button type="button" data-rv="mode" data-m="main" class="' + (all ? "" : "on") + '">Main picks</button><button type="button" data-rv="mode" data-m="all" class="' + (all ? "on" : "") + '">All picks</button></div>';
       html += '<div class="rv-cards"><div class="rv-card"><span>Won</span><b style="color:#1f7a3a">' + c.win + '</b></div><div class="rv-card"><span>Lost</span><b style="color:#b3261e">' + c.loss + '</b></div><div class="rv-card"><span>Pending</span><b>' + c.pending + "</b></div></div>";
       html += '<div class="rv-sub">Today, ' + esc(dayLabel(Date.now())) + " · " + (all ? "all picks" : "main picks") + ": " + (hit == null ? "none settled yet" : hit + "% won of " + dec + " settled") + (c.push ? " · " + c.push + " push" : "") + (c.void ? " · " + c.void + " void" : "") +
-        " · " + shownGames.length + (shownGames.length === 1 ? " game" : " games") + (useSel ? " in " + (sel.length === 1 ? esc(lgLabel[sel[0]]) : sel.length + " leagues") : "") + "</div>";
+        " · " + shownGames.length + (shownGames.length === 1 ? " game" : " games") + (useSel ? " in " + (sel.length === 1 ? esc(lgLabel[sel[0]] || sel[0]) : sel.length + " leagues") : "") + "</div>";
       if (!shownGames.length) { body.innerHTML = html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"; return; }
-      html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Grade</th></tr></thead><tbody>";
+      /* LOCKED NOTE #52: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Result</th></tr></thead><tbody>";
       shownGames.slice(0, S.shown).forEach(function (g, gi) {
         (all ? g.picks : g.picks.slice(0, 1)).forEach(function (p, i) {
           html += '<tr class="' + (i ? "rv-bk" : "rv-main") + '"><td>' + (i ? "Backup" : "#" + (gi + 1) + " " + esc(g.match) + (useSel && sel.length === 1 ? "" : '<span class="rv-lg">' + esc(g.leagueLabel) + "</span>")) + "</td><td>" + esc(p.pick) + (p.isLock ? ' <span class="lock">🔒</span>' : "") + "</td><td>" + esc(p.actual || "—") + "</td><td>" + badge(p.status) + "</td></tr>";

@@ -176,6 +176,8 @@
         if (!p || p.lean) return;
         var k = keyOf(p), st = statusOf(p); cur[k] = st;
         if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) show("settled", (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p), P + "-settled-" + k);
+        /* LOCKED NOTE #55: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+        else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st) show("settled", "Corrected: " + (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p) + " · the final score changed an early result", P + "-settled-" + k);
       });
       seen = cur;
     } catch (_e) {}

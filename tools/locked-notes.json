@@ -567,5 +567,60 @@
    "(money back when it lands exactly on it)"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 52,
+  "title": "Audit issue 342: the last column in Results",
+  "was": "In Results the column is called \"Grade\" but it shows WON or LOST. The same in ALL FIVE engines.",
+  "now": "It is called Result: it shows WON or LOST, not the grade.",
+  "file": "app/screens.js",
+  "has": [
+   "<th>Actual result</th><th>Result</th>"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 53,
+  "title": "Audit issue 347: a late job that could not be started",
+  "was": "When a late job can not be started, GitHub still shows green.",
+  "now": "The clock run turns red.",
+  "file": ".github/workflows/clock.yml",
+  "has": [
+   "if: steps.late.outcome == 'failure' ||"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 54,
+  "title": "Audit issue 383: the league list: search and letters",
+  "was": "The league picker keeps its old place when you search, so the first hits can be out of sight.",
+  "now": "A search begins at the top, and the letters let go when the phone takes the finger away.",
+  "file": "app/screens.js",
+  "has": [
+   "\"touchcancel\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 55,
+  "title": "Audit issue 418: a result that was called too early",
+  "was": "When a pick is first called won and the final score makes it lost, the phone is only told about the win.",
+  "now": "When the final score changes it, the phone is told. Your own corrections are not told.",
+  "file": "app/phone.html",
+  "has": [
+   "\"Corrected: \" + (st === \"win\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 56,
+  "title": "Audit issue 421: the leagues you chose in Results",
+  "was": "In Results: choose only ATP, and on a day without ATP it shows all leagues, as if you had chosen nothing.",
+  "now": "They stay chosen on a day without their games.",
+  "file": "app/screens.js",
+  "has": [
+   "S.leagues.slice() : []; /* a league you chose stays chosen"
+  ],
+  "test": "tests/list-fixes.test.mjs"
  }
 ]

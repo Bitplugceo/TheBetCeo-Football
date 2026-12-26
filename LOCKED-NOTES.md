@@ -309,3 +309,33 @@ Before: A pick on a .5 line can be booked on a whole line when the bookmaker has
 Now: It is said that the money comes back when the game lands exactly on it, and the chance of that is shown as not known rather than as nothing.  
 Where: `shared/slip-book.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#52 Audit issue 342: the last column in Results**  
+Before: In Results the column is called "Grade" but it shows WON or LOST. The same in ALL FIVE engines.  
+Now: It is called Result: it shows WON or LOST, not the grade.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#53 Audit issue 347: a late job that could not be started**  
+Before: When a late job can not be started, GitHub still shows green.  
+Now: The clock run turns red.  
+Where: `.github/workflows/clock.yml`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#54 Audit issue 383: the league list: search and letters**  
+Before: The league picker keeps its old place when you search, so the first hits can be out of sight.  
+Now: A search begins at the top, and the letters let go when the phone takes the finger away.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#55 Audit issue 418: a result that was called too early**  
+Before: When a pick is first called won and the final score makes it lost, the phone is only told about the win.  
+Now: When the final score changes it, the phone is told. Your own corrections are not told.  
+Where: `app/phone.html`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#56 Audit issue 421: the leagues you chose in Results**  
+Before: In Results: choose only ATP, and on a day without ATP it shows all leagues, as if you had chosen nothing.  
+Now: They stay chosen on a day without their games.  
+Where: `app/screens.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
