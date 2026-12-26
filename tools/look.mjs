@@ -1,6 +1,6 @@
 /* Design: One look at the sources, started by hand. It stores nothing and prints names, numbers and counts, never a price or a key. Every market number,
    status number and name in worker/lines-sport.js was read with it, none was guessed.
-   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] [ways] [past] */
+   CLOUDBET_API_KEY=... node tools/look.mjs [sporty] [soon] [cloudbet] [radar] [leagues] [shape] [ways] [past] [season] */
 const rest = (ms) => new Promise((r) => setTimeout(r, ms)), what = process.argv.slice(2), on = (k) => !what.length || what.includes(k), top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + " " + v).join("; ");
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 async function get(url, headers = {}) { const r = await fetch(url, { headers: Object.assign({ Accept: "application/json" }, headers), signal: AbortSignal.timeout(30000) }), text = await r.text(); let js = null; try { js = JSON.parse(text); } catch (_e) { /* shown as it came */ } return { status: r.status, size: text.length, js, head: text.replace(/\s+/g, " ").slice(0, 160) }; }
@@ -71,4 +71,12 @@ async function past() {
     console.log(d + ": status " + r.status + ", " + r.size + " characters in " + (Date.now() - t - 900) + " ms, " + g.length + " games, with a score after ninety minutes " + g.filter((x) => x.n.ft).length + ", with both team numbers " + g.filter((x) => x.hi && x.ai).length + ", with a league number " + g.filter((x) => x.li).length + ", leagues " + new Set(g.map((x) => x.li)).size + (g.length ? "" : "; " + r.head));
   }
 }
-for (const [k, f] of [["past", past], ["sporty", sporty], ["soon", soon], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }
+/* how many games stand on the coming days, and does one request give a league's whole season? It would rate the teams of every league; asked only by its name */
+async function season() {
+  if (!what.includes("season")) return; const { packScores } = await import("./lines-core.mjs"), B = "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/", day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10), sea = new Map(), n0 = {};
+  for (const k of [0, 1, 2, 3, 4, 5, 6, 7, 10, 14]) { const r = await get(B + "sport_matches/1/" + day(k) + "/1"), p = packScores(r.js, day(k), Date.now()), g = (p && p.g) || []; for (const x of g) { if (x.si) sea.set(x.si, x.c + " - " + x.l); else n0[x.l] = 1; } console.log(day(k) + ": status " + r.status + ", " + g.length + " games, leagues " + new Set(g.map((x) => x.li)).size + ", with a season number " + g.filter((x) => x.si).length); await rest(900); }
+  console.log("seasons in all: " + sea.size); const l = [...sea]; let shown = 0;
+  for (let i = 0; i < 12; i++) { const [si, name] = l[Math.floor(i * l.length / 12)], t = Date.now(), r = await get(B + "stats_season_fixtures2/" + si), d = r.js && r.js.doc && r.js.doc[0] && r.js.doc[0].data, m = Object.values((d && d.matches) || {}), st = {}; for (const x of m) { const k = (x.status && x.status._id) + ""; st[k] = (st[k] || 0) + 1; }
+    console.log(name + " (" + si + "): status " + r.status + ", " + r.size + " characters in " + (Date.now() - t) + " ms, " + m.length + " games, status " + top(st, 6) + ", with periods.ft " + m.filter((x) => x.periods && x.periods.ft).length + ", with result " + m.filter((x) => x.result && x.result.home != null).length + ", keys " + Object.keys(d || {}).join(",") + (m.length ? "" : "; " + r.head)); const one = m.find((x) => x.result && x.result.home != null); if (one && shown++ < 2) console.log("  one: " + JSON.stringify(one).slice(0, 1500)); await rest(900); }
+}
+for (const [k, f] of [["past", past], ["season", season], ["sporty", sporty], ["soon", soon], ["cloudbet", cloudbet], ["radar", radar]]) if (on(k)) { console.log("\n## " + k); try { await f(); } catch (e) { console.log(k + " could not be read: " + ((e && e.message) || e) + ((e && e.cause && " (" + (e.cause.code || e.cause.message) + ")") || "")); } }
