@@ -2186,5 +2186,335 @@
    "(?:[a-z0-9-]+\\.)?thebetceo-(?:basketball|ice-hockey|american-football|baseball|tennis|football)\\.pages\\.dev)$/"
   ],
   "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 199,
+  "title": "Audit issue 1524: an answer of Cloudflare that is a refusal",
+  "was": "Half an answer about the usage is taken as whole.",
+  "now": "It is not read as a number of requests. Tennis got it first.",
+  "file": "worker/usage.js",
+  "has": [
+   "if (!acc || r.ok === false) return { ok: false, error: \"analytics_unreadable\""
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 200,
+  "title": "Audit issue 1424: an error in an answer that says all is well",
+  "was": "A strange answer of a bookmaker is not tested.",
+  "now": "It is a failure of the read, not a time without games.",
+  "file": "worker/lines.js",
+  "has": [
+   "why = \"unexpected_answer\"; else n = 0;"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 201,
+  "title": "Audit issue 2300: lines of the look that could never do anything",
+  "was": "True: some style lines are double or never used. It changes nothing on the screen.",
+  "now": "Each line stands once, and a test looks for doubles.",
+  "file": "app/look.css",
+  "has": [
+   ".tracker-empty-note {"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 202,
+  "title": "Audit issue 2334: rules of the look that stood twice",
+  "was": "True: a few style lines do nothing. Only tidy work.",
+  "now": "The later one stays, the dead one is gone.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "the empty note has one look"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 203,
+  "title": "Audit issue 680: also when the counter is down, wrong PINs are counted",
+  "was": "When the counter of wrong PINs fails, only the right PIN is tested, not the wrong ones.",
+  "now": "The test sees it now: also when the counter is down, wrong PINs are counted.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#680 also when the counter is down, wrong PINs are counted"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 204,
+  "title": "Audit issue 794: the tries left are counted down",
+  "was": "The PIN test does not check how long you must wait.",
+  "now": "The test sees it now: the tries left are counted down.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#794 the tries left are counted down"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 205,
+  "title": "Audit issue 919: the unlock holds for 12 hours",
+  "was": "The 12 hours of the unlock are not tested.",
+  "now": "The test sees it now: the unlock holds for 12 hours.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#919 the unlock holds for 12 hours"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 206,
+  "title": "Audit issue 1157: another caller is not shut out by the wrong PINs of the first",
+  "was": "Wrong PINs from a second place are not tested.",
+  "now": "The test sees it now: another caller is not shut out by the wrong PINs of the first.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#1157 another caller is not shut out by the wrong PINs of the first"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 207,
+  "title": "Audit issue 1726: twelve wrong PINs at the same moment",
+  "was": "True for this test file (28 of 28 with the fault in it), but the proven-fixes test goes red, so it can not slip through. Worth adding, not urgent: it is not \"High\".",
+  "now": "The test sees it now: twelve wrong PINs at the same moment.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#1726 twelve wrong PINs at the same moment: five are looked at, no more"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 208,
+  "title": "Audit issue 1855: an unlock of one engine opens no other engine",
+  "was": "I gave every engine the same salt and the test stayed green (28 of 28). The engines themselves use different ones today.",
+  "now": "The test sees it now: an unlock of one engine opens no other engine.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#1855 an unlock of one engine opens no other engine"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 209,
+  "title": "Audit issue 2046: a token with one other character is refused",
+  "was": "True for this test file: comparing only the first 8 characters of the token stays green. But the backend test does go red, so it can not slip through. Worth adding, not urgent.",
+  "now": "The test sees it now: a token with one other character is refused.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#2046 a token with one other character is refused"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 210,
+  "title": "Audit issue 2191: no PIN on the server, a wrong way to ask, an unknown address, a body that is no …",
+  "was": "I put this fault into a copy and the test stayed green. The engine itself is right today.",
+  "now": "The test sees it now: no PIN on the server, a wrong way to ask, an unknown address, a body that is no JSON.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#2191 no PIN on the server, a wrong way to ask, an unknown address, a body that is no JSON"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 211,
+  "title": "Audit issue 2315: every answer says ok and configured",
+  "was": "True for this test file: with the fault in it, it stayed green. But the backend test goes red, so it can not slip through. Worth adding, not urgent.",
+  "now": "The test sees it now: every answer says ok and configured.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#2315 every answer says ok and configured"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 212,
+  "title": "Audit issue 2468: an answer of the lock is never kept, and is JSON",
+  "was": "I let the lock answer be stored for a day and the test stayed green (28 of 28).",
+  "now": "The test sees it now: an answer of the lock is never kept, and is JSON.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#2468 an answer of the lock is never kept, and is JSON"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 213,
+  "title": "Audit issue 2469: a stored secret that is none is not used",
+  "was": "I let any stored key through and the test stayed green (28 of 28).",
+  "now": "The test sees it now: a stored secret that is none is not used.",
+  "file": "tests/list-fixes.test.mjs",
+  "has": [
+   "#2469 a stored secret that is none is not used: the lock stays shut"
+  ],
+  "test": "tests/list-fixes.test.mjs"
+ },
+ {
+  "n": 214,
+  "title": "Audit issue 611: ${[...files].join",
+  "was": "The guard of the locked notes does not look in files that no note names, and would accept an empty list.",
+  "now": "The test sees it now: ${[...files].join.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#611 #1353 ${[...files].join(\", \")} names note #${n}, which is not in the list"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 215,
+  "title": "Audit issue 631: no locked part has disappeared",
+  "was": "The guard of the locked inputs accepts a list that shrank to 5 blocks.",
+  "now": "The test sees it now: no locked part has disappeared.",
+  "file": "tests/locked-inputs.test.mjs",
+  "has": [
+   "#631 #1354 no locked part has disappeared"
+  ],
+  "test": "tests/locked-inputs.test.mjs"
+ },
+ {
+  "n": 216,
+  "title": "Audit issue 803: the PIN stands in no storage of the phone, not turned round or encoded either",
+  "was": "The test \"the PIN is never kept\" looks in one storage only.",
+  "now": "The test sees it now: the PIN stands in no storage of the phone, not turned round or encoded either.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#803 the PIN stands in no storage of the phone, not turned round or encoded either"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 217,
+  "title": "Audit issue 937: opened again",
+  "was": "The PIN test never opens the app again with the unlock kept.",
+  "now": "The test sees it now: opened again.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#937 opened again: still unlocked, nothing is asked"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 218,
+  "title": "Audit issue 1353: ${[...files].join",
+  "was": "The guard of the locked notes only looks in the named files.",
+  "now": "The test sees it now: ${[...files].join.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#1353 ${[...files].join(\", \")} names note #${n}, which is not in the list"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 219,
+  "title": "Audit issue 1354: no locked part has disappeared",
+  "was": "The guard of the locked inputs would allow that most of them disappear.",
+  "now": "The test sees it now: no locked part has disappeared.",
+  "file": "tests/locked-inputs.test.mjs",
+  "has": [
+   "#1354 no locked part has disappeared"
+  ],
+  "test": "tests/locked-inputs.test.mjs"
+ },
+ {
+  "n": 220,
+  "title": "Audit issue 1436: a pasted PIN opens by itself, with one try",
+  "was": "Pasting the PIN is not tested.",
+  "now": "The test sees it now: a pasted PIN opens by itself, with one try.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#1436 a pasted PIN opens by itself, with one try"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 221,
+  "title": "Audit issue 1764: an entry that is not complete goes nowhere, not to another address either",
+  "was": "Only the requests to the unlock address are counted. (Read, not run.)",
+  "now": "The test sees it now: an entry that is not complete goes nowhere, not to another address either.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#1764 an entry that is not complete goes nowhere, not to another address either"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 222,
+  "title": "Audit issue 1765: the PIN screen can be seen and its button pressed",
+  "was": "An overlay that can not be seen still counts as shown. (Read, not run.)",
+  "now": "The test sees it now: the PIN screen can be seen and its button pressed.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#1765 the PIN screen can be seen and its button pressed"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 223,
+  "title": "Audit issue 2048: the mark of note #${x.n} stands in ${at.join",
+  "was": "Two swapped pointers pass. (Read, not run.)",
+  "now": "The test sees it now: the mark of note #${x.n} stands in ${at.join.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#2048 the mark of note #${x.n} stands in ${at.join(\", \")}, not in ${x.file}"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 224,
+  "title": "Audit issue 2049: copies of one part count once",
+  "was": "Five copies of one part count as five parts. (Read, not run.)",
+  "now": "The test sees it now: copies of one part count once.",
+  "file": "tests/locked-inputs.test.mjs",
+  "has": [
+   "#2049 copies of one part count once"
+  ],
+  "test": "tests/locked-inputs.test.mjs"
+ },
+ {
+  "n": 225,
+  "title": "Audit issue 2060: a PIN that became longer",
+  "was": "True and small: when your PIN gets longer, the page still sends after the old number of digits. That costs one wrong try; after two of them the page forgets the length and waits for the whole PIN. A test for it is missing.",
+  "now": "The test sees it now: a PIN that became longer.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#2060 a PIN that became longer: two early tries, then it opens by itself"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 226,
+  "title": "Audit issue 2215: a wrong PIN",
+  "was": "The made-up server does answer \"3 tries left\", but no check reads the message.",
+  "now": "The test sees it now: a wrong PIN.",
+  "file": "tests/pin-own-page.test.mjs",
+  "has": [
+   "#2215 a wrong PIN: the page says so, and how many tries are left"
+  ],
+  "test": "tests/pin-own-page.test.mjs"
+ },
+ {
+  "n": 227,
+  "title": "Audit issue 2474: a note that stands gives nothing",
+  "was": "I switched the \"old fault is back\" check off and the test stayed green (241 of 241 now). This guard watches all locked notes, so it is worth doing first.",
+  "now": "The test sees it now: a note that stands gives nothing.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#2474 a note that stands gives nothing"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 228,
+  "title": "Audit issue 2475: a plain run checks and never accepts",
+  "was": "I made a plain run accept changed locked code and the test stayed green (38 of 38). This guard watches the locked code, so it is worth doing first.",
+  "now": "The test sees it now: a plain run checks and never accepts.",
+  "file": "tests/locked-inputs.test.mjs",
+  "has": [
+   "#2475 a plain run checks and never accepts"
+  ],
+  "test": "tests/locked-inputs.test.mjs"
  }
 ]

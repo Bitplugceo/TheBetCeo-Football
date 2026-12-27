@@ -1191,3 +1191,183 @@ Before: The check of note 147 knew only the GitHub address and the Worker's own 
 Now: The Cloudflare Pages address of each engine (and its previews) and the GitHub address are the engine's own page. Another website is still refused, also one whose name only looks like ours. The message names the address of the page, so a screenshot tells what is wrong.  
 Where: `worker/engine-lock.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
+
+**#199 Audit issue 1524: an answer of Cloudflare that is a refusal**  
+Before: Half an answer about the usage is taken as whole.  
+Now: It is not read as a number of requests. Tennis got it first.  
+Where: `worker/usage.js`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#200 Audit issue 1424: an error in an answer that says all is well**  
+Before: A strange answer of a bookmaker is not tested.  
+Now: It is a failure of the read, not a time without games.  
+Where: `worker/lines.js`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#201 Audit issue 2300: lines of the look that could never do anything**  
+Before: True: some style lines are double or never used. It changes nothing on the screen.  
+Now: Each line stands once, and a test looks for doubles.  
+Where: `app/look.css`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#202 Audit issue 2334: rules of the look that stood twice**  
+Before: True: a few style lines do nothing. Only tidy work.  
+Now: The later one stays, the dead one is gone.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#203 Audit issue 680: also when the counter is down, wrong PINs are counted**  
+Before: When the counter of wrong PINs fails, only the right PIN is tested, not the wrong ones.  
+Now: The test sees it now: also when the counter is down, wrong PINs are counted.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#204 Audit issue 794: the tries left are counted down**  
+Before: The PIN test does not check how long you must wait.  
+Now: The test sees it now: the tries left are counted down.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#205 Audit issue 919: the unlock holds for 12 hours**  
+Before: The 12 hours of the unlock are not tested.  
+Now: The test sees it now: the unlock holds for 12 hours.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#206 Audit issue 1157: another caller is not shut out by the wrong PINs of the first**  
+Before: Wrong PINs from a second place are not tested.  
+Now: The test sees it now: another caller is not shut out by the wrong PINs of the first.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#207 Audit issue 1726: twelve wrong PINs at the same moment**  
+Before: True for this test file (28 of 28 with the fault in it), but the proven-fixes test goes red, so it can not slip through. Worth adding, not urgent: it is not "High".  
+Now: The test sees it now: twelve wrong PINs at the same moment.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#208 Audit issue 1855: an unlock of one engine opens no other engine**  
+Before: I gave every engine the same salt and the test stayed green (28 of 28). The engines themselves use different ones today.  
+Now: The test sees it now: an unlock of one engine opens no other engine.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#209 Audit issue 2046: a token with one other character is refused**  
+Before: True for this test file: comparing only the first 8 characters of the token stays green. But the backend test does go red, so it can not slip through. Worth adding, not urgent.  
+Now: The test sees it now: a token with one other character is refused.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#210 Audit issue 2191: no PIN on the server, a wrong way to ask, an unknown address, a body that is no …**  
+Before: I put this fault into a copy and the test stayed green. The engine itself is right today.  
+Now: The test sees it now: no PIN on the server, a wrong way to ask, an unknown address, a body that is no JSON.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#211 Audit issue 2315: every answer says ok and configured**  
+Before: True for this test file: with the fault in it, it stayed green. But the backend test goes red, so it can not slip through. Worth adding, not urgent.  
+Now: The test sees it now: every answer says ok and configured.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#212 Audit issue 2468: an answer of the lock is never kept, and is JSON**  
+Before: I let the lock answer be stored for a day and the test stayed green (28 of 28).  
+Now: The test sees it now: an answer of the lock is never kept, and is JSON.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#213 Audit issue 2469: a stored secret that is none is not used**  
+Before: I let any stored key through and the test stayed green (28 of 28).  
+Now: The test sees it now: a stored secret that is none is not used.  
+Where: `tests/list-fixes.test.mjs`  
+Behaviour test: `tests/list-fixes.test.mjs`
+
+**#214 Audit issue 611: ${[...files].join**  
+Before: The guard of the locked notes does not look in files that no note names, and would accept an empty list.  
+Now: The test sees it now: ${[...files].join.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#215 Audit issue 631: no locked part has disappeared**  
+Before: The guard of the locked inputs accepts a list that shrank to 5 blocks.  
+Now: The test sees it now: no locked part has disappeared.  
+Where: `tests/locked-inputs.test.mjs`  
+Behaviour test: `tests/locked-inputs.test.mjs`
+
+**#216 Audit issue 803: the PIN stands in no storage of the phone, not turned round or encoded either**  
+Before: The test "the PIN is never kept" looks in one storage only.  
+Now: The test sees it now: the PIN stands in no storage of the phone, not turned round or encoded either.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#217 Audit issue 937: opened again**  
+Before: The PIN test never opens the app again with the unlock kept.  
+Now: The test sees it now: opened again.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#218 Audit issue 1353: ${[...files].join**  
+Before: The guard of the locked notes only looks in the named files.  
+Now: The test sees it now: ${[...files].join.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#219 Audit issue 1354: no locked part has disappeared**  
+Before: The guard of the locked inputs would allow that most of them disappear.  
+Now: The test sees it now: no locked part has disappeared.  
+Where: `tests/locked-inputs.test.mjs`  
+Behaviour test: `tests/locked-inputs.test.mjs`
+
+**#220 Audit issue 1436: a pasted PIN opens by itself, with one try**  
+Before: Pasting the PIN is not tested.  
+Now: The test sees it now: a pasted PIN opens by itself, with one try.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#221 Audit issue 1764: an entry that is not complete goes nowhere, not to another address either**  
+Before: Only the requests to the unlock address are counted. (Read, not run.)  
+Now: The test sees it now: an entry that is not complete goes nowhere, not to another address either.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#222 Audit issue 1765: the PIN screen can be seen and its button pressed**  
+Before: An overlay that can not be seen still counts as shown. (Read, not run.)  
+Now: The test sees it now: the PIN screen can be seen and its button pressed.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#223 Audit issue 2048: the mark of note #${x.n} stands in ${at.join**  
+Before: Two swapped pointers pass. (Read, not run.)  
+Now: The test sees it now: the mark of note #${x.n} stands in ${at.join.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#224 Audit issue 2049: copies of one part count once**  
+Before: Five copies of one part count as five parts. (Read, not run.)  
+Now: The test sees it now: copies of one part count once.  
+Where: `tests/locked-inputs.test.mjs`  
+Behaviour test: `tests/locked-inputs.test.mjs`
+
+**#225 Audit issue 2060: a PIN that became longer**  
+Before: True and small: when your PIN gets longer, the page still sends after the old number of digits. That costs one wrong try; after two of them the page forgets the length and waits for the whole PIN. A test for it is missing.  
+Now: The test sees it now: a PIN that became longer.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#226 Audit issue 2215: a wrong PIN**  
+Before: The made-up server does answer "3 tries left", but no check reads the message.  
+Now: The test sees it now: a wrong PIN.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#227 Audit issue 2474: a note that stands gives nothing**  
+Before: I switched the "old fault is back" check off and the test stayed green (241 of 241 now). This guard watches all locked notes, so it is worth doing first.  
+Now: The test sees it now: a note that stands gives nothing.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#228 Audit issue 2475: a plain run checks and never accepts**  
+Before: I made a plain run accept changed locked code and the test stayed green (38 of 38). This guard watches the locked code, so it is worth doing first.  
+Now: The test sees it now: a plain run checks and never accepts.  
+Where: `tests/locked-inputs.test.mjs`  
+Behaviour test: `tests/locked-inputs.test.mjs`

@@ -70,7 +70,6 @@ box-sizing: border-box;
 }
 html {
 -webkit-text-size-adjust: 100%;
-background: var(--bg);
 color-scheme: light dark;
 height: 100%;
 }
@@ -86,7 +85,6 @@ background-color: #0c0c0c;
 body {
 margin: 0;
 padding: 0;
-background: var(--bg);
 color: var(--text);
 font-family:
 -apple-system,
@@ -972,33 +970,10 @@ background: #220b0d !important;
 border-color: #ff3a41 !important;
 }
 .tracker-modal {
-position: fixed;
-top: 0;
-left: 0;
-right: 0;
-bottom: auto;
-height: calc(100% + var(--bb-bottom-gap, 0px));
-background: var(--panel);
 display: none;
 align-items: stretch;
 justify-content: flex-end;
-padding-top: 0;
-padding-right: env(safe-area-inset-right);
-padding-bottom: 0;
-padding-left: env(safe-area-inset-left);
 z-index: 9999;
-overscroll-behavior: none;
-}
-.tracker-modal::before {
-content: "";
-position: absolute;
-top: 0;
-left: 0;
-right: 0;
-height: env(safe-area-inset-top, 0px);
-background: var(--tracker-head-bg);
-z-index: 5;
-pointer-events: none;
 }
 .tracker-modal.open {
 display: flex;
@@ -1131,9 +1106,6 @@ font-weight: 800;
 }
 .tracker-analytics-title {
 margin-bottom: 4px;
-color: var(--tracker-strong);
-font-size: 16px;
-font-weight: 900;
 letter-spacing: 0.2px;
 }
 .tracker-empty {
@@ -1158,10 +1130,8 @@ overflow-x: auto;
 max-width: none;
 }
 .tracker-analytics-topbar {
-display: flex;
 align-items: flex-start;
 justify-content: space-between;
-gap: 10px;
 flex-wrap: wrap;
 }
 .tracker-kpi-grid {
@@ -1455,11 +1425,6 @@ background: var(--panel-soft);
 .tracker-line-fill {
 height: 100%;
 background: linear-gradient(90deg, #4ea9ff 0%, #2976d6 100%);
-}
-.tracker-empty-note {
-color: var(--tracker-subtext);
-font-size: 12px;
-font-weight: 700;
 }
 @media (min-width: 720px) {
 .tracker-kpi-grid {
@@ -2010,8 +1975,7 @@ background:rgba(228,24,39,.08);border:1px solid rgba(228,24,39,.28);line-height:
 padding:12px;font-size:11px;color:#888;line-height:1.45;
 }
 .apFooterRow{
-display:flex;align-items:center;justify-content:space-between;gap:8px;
-margin-top:10px;flex-wrap:wrap;
+display:flex;justify-content:space-between;gap:8px;
 }
 .apFooterBtn{
 margin:0;padding:8px 12px;border-radius:8px;
@@ -2064,12 +2028,11 @@ display:none;cursor:pointer;
 .apFooterRow{flex-wrap:nowrap!important;align-items:stretch!important;margin-top:6px!important}
 #apBookBar{flex:1 1 auto;min-width:0;display:flex}
 #apBookBar .apTool{width:100%;justify-content:center;padding:12px 10px;font-size:14px}
-#apForget{margin-left:auto;flex:0 0 auto;white-space:normal;max-width:42%}
+#apForget{margin-left:auto;white-space:normal;}
 #apBookSum{font-size:13px;font-weight:800;color:var(--text,#111);padding:0 0 2px}
 #apBookOut{margin-top:8px}
 #apBookBar{gap:6px}
-#apBookBar #apBook{flex:1 1 auto}
-#apBookBar #apCopySlip{flex:0 0 34%;width:auto;background:#2b2f3a;border-color:#2b2f3a;color:#fff;padding:12px 6px;font-size:13px}
+#apBookBar #apCopySlip{width:auto;background:#2b2f3a;border-color:#2b2f3a;color:#fff;}
 #apAllTbl .apTop td:first-child{box-shadow:inset 3px 0 0 #1f9d55}
 .apSectionTitle .apTool{padding:4px 10px;font-size:11px;margin-left:6px}
 #apBookBar .apTool{line-height:1.15}
