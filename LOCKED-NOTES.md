@@ -1371,3 +1371,117 @@ Before: I made a plain run accept changed locked code and the test stayed green 
 Now: The test sees it now: a plain run checks and never accepts.  
 Where: `tests/locked-inputs.test.mjs`  
 Behaviour test: `tests/locked-inputs.test.mjs`
+
+**#229 Audit issue 610: a remark and a name that is only printed count for nothing**  
+Before: The check "every test is started by GitHub" also accepts a test that is only named in a remark.  
+Now: The test sees it now: a remark and a name that is only printed count for nothing.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#230 Audit issue 634: a longer entry was sent once, at the known length, and opened**  
+Before: The PIN test passes when nothing was sent.  
+Now: The test sees it now: a longer entry was sent once, at the known length, and opened.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#231 Audit issue 1161: a remark and a name that is only printed count for nothing**  
+Before: The guard for the test list can be fooled by a comment.  
+Now: The test sees it now: a remark and a name that is only printed count for nothing.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#232 Audit issue 1165: a longer entry was sent once, at the known length, and opened**  
+Before: A test also passes when no PIN is sent.  
+Now: The test sees it now: a longer entry was sent once, at the known length, and opened.  
+Where: `tests/pin-own-page.test.mjs`  
+Behaviour test: `tests/pin-own-page.test.mjs`
+
+**#233 Audit issue 1288: a test that can not fail is refused**  
+Before: The guard for the test list accepts a test that can not fail.  
+Now: The test sees it now: a test that can not fail is refused.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#234 Audit issue 1316: a job or a step that is switched off, or that may fail, is refused**  
+Before: A guard would accept that all tests are switched off.  
+Now: The test sees it now: a job or a step that is switched off, or that may fail, is refused.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#235 Audit issue 1433: a loop counts only for the files it takes**  
+Before: A new kind of test file could be forgotten.  
+Now: The test sees it now: a loop counts only for the files it takes.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#236 Audit issue 1499: paths that are left out count for nothing**  
+Before: A guard for the test list misses one way.  
+Now: The test sees it now: paths that are left out count for nothing.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#237 Audit issue 1500: only .yml and .yaml are workflows**  
+Before: A guard counts files that are no workflow.  
+Now: The test sees it now: only .yml and .yaml are workflows.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#238 Audit issue 1738: a loop that only prints runs nothing**  
+Before: A loop that only prints the names would pass. High is too much: the workflows of today really run the tests. (Read, not run.)  
+Now: The test sees it now: a loop that only prints runs nothing.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#239 Audit issue 1739: a test in a folder below is seen, and no loop takes it**  
+Before: Tests in a subfolder are not seen. There is no such folder today. (Read, not run.)  
+Now: The test sees it now: a test in a folder below is seen, and no loop takes it.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#240 Audit issue 1820: a push to another branch starts nothing for main**  
+Before: The test does not look on which branch the workflow runs. All of today run on main. (Read, not run.)  
+Now: The test sees it now: a push to another branch starts nothing for main.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#241 Audit issue 1861: a workflow that only a clock starts does not count**  
+Before: It is enough that a test stands in any workflow, also one that never runs after a change. (Read, not run.)  
+Now: The test sees it now: a workflow that only a clock starts does not count.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#242 Audit issue 1927: a loop that skips a test on its next line does not start it**  
+Before: A "skip this one" on the next line is not seen. The workflows of today have no such line. (Read, not run.)  
+Now: The test sees it now: a loop that skips a test on its next line does not start it.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#243 Audit issue 1928: a workflow that only a tag starts does not count**  
+Before: A workflow that starts only on a tag counts as well. There is none today. (Read, not run.)  
+Now: The test sees it now: a workflow that only a tag starts does not count.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#244 Audit issue 1929: a longer name, or a name that is only printed, is no test that ran**  
+Before: A name inside an echo counts as a test that ran. (Read, not run.)  
+Now: The test sees it now: a longer name, or a name that is only printed, is no test that ran.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#245 Audit issue 2054: a test that ends in .cjs is seen too, another ending is refused**  
+Before: A file that ends in .test.cjs is not seen. There is none today. (Read, not run.)  
+Now: The test sees it now: a test that ends in .cjs is seen too, another ending is refused.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#246 Audit issue 2201: a text beside the workflows does not count**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: a text beside the workflows does not count.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`
+
+**#247 Audit issue 2425: a job or a step that is switched off, or that may fail, is refused**  
+Before: "Go on after an error" is not seen. No workflow of today uses it for the tests. (Read, not run.)  
+Now: The test sees it now: a job or a step that is switched off, or that may fail, is refused.  
+Where: `tests/run-guard.mjs`  
+Behaviour test: `tests/run-guard.mjs`

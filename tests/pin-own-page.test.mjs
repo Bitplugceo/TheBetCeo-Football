@@ -1,4 +1,5 @@
 /* LOCKED NOTE #36 (LOCKED #36): a complete and right PIN opens the engine by itself, also the first time on a device; the Unlock button stays. The real page, a made-up server. The same test in all six engines. */
+/* LOCKED NOTE #230 (LOCKED #230): issue 634, LOCKED NOTE #232 (LOCKED #232): issue 1165. Fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #216 (LOCKED #216): issue 803, LOCKED NOTE #217 (LOCKED #217): issue 937, LOCKED NOTE #220 (LOCKED #220): issue 1436, LOCKED NOTE #221 (LOCKED #221): issue 1764, LOCKED NOTE #222 (LOCKED #222): issue 1765, LOCKED NOTE #225 (LOCKED #225): issue 2060, LOCKED NOTE #226 (LOCKED #226): issue 2215. Fixed for good, see LOCKED-NOTES.md. */
 import http from "node:http"; import fs from "node:fs"; import path from "node:path"; import { createRequire } from "node:module"; import { fileURLToPath } from "node:url";
 const { chromium } = createRequire(import.meta.url)("playwright"), html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "index.html"), "utf8");
