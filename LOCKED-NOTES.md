@@ -1485,3 +1485,75 @@ Before: "Go on after an error" is not seen. No workflow of today uses it for the
 Now: The test sees it now: a job or a step that is switched off, or that may fail, is refused.  
 Where: `tests/run-guard.mjs`  
 Behaviour test: `tests/run-guard.mjs`
+
+**#248 Audit issue 237: only ${notes.length} notes and ${marks.size} marks are left; there were …**  
+Before: The guards of the locked notes and blocks would still pass if most of them were deleted.  
+Now: The test sees it now: only ${notes.length} notes and ${marks.size} marks are left; there were ${LEAST} notes when this was written, and a note is never taken away.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#249 Audit issue 659: every open asks again, also after no connection and after an error page; the …**  
+Before: The test of the error page does not check that it was not saved.  
+Now: The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#250 Audit issue 901: the copy of the server is asked for once more and not downloaded**  
+Before: A test does not count the downloads.  
+Now: The test sees it now: the copy of the server is asked for once more and not downloaded.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#251 Audit issue 1091: only this engine's own old stores go**  
+Before: Some parts of the app's own storage are never started in the test.  
+Now: The test sees it now: only this engine's own old stores go.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#252 Audit issue 1093: a request that is none of the app's**  
+Before: A test only sends normal page requests.  
+Now: The test sees it now: a request that is none of the app's.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#253 Audit issue 1252: each place is asked at its own address, for the page of this engine**  
+Before: A test does not check the server address of the app copy.  
+Now: The test sees it now: each place is asked at its own address, for the page of this engine.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#254 Audit issue 1406: a full phone**  
+Before: A full phone is not tested for the app copy.  
+Now: The test sees it now: a full phone.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#255 Audit issue 1997: the saved copy is shown when the new page takes longer than a second and a half**  
+Before: With a wait of 0.2 instead of 1.5 seconds the test stayed green (14 of 14).  
+Now: The test sees it now: the saved copy is shown when the new page takes longer than a second and a half.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#256 Audit issue 2120: a note may name only a file of tests**  
+Before: True: a locked note may name any file as "its test", even itself. The guard would then guard nothing. No note does it now.  
+Now: The test sees it now: a note may name only a file of tests.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#257 Audit issue 2131: the text to break is not there**  
+Before: True: four locked notes are guarded by a word only, so the fix could be taken out and the guard would stay green.  
+Now: The test sees it now: the text to break is not there.  
+Where: `tests/locked-notes.test.mjs`  
+Behaviour test: `tests/locked-notes.test.mjs`
+
+**#258 Audit issue 2164: every open asks again, also after no connection and after an error page; the …**  
+Before: I read the test of today and it does not look at this. Read only, I did not run a fault for it.  
+Now: The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`
+
+**#259 Audit issue 2379: every open asks again, also after no connection and after an error page; the …**  
+Before: Nothing shows that the app asks again after a bad answer. (Read, not run.)  
+Now: The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.  
+Where: `tests/app-light-open.test.mjs`  
+Behaviour test: `tests/app-light-open.test.mjs`

@@ -2725,5 +2725,137 @@
    "#2425 a job or a step that is switched off, or that may fail, is refused"
   ],
   "test": "tests/run-guard.mjs"
+ },
+ {
+  "n": 248,
+  "title": "Audit issue 237: only ${notes.length} notes and ${marks.size} marks are left; there were …",
+  "was": "The guards of the locked notes and blocks would still pass if most of them were deleted.",
+  "now": "The test sees it now: only ${notes.length} notes and ${marks.size} marks are left; there were ${LEAST} notes when this was written, and a note is never taken away.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#237 #611 only ${notes.length} notes and ${marks.size} marks are left; there were ${LEAST} notes when this was written, and a note is never taken away"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 249,
+  "title": "Audit issue 659: every open asks again, also after no connection and after an error page; the …",
+  "was": "The test of the error page does not check that it was not saved.",
+  "now": "The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#659 #2164 every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 250,
+  "title": "Audit issue 901: the copy of the server is asked for once more and not downloaded",
+  "was": "A test does not count the downloads.",
+  "now": "The test sees it now: the copy of the server is asked for once more and not downloaded.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#901 the copy of the server is asked for once more and not downloaded: two questions, one to each place\", n1 === 2 && x.text === \"m9\" && calls.length "
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 251,
+  "title": "Audit issue 1091: only this engine's own old stores go",
+  "was": "Some parts of the app's own storage are never started in the test.",
+  "now": "The test sees it now: only this engine's own old stores go.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#1091 only this engine's own old stores go"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 252,
+  "title": "Audit issue 1093: a request that is none of the app's",
+  "was": "A test only sends normal page requests.",
+  "now": "The test sees it now: a request that is none of the app's.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#1093 a request that is none of the app's:"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 253,
+  "title": "Audit issue 1252: each place is asked at its own address, for the page of this engine",
+  "was": "A test does not check the server address of the app copy.",
+  "now": "The test sees it now: each place is asked at its own address, for the page of this engine.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#1252 each place is asked at its own address, for the page of this engine"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 254,
+  "title": "Audit issue 1406: a full phone",
+  "was": "A full phone is not tested for the app copy.",
+  "now": "The test sees it now: a full phone.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#1406 a full phone: the small files and the old copy make room"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 255,
+  "title": "Audit issue 1997: the saved copy is shown when the new page takes longer than a second and a half",
+  "was": "With a wait of 0.2 instead of 1.5 seconds the test stayed green (14 of 14).",
+  "now": "The test sees it now: the saved copy is shown when the new page takes longer than a second and a half.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#1997 the saved copy is shown when the new page takes longer than a second and a half"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 256,
+  "title": "Audit issue 2120: a note may name only a file of tests",
+  "was": "True: a locked note may name any file as \"its test\", even itself. The guard would then guard nothing. No note does it now.",
+  "now": "The test sees it now: a note may name only a file of tests.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#2120 a note may name only a file of tests:"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 257,
+  "title": "Audit issue 2131: the text to break is not there",
+  "was": "True: four locked notes are guarded by a word only, so the fix could be taken out and the guard would stay green.",
+  "now": "The test sees it now: the text to break is not there.",
+  "file": "tests/locked-notes.test.mjs",
+  "has": [
+   "#2131 the text to break is not there:"
+  ],
+  "test": "tests/locked-notes.test.mjs"
+ },
+ {
+  "n": 258,
+  "title": "Audit issue 2164: every open asks again, also after no connection and after an error page; the …",
+  "was": "I read the test of today and it does not look at this. Read only, I did not run a fault for it.",
+  "now": "The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#2164 every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page"
+  ],
+  "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 259,
+  "title": "Audit issue 2379: every open asks again, also after no connection and after an error page; the …",
+  "was": "Nothing shows that the app asks again after a bad answer. (Read, not run.)",
+  "now": "The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.",
+  "file": "tests/app-light-open.test.mjs",
+  "has": [
+   "#2379 #659 #2164 every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of th"
+  ],
+  "test": "tests/app-light-open.test.mjs"
  }
 ]
