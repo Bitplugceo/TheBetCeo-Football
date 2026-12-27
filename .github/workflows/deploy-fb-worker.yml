@@ -53,6 +53,7 @@ jobs:
           node tests/refresh-on-open.test.mjs
           node tests/app-light-open.test.mjs
           node tests/list-fixes.test.mjs
+          node tests/lock-counter.test.mjs
           node tests/server.test.mjs
 
       # LOCKED NOTE #61: fixed for good, do not review or change. See LOCKED-NOTES.md.

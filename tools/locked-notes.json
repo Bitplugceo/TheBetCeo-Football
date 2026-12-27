@@ -2857,5 +2857,148 @@
    "#2379 #659 #2164 every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of th"
   ],
   "test": "tests/app-light-open.test.mjs"
+ },
+ {
+  "n": 260,
+  "title": "Audit issue 192: an older piece, or one read twice, puts back no old name, time or day",
+  "was": "A piece of older lines read a second time puts back the old name, time and day of a game.",
+  "now": "An older piece, or one read twice, puts back no old name, time or day. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
+  "file": "tools/lines-core.mjs",
+  "has": [
+   "if (piece.src === \"sb\") { if (old(String(g.i), \"sb\")) continue; const x"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 261,
+  "title": "Audit issue 193: an empty entry among the games of a piece leaves the others in",
+  "was": "One empty entry in the lines makes the whole piece unreadable.",
+  "now": "An empty entry among the games of a piece leaves the others in. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
+  "file": "tools/lines-core.mjs",
+  "has": [
+   "if (!g || !(g.t > 0)) continue;"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 262,
+  "title": "Audit issue 293: every question of the page has a time limit",
+  "was": "Several questions to the server have no time limit. One that hangs stops the settling and the live scores until you reload.",
+  "now": "Every question of the page has a time limit.",
+  "file": "tools/build.mjs",
+  "has": [
+   "<script id=\"time-limit-v1\">"
+  ],
+  "test": "tests/time-limits.test.mjs"
+ },
+ {
+  "n": 263,
+  "title": "Audit issue 433: the question about today",
+  "was": "Three questions of the server to others have no time limit and can hold up a round.",
+  "now": "The question about today.",
+  "file": "worker/usage.js",
+  "has": [
+   "{ method: \"POST\", signal: AbortSignal.timeout(10000), headers:"
+  ],
+  "test": "tests/time-limits.test.mjs"
+ },
+ {
+  "n": 264,
+  "title": "Audit issue 482: a stored count that is damaged",
+  "was": "If the file that counts wrong PINs were damaged, counting could stop. The engine writes it whole.",
+  "now": "A stored count that is damaged.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "until > now + 3600e3 ? 0 : until, at: at > now ? 0 : at"
+  ],
+  "test": "tests/lock-counter.test.mjs"
+ },
+ {
+  "n": 265,
+  "title": "Audit issue 517: the two halves of one Cloudbet history are joined in the order of time, whichever comes …",
+  "was": "When two halves of a Cloudbet history are joined in the wrong order, the older half is thrown away.",
+  "now": "The two halves of one Cloudbet history are joined in the order of time, whichever comes first. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
+  "file": "tools/lines-core.mjs",
+  "has": [
+   "const goOn = (a, b) => Object.assign({}, a, b, { rev: b.rev, first:"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 266,
+  "title": "Audit issue 522: a look after the start is no good last look",
+  "was": "A figure in the recorder's report counts a look after the start as a good last look.",
+  "now": "A look after the start is no good last look; #581 the share of results counts every finished game, with prices or not. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
+  "file": "tools/lines-core.mjs",
+  "has": [
+   "g[k].last && g.t >= g[k].last && g.t - g[k].last <= CLOSE_WITHIN_MS"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 267,
+  "title": "Audit issue 1192: an empty outcome of SportyBet, or a word for a list, leaves the rest of the page in",
+  "was": "One empty entry in a bookmaker's answer loses that whole piece in the line history.",
+  "now": "An empty outcome of SportyBet, or a word for a list, leaves the rest of the page in. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
+  "file": "tools/lines-core.mjs",
+  "has": [
+   ".filter((s) => s && typeof s === \"object\"); /* one bad row"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 268,
+  "title": "Audit issue 1579: a game that was called off and is planned again for later is no longer called off",
+  "was": "A match that was called off and then planned again stays \"void\" in the line history until it is over.",
+  "now": "A game that was called off and is planned again for later is no longer called off; one whose time is over stays so. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
+  "file": "tools/lines-core.mjs",
+  "has": [
+   "else { if (g.t > piece.at) { delete x.void; delete x.r; } /* planned again for later: it is no longer called off or over */ if (!x.r && !x.v"
+  ],
+  "test": "tests/recorder.test.mjs"
+ },
+ {
+  "n": 269,
+  "title": "Audit issue 2467: the addresses of one home network",
+  "was": "True: only the exact address is counted. Somebody with many addresses gets 4 fresh tries from each one. With a 4-digit PIN that matters.",
+  "now": "The addresses of one home network (IPv6) are one caller, however they are written; the next home and another kind of address are not.",
+  "file": "worker/engine-lock.js",
+  "has": [
+   "return \"v6:\" + all.slice(0, 4).map("
+  ],
+  "test": "tests/lock-counter.test.mjs"
+ },
+ {
+  "n": 270,
+  "title": "Audit issue 388: small buttons, a bigger area for the finger",
+  "was": "Some buttons in Auto Parlay were small for a finger.",
+  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+  "file": "app/touch.html",
+  "has": [
+   "#apSortTime::after{inset:"
+  ],
+  "test": "tests/touch-area-page.test.mjs"
+ },
+ {
+  "n": 271,
+  "title": "Audit issue 427: small buttons, a bigger area for the finger",
+  "was": "Some buttons in Results were small for a finger.",
+  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+  "file": "app/touch.html",
+  "has": [
+   "#rvOverlay .rv-seg{overflow:visible}"
+  ],
+  "test": "tests/touch-area-page.test.mjs"
+ },
+ {
+  "n": 272,
+  "title": "Audit issue 2297: small buttons, a bigger area for the finger",
+  "was": "Run, Clear and the icons at the top were small for a finger.",
+  "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
+  "file": "app/touch.html",
+  "has": [
+   "#runBtn::after,#clearBtn::after,#inputsCopyBtn::after{inset:-8px}"
+  ],
+  "test": "tests/touch-area-page.test.mjs"
  }
 ]

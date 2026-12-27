@@ -1557,3 +1557,81 @@ Before: Nothing shows that the app asks again after a bad answer. (Read, not run
 Now: The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.  
 Where: `tests/app-light-open.test.mjs`  
 Behaviour test: `tests/app-light-open.test.mjs`
+
+**#260 Audit issue 192: an older piece, or one read twice, puts back no old name, time or day**  
+Before: A piece of older lines read a second time puts back the old name, time and day of a game.  
+Now: An older piece, or one read twice, puts back no old name, time or day. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.  
+Where: `tools/lines-core.mjs`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#261 Audit issue 193: an empty entry among the games of a piece leaves the others in**  
+Before: One empty entry in the lines makes the whole piece unreadable.  
+Now: An empty entry among the games of a piece leaves the others in. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.  
+Where: `tools/lines-core.mjs`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#262 Audit issue 293: every question of the page has a time limit**  
+Before: Several questions to the server have no time limit. One that hangs stops the settling and the live scores until you reload.  
+Now: Every question of the page has a time limit.  
+Where: `tools/build.mjs`  
+Behaviour test: `tests/time-limits.test.mjs`
+
+**#263 Audit issue 433: the question about today**  
+Before: Three questions of the server to others have no time limit and can hold up a round.  
+Now: The question about today.  
+Where: `worker/usage.js`  
+Behaviour test: `tests/time-limits.test.mjs`
+
+**#264 Audit issue 482: a stored count that is damaged**  
+Before: If the file that counts wrong PINs were damaged, counting could stop. The engine writes it whole.  
+Now: A stored count that is damaged.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/lock-counter.test.mjs`
+
+**#265 Audit issue 517: the two halves of one Cloudbet history are joined in the order of time, whichever comes …**  
+Before: When two halves of a Cloudbet history are joined in the wrong order, the older half is thrown away.  
+Now: The two halves of one Cloudbet history are joined in the order of time, whichever comes first. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.  
+Where: `tools/lines-core.mjs`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#266 Audit issue 522: a look after the start is no good last look**  
+Before: A figure in the recorder's report counts a look after the start as a good last look.  
+Now: A look after the start is no good last look; #581 the share of results counts every finished game, with prices or not. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.  
+Where: `tools/lines-core.mjs`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#267 Audit issue 1192: an empty outcome of SportyBet, or a word for a list, leaves the rest of the page in**  
+Before: One empty entry in a bookmaker's answer loses that whole piece in the line history.  
+Now: An empty outcome of SportyBet, or a word for a list, leaves the rest of the page in. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.  
+Where: `tools/lines-core.mjs`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#268 Audit issue 1579: a game that was called off and is planned again for later is no longer called off**  
+Before: A match that was called off and then planned again stays "void" in the line history until it is over.  
+Now: A game that was called off and is planned again for later is no longer called off; one whose time is over stays so. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.  
+Where: `tools/lines-core.mjs`  
+Behaviour test: `tests/recorder.test.mjs`
+
+**#269 Audit issue 2467: the addresses of one home network**  
+Before: True: only the exact address is counted. Somebody with many addresses gets 4 fresh tries from each one. With a 4-digit PIN that matters.  
+Now: The addresses of one home network (IPv6) are one caller, however they are written; the next home and another kind of address are not.  
+Where: `worker/engine-lock.js`  
+Behaviour test: `tests/lock-counter.test.mjs`
+
+**#270 Audit issue 388: small buttons, a bigger area for the finger**  
+Before: Some buttons in Auto Parlay were small for a finger.  
+Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
+Where: `app/touch.html`  
+Behaviour test: `tests/touch-area-page.test.mjs`
+
+**#271 Audit issue 427: small buttons, a bigger area for the finger**  
+Before: Some buttons in Results were small for a finger.  
+Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
+Where: `app/touch.html`  
+Behaviour test: `tests/touch-area-page.test.mjs`
+
+**#272 Audit issue 2297: small buttons, a bigger area for the finger**  
+Before: Run, Clear and the icons at the top were small for a finger.  
+Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
+Where: `app/touch.html`  
+Behaviour test: `tests/touch-area-page.test.mjs`
