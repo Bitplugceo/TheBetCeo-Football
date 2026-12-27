@@ -3000,5 +3000,38 @@
    "#runBtn::after,#clearBtn::after,#inputsCopyBtn::after{inset:-8px}"
   ],
   "test": "tests/touch-area-page.test.mjs"
+ },
+ {
+  "n": 273,
+  "title": "A tap on the league that is already chosen loads its games once more",
+  "was": "A tap on the chosen league did nothing, so a list that had not loaded could not be asked for again. In basketball a load could also be dropped without a word when the page was wiped right after the tap.",
+  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". Every tap on a league loads its games. In basketball the load is kept as long as that league is still chosen.",
+  "file": "app/screens.js",
+  "has": [
+   "if (d.dataset.v || sel.value !== d.dataset.v) {"
+  ],
+  "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 274,
+  "title": "The list \"Games used\" under the boxes",
+  "was": "The boxes held scores only: not against whom, when, that overtime was left out, or which meetings were left out and why.",
+  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).",
+  "file": "app/app.js",
+  "has": [
+   "G.show($(\"h2hSection\"),"
+  ],
+  "test": "tests/page.test.mjs"
+ },
+ {
+  "n": 275,
+  "title": "No cell shows the word \"NaN\"",
+  "was": "Beside NO PLAY stood the word \"NaN\".",
+  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.",
+  "file": "shared/table-view.js",
+  "has": [
+   "var NONE = \"—\""
+  ],
+  "test": "tests/page.test.mjs"
  }
 ]

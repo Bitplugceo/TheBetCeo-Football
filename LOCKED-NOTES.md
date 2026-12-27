@@ -1635,3 +1635,21 @@ Before: Run, Clear and the icons at the top were small for a finger.
 Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
 Where: `app/touch.html`  
 Behaviour test: `tests/touch-area-page.test.mjs`
+
+**#273 A tap on the league that is already chosen loads its games once more**  
+Before: A tap on the chosen league did nothing, so a list that had not loaded could not be asked for again. In basketball a load could also be dropped without a word when the page was wiped right after the tap.  
+Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". Every tap on a league loads its games. In basketball the load is kept as long as that league is still chosen.  
+Where: `app/screens.js`  
+Behaviour test: `tests/page.test.mjs`
+
+**#274 The list "Games used" under the boxes**  
+Before: The boxes held scores only: not against whom, when, that overtime was left out, or which meetings were left out and why.  
+Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).  
+Where: `app/app.js`  
+Behaviour test: `tests/page.test.mjs`
+
+**#275 No cell shows the word "NaN"**  
+Before: Beside NO PLAY stood the word "NaN".  
+Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.  
+Where: `shared/table-view.js`  
+Behaviour test: `tests/page.test.mjs`

@@ -57,6 +57,9 @@ jobs:
         with: { node-version: 22 }
       - name: Install a headless browser
         run: npm i --no-save --no-package-lock playwright@1.66.1 && npx playwright install --with-deps chromium
+      - name: The rules behind the list of used games
+        if: ${{ !cancelled() }}
+        run: node tests/games-used.test.mjs
       - name: The app
         if: ${{ !cancelled() }}
         run: node tests/page.test.mjs
