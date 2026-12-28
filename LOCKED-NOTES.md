@@ -1659,3 +1659,9 @@ Before: The learner changed live settings after a historical test, and small foo
 Now: A learner idea is frozen and tests in shadow beside the live engine, changing no pick shown until 400 forward games prove it; Brain shadow and Watchdog sections stand on the Learning page like basketball, Home and game loading unchanged, draw and correct score only. Football only: other engines already have their brain; football has no Auto Parlay.  
 Where: `tools/learn-core.mjs`  
 Behaviour test: `tests/engine.test.mjs`
+
+**#277 Football UI parity cross-check**  
+Before: Football UI missed basketball surfaces: live theme, header warning count, shadow grade, tracker save-failure honesty, AP grade/rank/slip tools, info overlay, watchdog/health/report/edge depth  
+Now: Football UI matches basketball except Home and game loading; draw and correct score only, no odds shown, no Auto Parlay, shadow picks make no code  
+Where: `app/app.js`  
+Behaviour test: `tests/ui-parity-b.test.mjs`

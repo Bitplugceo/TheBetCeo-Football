@@ -48,6 +48,7 @@
     return out;
   }
   var mine = { rows: {}, del: {}, out: {} }; try { mine = cleanStored(JSON.parse(localStorage.getItem(PICKS) || "{}")); } catch (_e) { /* an unreadable copy: the server has them */ }
+  /* LOCKED NOTE #277: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   var saveBad = false, saveFailCount = 0;
   function save() {
     var old = Date.now() - 60 * DAY; ["rows", "del"].forEach(function (k) { Object.keys(mine[k] || {}).forEach(function (s) { if (!mine[k][s] || !(mine[k][s].t > old)) delete mine[k][s]; }); });

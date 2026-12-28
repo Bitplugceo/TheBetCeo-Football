@@ -73,3 +73,15 @@ jobs:
       - name: The PIN opens the engine by itself
         if: ${{ !cancelled() }}
         run: node tests/pin-own-page.test.mjs
+      - name: "ui-parity-a.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/ui-parity-a.test.mjs
+      - name: "Football UI parity cross-check"
+        if: ${{ !cancelled() }}
+        run: node tests/ui-parity-b.test.mjs
+      - name: "ui-parity-c.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/ui-parity-c.test.mjs
+      - name: "ui-parity-d.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/ui-parity-d.test.mjs

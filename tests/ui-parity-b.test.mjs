@@ -1,3 +1,4 @@
+/* LOCKED NOTE #277 (LOCKED #277): fixed for good, see LOCKED-NOTES.md. */
 /* Builder B football UI parity: draw + correct score only, no odds shown, no Auto Parlay.
    Source assertions for wiring + unit extraction of the pure helpers in app/app.js.
    Run: node tests/ui-parity-b.test.mjs */

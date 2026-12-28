@@ -3044,5 +3044,16 @@
    "  /* Brain shadow: a frozen candidate changes no live pick. Only games after the freeze judge it. */"
   ],
   "test": "tests/engine.test.mjs"
+ },
+ {
+  "n": 277,
+  "title": "Football UI parity cross-check",
+  "was": "Football UI missed basketball surfaces: live theme, header warning count, shadow grade, tracker save-failure honesty, AP grade/rank/slip tools, info overlay, watchdog/health/report/edge depth",
+  "now": "Football UI matches basketball except Home and game loading; draw and correct score only, no odds shown, no Auto Parlay, shadow picks make no code",
+  "file": "app/app.js",
+  "has": [
+   "  var saveBad = false, saveFailCount = 0;"
+  ],
+  "test": "tests/ui-parity-b.test.mjs"
  }
 ]
