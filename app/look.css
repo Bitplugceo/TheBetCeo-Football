@@ -1950,16 +1950,15 @@ text-align:center;vertical-align:middle;
 border:1px solid var(--panel-border,#e0e0e0);
 word-break:break-word;line-height:1.25;
 }
-:is(#apAllTbl,#apSpecTbl) th:nth-child(1),:is(#apAllTbl,#apSpecTbl) td:nth-child(1){width:11%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(2),:is(#apAllTbl,#apSpecTbl) td:nth-child(2){width:12%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(3),:is(#apAllTbl,#apSpecTbl) td:nth-child(3){width:18%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(4),:is(#apAllTbl,#apSpecTbl) td:nth-child(4){width:14%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(5),:is(#apAllTbl,#apSpecTbl) td:nth-child(5){width:9%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(6),:is(#apAllTbl,#apSpecTbl) td:nth-child(6){width:12%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(7),:is(#apAllTbl,#apSpecTbl) td:nth-child(7){width:10%}
-:is(#apAllTbl,#apSpecTbl) th:nth-child(8),:is(#apAllTbl,#apSpecTbl) td:nth-child(8){width:10%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(1),:is(#apAllTbl,#apSpecTbl) td:nth-child(1){width:12%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(2),:is(#apAllTbl,#apSpecTbl) td:nth-child(2){width:20%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(3),:is(#apAllTbl,#apSpecTbl) td:nth-child(3){width:25%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(4),:is(#apAllTbl,#apSpecTbl) td:nth-child(4){width:13%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(5),:is(#apAllTbl,#apSpecTbl) td:nth-child(5){width:12%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(6),:is(#apAllTbl,#apSpecTbl) td:nth-child(6){width:9%}
+:is(#apAllTbl,#apSpecTbl) th:nth-child(7),:is(#apAllTbl,#apSpecTbl) td:nth-child(7){width:9%}
 :is(#apAllTbl,#apSpecTbl) td:nth-child(3){font-weight:800;text-transform:uppercase}
-:is(#apAllTbl,#apSpecTbl) td:nth-child(6){font-weight:900}
+:is(#apAllTbl,#apSpecTbl) td:nth-child(5){font-weight:900}
 body.dark-mode :is(#apAllTbl,#apSpecTbl) td,
 html.dark-mode :is(#apAllTbl,#apSpecTbl) td{
 background:#161616;color:#f2f2f2;border-color:#2a2a2a;
@@ -2104,3 +2103,7 @@ display:none;cursor:pointer;
 .bbom .tag { display:inline-block;background:#192536;color:#d9e3ef;border:1px solid #39485d;padding:2px 6px;font-size:10px;font-weight:900;white-space:nowrap;align-self:flex-start }
 .bbom .tag.OFF, .bbom .tag.LOW { background:#192536;color:#b7c6d8;border-color:#39485d }
 .bbom .tag.HIGH { background:#351c25;color:#ffabb1;border-color:#7a3541 }
+@media (max-width:440px){#apToolbar{gap:6px;padding:10px 8px}#apToolbar .apTool{padding:8px 8px}#apToolbar .apLegsBox button{width:28px}}
+@media (max-width:380px){#apToolbar .apTool{padding:7px 6px;font-size:11px;gap:4px}#apToolbar{gap:5px}}
+@media(max-width:420px){.bbom .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#bbLearnGlance .bbg-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.bbom .hero{padding:14px 34px 14px 12px}.bbom h2{font-size:20px}.bbom .k{padding:10px}.bbom .sec-summary{padding:11px 36px 11px 10px}.bbom .sec-summary .sec-title{font-size:14px}.bbom .sec-body{padding:4px 10px 10px}.bbom .row{gap:7px}.bbom .row>span:last-child{max-width:54%}}
+@media (prefers-reduced-motion: reduce) { .debug-critical, body.engine-alert .app-header, body.engine-alert .section, body.engine-alert .table-wrap, body.engine-alert .actions { animation: none !important; } }
