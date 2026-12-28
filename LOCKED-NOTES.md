@@ -1653,3 +1653,9 @@ Before: Beside NO PLAY stood the word "NaN".
 Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.  
 Where: `shared/table-view.js`  
 Behaviour test: `tests/page.test.mjs`
+
+**#276 Football brain shadow and basketball UI parity**  
+Before: The learner changed live settings after a historical test, and small football screens differed from basketball.  
+Now: A learner idea is frozen and tests in shadow beside the live engine, changing no pick shown until 400 forward games prove it; Brain shadow and Watchdog sections stand on the Learning page like basketball, Home and game loading unchanged, draw and correct score only. Football only: other engines already have their brain; football has no Auto Parlay.  
+Where: `tools/learn-core.mjs`  
+Behaviour test: `tests/engine.test.mjs`

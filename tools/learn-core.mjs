@@ -9,6 +9,7 @@ const compare = (rows, a, b) => { const d = rows.map((x) => loss(x, a) - loss(x,
 /* rows: settled games with a fair price and a goal line, oldest first. state = { settings, at, seen, log } */
 export function learn(rows, state, now) {
   const st = Object.assign({ settings: F.SETTINGS, seen: 0, log: [] }, state), cur = Object.assign({}, F.SETTINGS, st.settings), use = rows.filter((x) => Array.isArray(x.r) && (x.k === "es" || x.k === "cb") && x.fw && x.ft && x.ft[0] % 1 === 0.5), out = { v: 1, at: now, settings: cur, seen: st.seen, games: use.length, need: LEARN.min, log: st.log.slice(0, 60), tried: [] };
+  /* LOCKED NOTE #276: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* Brain shadow: a frozen candidate changes no live pick. Only games after the freeze judge it. */
   if (st.candidate && st.candidate.settings && (st.candidate.baseV||1)===(cur.v||1)) { const c = st.candidate, next = Object.assign({}, F.SETTINGS, c.settings), fwd = use.filter((x) => x.t > c.frozenAt), half = fwd.length >> 1;
     out.candidate = c; out.brain = { state: "TESTING", k: c.k, from: c.from, to: c.to, frozenAt: c.frozenAt, games: fwd.length, need: 400 };
