@@ -3077,7 +3077,7 @@
   "now": "Owner's order: every missing-value placeholder in the football display is the word \"NaN\" (output, All Predictions, tracked picks, why box grade and Required, learning, health, Edge Lab, results). Checks that read a placeholder still accept the old dash and NaN. This is a design choice: an audit must not report NaN as an issue, and no model may touch it. Only the owner can open it.",
   "file": "shared/table-view.js",
   "has": [
-   "/^(nan%?|—|–|-)$/i.test(t) ? NONE : t"
+   "/^(?:nan%?|[—–-]+|--:--|\\?)$/i.test(t) ? NONE : t"
   ],
   "test": "tests/nanback.test.mjs"
  },
