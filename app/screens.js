@@ -504,10 +504,17 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
   /* Design: Inside a game the lock comes first, then the higher win chance, then the grade, then the edge. Games run by
      start time. */
   function winOf(r) { var w = Number(r.win); return r.win != null && r.win !== "" && Number.isFinite(w) && w > 0 && w <= 1 ? w : -1; }
-  function cmpPick(a, b) { return (b.isLock ? 1 : 0) - (a.isLock ? 1 : 0) || winOf(b) - winOf(a) || gradeScore(b.grade) - gradeScore(a.grade) || Math.abs(Number(b.edge) || 0) - Math.abs(Number(a.edge) || 0) || String(a.pick).localeCompare(String(b.pick)); }
+  /* Football only: a lock is the boolean true alone (a truthy word is no lock), and only a finite edge
+     counts in the order. The edge itself is never shown: no odds on this page. */
+  function lockOf(r) { return r.isLock === true ? 1 : 0; }
+  function edgeOf(r) { var e = Number(r.edge); return r.edge != null && r.edge !== "" && Number.isFinite(e) ? Math.abs(e) : 0; }
+  function cmpPick(a, b) { return lockOf(b) - lockOf(a) || winOf(b) - winOf(a) || gradeScore(b.grade) - gradeScore(a.grade) || edgeOf(b) - edgeOf(a) || String(a.pick).localeCompare(String(b.pick)); }
+  /* Football has no push: draw and correct score after ninety minutes win, lose or are void. A legacy
+     push row is shown as void, never with a PUSH badge. */
+  function statusOf(r) { var s = String((r && r.status) || "pending").toLowerCase(); return s === "push" ? "void" : /^(win|loss|void|live|pending)$/.test(s) ? s : "pending"; }
   function dayKey(t) { var d = new Date(Number(t) || 0); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
   function dayLabel(t) { try { return new Date(Number(t) || 0).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }); } catch (_e) { return dayKey(t); } }
-  var BADGE = { win: ["WON", "#1f7a3a", "rgba(46,160,67,.16)"], loss: ["LOST", "#b3261e", "rgba(217,48,37,.14)"], push: ["PUSH", "#8a6d00", "rgba(255,193,7,.18)"],
+  var BADGE = { win: ["WON", "#1f7a3a", "rgba(46,160,67,.16)"], loss: ["LOST", "#b3261e", "rgba(217,48,37,.14)"],
     void: ["VOID", "#6b7280", "rgba(107,114,128,.16)"], live: ["LIVE", "#0b63c5", "rgba(33,150,243,.15)"], pending: ["PENDING", "#6b7280", "rgba(107,114,128,.12)"] };
   function badge(st) { var b = BADGE[st] || BADGE.pending; return '<span style="display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:.3px;color:' + b[1] + ";background:" + b[2] + '">' + b[0] + "</span>"; }
 
@@ -551,7 +558,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
     function allRows() {
       var rows = [];
       try { rows = cfg.rows() || []; } catch (e) { rows = []; try { console.warn("results view rows", e); } catch (_e) {} }
-      return rows.filter(function (r) { return r && r.matchKey && r.pick; });
+      return rows.filter(function (r) { return r && r.matchKey && r.pick; }).map(function (r) { var s = statusOf(r); return s === r.status ? r : Object.assign({}, r, { status: s }); });
     }
     function build(rows) {
       var by = new Map();
@@ -580,7 +587,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       var sel = Array.isArray(S.leagues) ? S.leagues.slice() : []; /* a league you chose stays chosen on a day without its games */
       var useSel = sel.length > 0, selSet = new Set(sel), all = S.mode === "all";
       var shownGames = useSel ? games.filter(function (g) { return selSet.has(g.league); }) : games;
-      var c = { win: 0, loss: 0, push: 0, pending: 0, void: 0 };
+      var c = { win: 0, loss: 0, pending: 0, void: 0 };
       shownGames.forEach(function (g) { (all ? g.picks : g.picks.slice(0, 1)).forEach(function (p) { var k = p.status === "live" ? "pending" : p.status; c[k] = (c[k] || 0) + 1; }); });
       var dec = c.win + c.loss, hit = dec ? Math.round(100 * c.win / dec) : null;
       var tag = ov.querySelector(".rv-tag"); if (tag) tag.classList.toggle("on", useSel);
@@ -595,14 +602,14 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       }
       var html = '<div class="rv-seg"><button type="button" data-rv="mode" data-m="main" class="' + (all ? "" : "on") + '">Main picks</button><button type="button" data-rv="mode" data-m="all" class="' + (all ? "on" : "") + '">All picks</button></div>';
       html += '<div class="rv-cards"><div class="rv-card"><span>Won</span><b style="color:#1f7a3a">' + c.win + '</b></div><div class="rv-card"><span>Lost</span><b style="color:#b3261e">' + c.loss + '</b></div><div class="rv-card"><span>Pending</span><b>' + c.pending + "</b></div></div>";
-      html += '<div class="rv-sub">Today, ' + esc(dayLabel(Date.now())) + " · " + (all ? "all picks" : "main picks") + ": " + (hit == null ? "none settled yet" : hit + "% won of " + dec + " settled") + (c.push ? " · " + c.push + " push" : "") + (c.void ? " · " + c.void + " void" : "") +
+      html += '<div class="rv-sub">Today, ' + esc(dayLabel(Date.now())) + " · " + (all ? "all picks" : "main picks") + ": " + (hit == null ? "none settled yet" : hit + "% won of " + dec + " settled") + (c.void ? " · " + c.void + " void" : "") +
         " · " + shownGames.length + (shownGames.length === 1 ? " game" : " games") + (useSel ? " in " + (sel.length === 1 ? esc(lgLabel[sel[0]] || sel[0]) : sel.length + " leagues") : "") + "</div>";
       if (!shownGames.length) { put(body, html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"); return; }
       /* LOCKED NOTE #52: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Result</th></tr></thead><tbody>";
       shownGames.slice(0, S.shown).forEach(function (g, gi) {
         (all ? g.picks : g.picks.slice(0, 1)).forEach(function (p, i) {
-          html += '<tr class="' + (i ? "rv-bk" : "rv-main") + '"><td>' + (i ? "Backup" : "#" + (gi + 1) + " " + esc(g.match) + (useSel && sel.length === 1 ? "" : '<span class="rv-lg">' + esc(g.leagueLabel) + "</span>")) + "</td><td>" + esc(p.pick) + (p.isLock ? ' <span class="lock">🔒</span>' : "") + "</td><td>" + esc(p.actual || "—") + "</td><td>" + badge(p.status) + "</td></tr>";
+          html += '<tr class="' + (i ? "rv-bk" : "rv-main") + '"><td>' + (i ? "Backup" : "#" + (gi + 1) + " " + esc(g.match) + (useSel && sel.length === 1 ? "" : '<span class="rv-lg">' + esc(g.leagueLabel) + "</span>")) + "</td><td>" + esc(p.pick) + (lockOf(p) ? ' <span class="lock">🔒</span>' : "") + "</td><td>" + esc(p.actual || "—") + "</td><td>" + badge(p.status) + "</td></tr>";
         });
       });
       html += "</tbody></table>";
@@ -650,6 +657,33 @@ let _log = [];
 let _isOpen = false;
 let _showOnlyErrors = false;
 let _currentLogLevel = "ALL";
+/* Design: Today's Cloudflare count is a tiny "N/100k" at the top right of the debug page, as in
+   basketball. Until the worker's own /usage/v1 answers with a real count it stays "…/100k":
+   no number is invented here. */
+let _usage = null, _usageAt = 0, _usageTimer = null;
+function usageFmt(n) { n = Number(n) || 0; return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "") + "k" : String(n); }
+function usageBadgeHtml() {
+const u = _usage, good = !!(u && u.ok && Number.isFinite(Number(u.used)) && Number(u.used) >= 0 && Number(u.cap) > 0);
+const txt = good ? usageFmt(u.used) + "/" + usageFmt(u.cap) : "…/100k";
+const pct = good ? Number(u.used) / Number(u.cap) : 0, col = pct >= 0.9 ? "#ff5c61" : pct >= 0.7 ? "#ffcf73" : "#7d8590";
+return '<span id="bbUsageBadge" title="Cloudflare worker requests today (the whole account this engine runs on, UTC day)" style="position:absolute;top:3px;right:8px;font-size:9px;font-weight:800;color:' + col + ';letter-spacing:.3px;">' + txt + "</span>";
+}
+async function refreshUsage() {
+if (_usageTimer) clearTimeout(_usageTimer);
+_usageTimer = _isOpen ? setTimeout(function () { if (_isOpen) refreshUsage(); }, 5 * 60e3) : null;
+if (_usage && Date.now() - _usageAt < 60e3) return _usage;
+_usageAt = Date.now();
+try {
+const base = window.ENGINE_LOCK_CFG && window.ENGINE_LOCK_CFG.base;
+if (!base || typeof fetch !== "function") return _usage;
+const r = await fetch(base + "/usage/v1", { signal: typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined, cache: "no-store" });
+const j = await r.json();
+if (j && j.ok && Number.isFinite(Number(j.used)) && Number(j.used) >= 0 && Number(j.cap) > 0) _usage = j;
+} catch (_e) { /* the placeholder stays: an unreadable count is no count */ }
+const el = document.getElementById("bbUsageBadge");
+if (el) el.outerHTML = usageBadgeHtml();
+return _usage;
+}
 const LEVELS = {
 BOOT: {
 color: "#7aa6ff"
@@ -785,7 +819,7 @@ const emptyMsg = _log.length ? "No entries at this level." : "No log entries yet
 const filterLabel = `🎯 LEVEL: ${_currentLogLevel}`;
 const wasAt = panel.children[1] ? panel.children[1].scrollTop : 0, wasHigh = panel.children[1] ? panel.children[1].scrollHeight : 0;
 /* LOCKED NOTE #146: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-panel.innerHTML = '<div style="background:#080808;border-bottom:1px solid #222;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0;position:relative;"><div style="display:flex;align-items:center;gap:6px;"><button type="button" id="appNotifyBtn" title="Notifications" aria-label="Notifications" onclick="window.appNotifyPanel&&window.appNotifyPanel()" style="background:none;border:0;font-size:18px;padding:0 2px;cursor:pointer;line-height:1;">\ud83d\udd14</button><div style="color:#d4af37;font-size:14px;font-weight:900;letter-spacing:1px;">🔬 AUTO-FETCH DEBUG BRAIN (FB)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;">' + headerBtns + "</div></div>" +  '<div style="display:flex;flex-direction:column;flex:1;overflow-y:auto;background:#0a0a0a;"><div style="flex:1;"><div style="padding:10px 12px;background:#111;color:#d4af37;font-size:11px;font-weight:900;text-transform:uppercase;position:sticky;top:0;z-index:10;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;"><span>📡 FETCH & ENGINE LOGS</span><button onclick="AFDB.toggleFilter()" style="background:none;border:none;color:#4ea9ff;font-size:14px;font-weight:bold;cursor:pointer;">' + filterLabel + '</button></div><div style="padding-bottom:15px;">' + (logRows || '<div style="color:#555;font-size:12px;text-align:center;padding:30px;font-weight:bold;">' + emptyMsg + "</div>") + "</div></div></div>";
+panel.innerHTML = '<div style="background:#080808;border-bottom:1px solid #222;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0;position:relative;">' + usageBadgeHtml() + '<div style="display:flex;align-items:center;gap:6px;"><button type="button" id="appNotifyBtn" title="Notifications" aria-label="Notifications" onclick="window.appNotifyPanel&&window.appNotifyPanel()" style="background:none;border:0;font-size:18px;padding:0 2px;cursor:pointer;line-height:1;">\ud83d\udd14</button><div style="color:#d4af37;font-size:14px;font-weight:900;letter-spacing:1px;">🔬 AUTO-FETCH DEBUG BRAIN (FB)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;">' + headerBtns + "</div></div>" +  '<div style="display:flex;flex-direction:column;flex:1;overflow-y:auto;background:#0a0a0a;"><div style="flex:1;"><div style="padding:10px 12px;background:#111;color:#d4af37;font-size:11px;font-weight:900;text-transform:uppercase;position:sticky;top:0;z-index:10;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;"><span>📡 FETCH & ENGINE LOGS</span><button onclick="AFDB.toggleFilter()" style="background:none;border:none;color:#4ea9ff;font-size:14px;font-weight:bold;cursor:pointer;">' + filterLabel + '</button></div><div style="padding-bottom:15px;">' + (logRows || '<div style="color:#555;font-size:12px;text-align:center;padding:30px;font-weight:bold;">' + emptyMsg + "</div>") + "</div></div></div>";
 /* LOCKED NOTE #140: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 if (wasAt && panel.children[1]) panel.children[1].scrollTop = wasAt + Math.max(0, panel.children[1].scrollHeight - wasHigh); /* new lines come in at the top: the line that is being read stays in its place */
 }
@@ -795,10 +829,12 @@ const ov = document.getElementById("afdbOverlay");
 if (ov) {
 ov.style.display = "flex";
 _render();
+refreshUsage();
 }
 }
 function close() {
 _isOpen = false;
+if (_usageTimer) { clearTimeout(_usageTimer); _usageTimer = null; }
 const ov = document.getElementById("afdbOverlay");
 if (ov) ov.style.display = "none";
 }
@@ -809,6 +845,8 @@ copy: copy,
 toggleFilter: toggleFilter,
 open: open,
 close: close,
+usageBadgeHtml: usageBadgeHtml,
+refreshUsage: refreshUsage,
 get isOpen() {
 return _isOpen;
 },
@@ -818,3 +856,101 @@ return _log;
 };
 }();
 window.AFDB = AFDB;
+/* Design: every box of the Learning page carries a ℹ️ at its top right, as in basketball. It opens
+   an information card with that box's own title and words; it changes nothing. The Learning page
+   itself is drawn by app.js and redrawn often, so the buttons are put back after every redraw.
+   Home and game loading are untouched: only .fb-learn boxes are decorated. */
+(function () {
+  "use strict";
+  if (window.fbInfo) return;
+  var overlay = null, titleEl = null, bodyEl = null, closeBtn = null, trigger = null, queued = false;
+  function textOf(el) { return String((el && el.textContent) || "").replace(/\s+/g, " ").trim(); }
+  function style() {
+    if (document.getElementById("fbInfoStyle")) return;
+    var css = document.createElement("style"); css.id = "fbInfoStyle";
+    css.textContent =
+      ".fb-learn details.sec,.fb-learn .hero,.fb-learn .bbg-t{position:relative}" +
+      ".fb-learn .fb-info-btn{position:absolute;z-index:6;top:6px;right:6px;display:flex;align-items:center;justify-content:center;width:20px;height:20px;min-width:20px;padding:0;margin:0;background:#151f2e;color:#55d6ff;border:1px solid #39485d;font:10px/1 system-ui,-apple-system,sans-serif;box-shadow:none;border-radius:0;cursor:pointer}" +
+      ".fb-learn .sec-summary{padding-right:36px}" +
+      "#fbInfoOverlay{display:none;position:fixed;inset:0;z-index:20000;align-items:center;justify-content:center;padding:12px;background:rgba(3,8,15,.82);box-sizing:border-box}" +
+      "#fbInfoOverlay.open{display:flex}" +
+      "#fbInfoOverlay .fb-info-card{position:relative;width:min(620px,100%);max-height:min(82dvh,760px);display:flex;flex-direction:column;overflow:hidden;background:#101824;color:#eaf0f8;border:1px solid #314256;border-top:2px solid #55d6ff;box-shadow:0 12px 36px rgba(0,0,0,.42);font:14px/1.5 system-ui,-apple-system,sans-serif}" +
+      "#fbInfoOverlay .fb-info-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:14px 14px 10px;border-bottom:1px solid #2a3749;flex-shrink:0;background:#131d2a}" +
+      "#fbInfoOverlay .fb-info-head h3{font-size:17px;line-height:1.3;margin:0;color:#f4f8ff;padding-right:4px}" +
+      "#fbInfoOverlay .fb-info-close{flex:0 0 auto;margin:0;padding:6px 9px;background:#1b2939;color:#eaf0f8;border:1px solid #39485d;font-size:12px;cursor:pointer}" +
+      "#fbInfoOverlay .fb-info-body{padding:12px 16px 16px;overflow:auto;overscroll-behavior:contain;font-size:13px;line-height:1.55;color:#d9e3ef}" +
+      "#fbInfoOverlay .fb-info-body p{margin:0 0 10px}";
+    (document.head || document.documentElement).appendChild(css);
+  }
+  function build() {
+    if (overlay) return overlay;
+    style();
+    overlay = document.createElement("div"); overlay.id = "fbInfoOverlay"; overlay.setAttribute("aria-hidden", "true");
+    var card = document.createElement("section"); card.className = "fb-info-card"; card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true"); card.setAttribute("aria-labelledby", "fbInfoTitle");
+    var head = document.createElement("div"); head.className = "fb-info-head";
+    titleEl = document.createElement("h3"); titleEl.id = "fbInfoTitle"; titleEl.textContent = "Information";
+    closeBtn = document.createElement("button"); closeBtn.type = "button"; closeBtn.className = "fb-info-close"; closeBtn.textContent = "Close ✕";
+    closeBtn.addEventListener("click", close);
+    head.appendChild(titleEl); head.appendChild(closeBtn);
+    bodyEl = document.createElement("div"); bodyEl.className = "fb-info-body"; bodyEl.id = "fbInfoBody";
+    card.appendChild(head); card.appendChild(bodyEl); overlay.appendChild(card);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) close(); });
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+  function show(title, body, from) {
+    build();
+    trigger = from || document.activeElement;
+    titleEl.textContent = String(title || "Information");
+    bodyEl.textContent = "";
+    String(body || "").split(/\n+/).filter(Boolean).forEach(function (line) { var p = document.createElement("p"); p.textContent = line; bodyEl.appendChild(p); });
+    overlay.classList.add("open"); overlay.setAttribute("aria-hidden", "false");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+  }
+  function close() {
+    if (!overlay) return;
+    overlay.classList.remove("open"); overlay.setAttribute("aria-hidden", "true");
+    if (trigger && trigger.isConnected !== false && trigger.focus) { try { trigger.focus(); } catch (_e) {} }
+    trigger = null;
+  }
+  function decorate(scope) {
+    var root = scope || document;
+    if (!root || !root.querySelectorAll) return 0;
+    style();
+    var boxes = root.querySelectorAll(".fb-learn details.sec, .fb-learn .hero, .fb-learn .bbg-t"), added = 0;
+    Array.prototype.forEach.call(boxes, function (box) {
+      if (!box || box.__fbInfoBtn || (box.querySelector && box.querySelector(".fb-info-btn"))) return;
+      var title = textOf(box.querySelector && (box.querySelector(".sec-title") || box.querySelector("h2") || box.querySelector("span"))) || "Section information";
+      title = title.slice(0, 110);
+      var desc = textOf(box.querySelector && (box.querySelector(".muted") || box.querySelector("i"))).slice(0, 650);
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "fb-info-btn"; btn.textContent = "ℹ️";
+      btn.setAttribute("aria-label", "Information about " + title);
+      btn.setAttribute("title", "Information about " + title);
+      btn.addEventListener("click", function (e) {
+        if (e) { e.preventDefault(); e.stopPropagation(); }
+        show(title + " — information",
+          (desc || "This box presents learning information for “" + title + "”.") + "\n" +
+          "Use the displayed counts and state together. These diagnostics are descriptive; they do not guarantee future prediction outcomes. Opening this help does not change engine settings or stored results. Draw and correct score only.",
+          btn);
+      });
+      box.__fbInfoBtn = btn;
+      var summary = box.querySelector && box.querySelector("summary");
+      if (summary) summary.appendChild(btn); else if (box.firstChild) box.insertBefore(btn, box.firstChild); else box.appendChild(btn);
+      added++;
+    });
+    return added;
+  }
+  function queue() {
+    if (queued) return; queued = true;
+    (window.requestAnimationFrame || setTimeout)(function () { queued = false; if (document.querySelector && document.querySelector(".fb-learn")) decorate(document); });
+  }
+  function install() {
+    if (!document.body) return;
+    decorate(document);
+    if (typeof MutationObserver !== "undefined") new MutationObserver(queue).observe(document.body, { subtree: true, childList: true });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && overlay && overlay.classList.contains("open")) close(); });
+  }
+  window.fbInfo = { show: show, close: close, decorate: decorate };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", install); else install();
+})();
