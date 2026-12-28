@@ -10,7 +10,7 @@ const compare = (rows, a, b) => { const d = rows.map((x) => loss(x, a) - loss(x,
 export function learn(rows, state, now) {
   const st = Object.assign({ settings: F.SETTINGS, seen: 0, log: [] }, state), cur = Object.assign({}, F.SETTINGS, st.settings), use = rows.filter((x) => Array.isArray(x.r) && (x.k === "es" || x.k === "cb") && x.fw && x.ft && x.ft[0] % 1 === 0.5), out = { v: 1, at: now, settings: cur, seen: st.seen, games: use.length, need: LEARN.min, log: st.log.slice(0, 60), tried: [] };
   /* Brain shadow: a frozen candidate changes no live pick. Only games after the freeze judge it. */
-  if (st.candidate && st.candidate.settings) { const c = st.candidate, next = Object.assign({}, F.SETTINGS, c.settings), fwd = use.filter((x) => x.t > c.frozenAt), half = fwd.length >> 1;
+  if (st.candidate && st.candidate.settings && (st.candidate.baseV||1)===(cur.v||1)) { const c = st.candidate, next = Object.assign({}, F.SETTINGS, c.settings), fwd = use.filter((x) => x.t > c.frozenAt), half = fwd.length >> 1;
     out.candidate = c; out.brain = { state: "TESTING", k: c.k, from: c.from, to: c.to, frozenAt: c.frozenAt, games: fwd.length, need: 400 };
     if (fwd.length >= 200) { const all = compare(fwd, cur, next); out.brain.gain = all.gain; out.brain.err = all.err;
       if (all.gain < -2 * all.err) { delete out.candidate; out.brain.state = "REJECTED"; out.seen = use.length; out.log.unshift({ at: now, k: c.k, from: c.from, to: c.to, gain: all.gain, err: all.err, games: fwd.length, brain: "rejected" }); out.say = "brain shadow rejected " + c.k + " " + c.to + " on " + fwd.length + " forward games; live settings unchanged"; return out; }
