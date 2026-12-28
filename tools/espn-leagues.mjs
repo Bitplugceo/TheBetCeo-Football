@@ -130,6 +130,7 @@ export const LEAGUES = new Map(`
 3931|ita.2|italy|Italian Serie B
 3956|ita.coppa_italia|italy|Coppa Italia
 8103|ita.super_cup|italy|Italian Supercoppa
+8347|jam.1|jamaica|Jamaican Premier League
 750|jpn.1|japan|Japanese J.League
 17931|jpn.world_challenge|japan|Japanese J.League World Challenge
 11054|ken.1|kenya|Kenyan Premier League

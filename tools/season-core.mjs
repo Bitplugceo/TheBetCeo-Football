@@ -8,7 +8,7 @@ export function packSeason(js, now) {
   const d = js && js.doc && js.doc[0] && js.doc[0].data, li = Number(d && d._utid) || 0; if (!d || !d.matches || !li) return null; const rows = [], names = {}, call = (x) => { const n = String(x.name || x.mediumname || "").trim().slice(0, 40); if (n) names[x.uid] = n; };
   /* LOCKED NOTE #22: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const m of Object.values(d.matches)) { const t = Number(m && m.time && m.time.uts) * 1000, ft = m && m.periods && m.periods.ft, h = m && m.teams && m.teams.home, a = m && m.teams && m.teams.away; if (!(t > 0 && t < now - 2.5 * HOUR) || m.canceled || m.walkover || m.postponed || !ft || !whole(ft.home) || !whole(ft.away) || !h || !a || !(h.uid > 0) || !(a.uid > 0)) continue; call(h); call(a); rows.push([Number(m._id), Math.round(t / 6e4), li, Number(h.uid), Number(a.uid), Number(ft.home), Number(ft.away)]); }
-  return { li, names, rows: rows.sort((x, y) => x[1] - y[1]) };
+  const by = new Map(); for (const r of rows) by.set(r[0], r); return { li, names, rows: [...by.values()].sort((x, y) => x[1] - y[1]) };
 }
 /* want: season number -> how many coming games. The seasons not read for twenty hours are read again, those nobody asked for in two months go */
 export async function readSeasons(file, want, now, get = fetch, rest = 700, most = 260) {

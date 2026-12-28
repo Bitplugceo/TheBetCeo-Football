@@ -609,7 +609,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Result</th></tr></thead><tbody>";
       shownGames.slice(0, S.shown).forEach(function (g, gi) {
         (all ? g.picks : g.picks.slice(0, 1)).forEach(function (p, i) {
-          html += '<tr class="' + (i ? "rv-bk" : "rv-main") + '"><td>' + (i ? "Backup" : "#" + (gi + 1) + " " + esc(g.match) + (useSel && sel.length === 1 ? "" : '<span class="rv-lg">' + esc(g.leagueLabel) + "</span>")) + "</td><td>" + esc(p.pick) + (lockOf(p) ? ' <span class="lock">🔒</span>' : "") + "</td><td>" + esc(p.actual || "—") + "</td><td>" + badge(p.status) + "</td></tr>";
+          html += '<tr class="' + (i ? "rv-bk" : "rv-main") + '"><td>' + (i ? "Backup" : "#" + (gi + 1) + " " + esc(g.match) + (useSel && sel.length === 1 ? "" : '<span class="rv-lg">' + esc(g.leagueLabel) + "</span>")) + "</td><td>" + esc(p.pick) + (lockOf(p) ? ' <span class="lock">🔒</span>' : "") + "</td><td>" + esc(!p.actual || /^(—|–|-|NaN)$/.test(p.actual) ? "NaN" : p.actual) + "</td><td>" + badge(p.status) + "</td></tr>";
         });
       });
       html += "</tbody></table>";

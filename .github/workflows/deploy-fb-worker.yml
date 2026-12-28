@@ -50,6 +50,7 @@ jobs:
           node tests/recorder.test.mjs
           node tests/value.test.mjs
           node tests/engine.test.mjs
+          node tests/nanback.test.mjs
           node tests/refresh-on-open.test.mjs
           node tests/app-light-open.test.mjs
           node tests/list-fixes.test.mjs

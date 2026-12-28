@@ -282,7 +282,7 @@ Behaviour test: `tests/list-fixes.test.mjs`
 
 **#47 Audit issue 277: the number of the formula**  
 Before: Every pick carries the number of the formula that made it. When the trust shares or the list of open markets change, that number stays the same, so old and new picks are counted together.  
-Now: A change of any number or function of the formula makes a new version, also of the trust shares and the open markets. The number of today stays, so nothing learnt is lost. Tennis has no number of this kind: its picks carry the build of the app.  
+Now: A change of any number or function of the formula makes a new version, also of the trust shares and the open markets. The number of today stays, so nothing learnt is lost. Tennis has no number of this kind: its picks carry the build of the app. The number is fb-1.1 since the odd-team gate grew (#280).  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/list-fixes.test.mjs`
 
@@ -1642,15 +1642,15 @@ Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push
 Where: `app/screens.js`  
 Behaviour test: `tests/page.test.mjs`
 
-**#274 The list "Games used" under the boxes**  
+**#274 The list "Games used" under the boxes (football: removed by #278)**  
 Before: The boxes held scores only: not against whom, when, that overtime was left out, or which meetings were left out and why.  
-Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).  
+Now: Owner's order of 27 December 2026 put the list in all six engines. Owner's later order removes it in football only: see #278. The other engines keep it.  
 Where: `app/app.js`  
 Behaviour test: `tests/page.test.mjs`
 
-**#275 No cell shows the word "NaN"**  
-Before: Beside NO PLAY stood the word "NaN".  
-Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.  
+**#275 A missing value shows the word "NaN"**  
+Before: Beside NO PLAY stood the word "NaN", so a dash was put there instead.  
+Now: Owner's order: the word "NaN" is the missing-value word everywhere in football. A cell without a value shows NaN; an older record that holds a dash is shown with NaN too. This is a design choice, not a fault: an audit must not report NaN as an issue and no model may change it. See #279.  
 Where: `shared/table-view.js`  
 Behaviour test: `tests/page.test.mjs`
 
@@ -1665,3 +1665,27 @@ Before: Football UI missed basketball surfaces: live theme, header warning count
 Now: Football UI matches basketball except Home and game loading; draw and correct score only, no odds shown, no Auto Parlay, shadow picks make no code  
 Where: `app/app.js`  
 Behaviour test: `tests/ui-parity-b.test.mjs`
+
+**#278 No "Games used" list in football**  
+Before: The list "Games used" stood under the boxes in football, as in the other engines (#274).  
+Now: Owner's order, football only: the list is gone from the football page and is not packed into it. shared/games-used.js stays for the other five engines, which keep the list. This exception fits football alone because the owner ordered it for football alone.  
+Where: `app/app.js`  
+Behaviour test: `tests/nanback.test.mjs`
+
+**#279 NaN everywhere a value is missing (design choice)**  
+Before: A missing value showed a dash, in some places an en dash or a hyphen.  
+Now: Owner's order: every missing-value placeholder in the football display is the word "NaN" (output, All Predictions, tracked picks, why box grade and Required, learning, health, Edge Lab, results). Checks that read a placeholder still accept the old dash and NaN. This is a design choice: an audit must not report NaN as an issue, and no model may touch it. Only the owner can open it.  
+Where: `shared/table-view.js`  
+Behaviour test: `tests/nanback.test.mjs`
+
+**#280 Fetch faults: another kind, duplicates, extra time, Jamaica**  
+Before: A U21, women's (WFC) or second team (B FC, II, 2, Amateurs, Castilla, Atletic) could join the senior game at the same kickoff; Jong/B/Castilla/U-digit teams could be played; a game listed twice stood twice in the past rows and a cb/es copy stood beside its Sporty game in the slate; a 90+ stoppage goal was left out of an extra-time game while its shots (extra time included) stood; Jamaica had no ESPN league and unjoined games got no form.  
+Now: Another kind is a hard exclusion, also at the same kickoff. The formula gate never plays Jong, B, Castilla, Atletic, Amateurs or U-digit teams. packGames, addDay, the past rows and the slate stand each game once (cb/es copies go, ESPN before Cloudbet). Ninety minutes is read by period: period 2 stoppage counts, period 3/4 does not, and shots after extra time are left out. ESPN Jamaica is league 8347 (its season there is old), and an unjoined cb/es game gets its form by matching its team names surely to the season teams; the status line says for whom no past games are known instead of standing silent at zero.  
+Where: `tools/team-names.mjs`  
+Behaviour test: `tests/nanback.test.mjs`
+
+**#281 Football output and All Predictions parity**  
+Before: All Predictions blanked time, league and match on the second row, put correct score first, showed the grade without its conf colour and Win% without the apWin cell, carried no rank number, and the why box showed no edge or Required; the slip summary stood only at the top.  
+Now: Draw first in the output table and in All Predictions. Each game carries its rank number; the second row repeats time, league and match behind ↳. The grade cell carries its conf class and Win% its apWin class, in All Predictions and tracked picks. The why box shows Grade (NaN when none), edge and Required; no price number is shown, as #29 holds. Rank is a segmented control, Settings is segmented, and a footer slip with Copy slip and the SportyBet code button stands under All Predictions.  
+Where: `app/app.js`  
+Behaviour test: `tests/nanback.test.mjs`

@@ -517,10 +517,10 @@
   "n": 47,
   "title": "Audit issue 277: the number of the formula",
   "was": "Every pick carries the number of the formula that made it. When the trust shares or the list of open markets change, that number stays the same, so old and new picks are counted together.",
-  "now": "A change of any number or function of the formula makes a new version, also of the trust shares and the open markets. The number of today stays, so nothing learnt is lost. Tennis has no number of this kind: its picks carry the build of the app.",
+  "now": "A change of any number or function of the formula makes a new version, also of the trust shares and the open markets. The number of today stays, so nothing learnt is lost. Tennis has no number of this kind: its picks carry the build of the app. The number is fb-1.1 since the odd-team gate grew (#280).",
   "file": "shared/fb-formula.js",
   "has": [
-   "VERSION = plus(\"fb-1.0\", [RULE, GRADES, SETTINGS, TABLE"
+   "VERSION = plus(\"fb-1.1\", [RULE, GRADES, SETTINGS, TABLE"
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -3014,23 +3014,23 @@
  },
  {
   "n": 274,
-  "title": "The list \"Games used\" under the boxes",
+  "title": "The list \"Games used\" under the boxes (football: removed by #278)",
   "was": "The boxes held scores only: not against whom, when, that overtime was left out, or which meetings were left out and why.",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". A small list under the boxes names every used game with day, opponent and score, and says what was left out. The same in all six engines (shared/games-used.js).",
+  "now": "Owner's order of 27 December 2026 put the list in all six engines. Owner's later order removes it in football only: see #278. The other engines keep it.",
   "file": "app/app.js",
   "has": [
-   "G.show($(\"h2hSection\"),"
+   "[[\"aAutoTag\", fo[0].length]"
   ],
   "test": "tests/page.test.mjs"
  },
  {
   "n": 275,
-  "title": "No cell shows the word \"NaN\"",
-  "was": "Beside NO PLAY stood the word \"NaN\".",
-  "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". A cell without a value shows a dash. Older records that hold the word are shown with a dash too.",
+  "title": "A missing value shows the word \"NaN\"",
+  "was": "Beside NO PLAY stood the word \"NaN\", so a dash was put there instead.",
+  "now": "Owner's order: the word \"NaN\" is the missing-value word everywhere in football. A cell without a value shows NaN; an older record that holds a dash is shown with NaN too. This is a design choice, not a fault: an audit must not report NaN as an issue and no model may change it. See #279.",
   "file": "shared/table-view.js",
   "has": [
-   "var NONE = \"—\""
+   "var NONE = \"NaN\""
   ],
   "test": "tests/page.test.mjs"
  },
@@ -3055,5 +3055,52 @@
    "  var saveBad = false, saveFailCount = 0;"
   ],
   "test": "tests/ui-parity-b.test.mjs"
+ },
+ {
+  "n": 278,
+  "title": "No \"Games used\" list in football",
+  "was": "The list \"Games used\" stood under the boxes in football, as in the other engines (#274).",
+  "now": "Owner's order, football only: the list is gone from the football page and is not packed into it. shared/games-used.js stays for the other five engines, which keep the list. This exception fits football alone because the owner ordered it for football alone.",
+  "file": "app/app.js",
+  "has": [
+   "No past games are known for"
+  ],
+  "gone": [
+   "G.show($(\"h2hSection\"),"
+  ],
+  "test": "tests/nanback.test.mjs"
+ },
+ {
+  "n": 279,
+  "title": "NaN everywhere a value is missing (design choice)",
+  "was": "A missing value showed a dash, in some places an en dash or a hyphen.",
+  "now": "Owner's order: every missing-value placeholder in the football display is the word \"NaN\" (output, All Predictions, tracked picks, why box grade and Required, learning, health, Edge Lab, results). Checks that read a placeholder still accept the old dash and NaN. This is a design choice: an audit must not report NaN as an issue, and no model may touch it. Only the owner can open it.",
+  "file": "shared/table-view.js",
+  "has": [
+   "/^(nan%?|—|–|-)$/i.test(t) ? NONE : t"
+  ],
+  "test": "tests/nanback.test.mjs"
+ },
+ {
+  "n": 280,
+  "title": "Fetch faults: another kind, duplicates, extra time, Jamaica",
+  "was": "A U21, women's (WFC) or second team (B FC, II, 2, Amateurs, Castilla, Atletic) could join the senior game at the same kickoff; Jong/B/Castilla/U-digit teams could be played; a game listed twice stood twice in the past rows and a cb/es copy stood beside its Sporty game in the slate; a 90+ stoppage goal was left out of an extra-time game while its shots (extra time included) stood; Jamaica had no ESPN league and unjoined games got no form.",
+  "now": "Another kind is a hard exclusion, also at the same kickoff. The formula gate never plays Jong, B, Castilla, Atletic, Amateurs or U-digit teams. packGames, addDay, the past rows and the slate stand each game once (cb/es copies go, ESPN before Cloudbet). Ninety minutes is read by period: period 2 stoppage counts, period 3/4 does not, and shots after extra time are left out. ESPN Jamaica is league 8347 (its season there is old), and an unjoined cb/es game gets its form by matching its team names surely to the season teams; the status line says for whom no past games are known instead of standing silent at zero.",
+  "file": "tools/team-names.mjs",
+  "has": [
+   "k.age !== K.age || k.junior !== K.junior || k.second !== K.second"
+  ],
+  "test": "tests/nanback.test.mjs"
+ },
+ {
+  "n": 281,
+  "title": "Football output and All Predictions parity",
+  "was": "All Predictions blanked time, league and match on the second row, put correct score first, showed the grade without its conf colour and Win% without the apWin cell, carried no rank number, and the why box showed no edge or Required; the slip summary stood only at the top.",
+  "now": "Draw first in the output table and in All Predictions. Each game carries its rank number; the second row repeats time, league and match behind ↳. The grade cell carries its conf class and Win% its apWin class, in All Predictions and tracked picks. The why box shows Grade (NaN when none), edge and Required; no price number is shown, as #29 holds. Rank is a segmented control, Settings is segmented, and a footer slip with Copy slip and the SportyBet code button stands under All Predictions.",
+  "file": "app/app.js",
+  "has": [
+   "<td class=\"apWin\">"
+  ],
+  "test": "tests/nanback.test.mjs"
  }
 ]

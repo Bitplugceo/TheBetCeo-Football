@@ -1,7 +1,7 @@
 /* Design: From the day files to predictions. Every game of the coming two weeks gets a prediction for both markets, also without any price: then from the ratings.
    A pick is a prediction whose price rule holds. It is stored the first time that happens on the last day before the start, with both prices, the chance, the formula and the
    time, and never changes afterwards: in shadow until its market has proven itself. What the prediction said at the last look before the start is kept too, for every game. */
-import F from "../shared/fb-formula.js"; import { draws } from "./value-core.mjs"; import { expect } from "./ratings-core.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+import F from "../shared/fb-formula.js"; import { draws } from "./value-core.mjs"; import { expect } from "./ratings-core.mjs"; import { findSame } from "./team-names.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 export const AHEAD = 15 * DAY; const r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4), minuteAt = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
 const looks = (b) => { let t = 0; return ((b && b.s) || []).map((d) => (t += d)); }, lastLook = (b, min) => { let x = null; for (const m of looks(b)) { if (m > min) break; x = m; } return x; };
 /* what was known about a game at a moment, in the shape the formula reads. books: which fair prices may be used */
@@ -29,9 +29,15 @@ export function landOf(g, L) {
   const n = slug(g.l), i = n ? k.indexOf("-" + n) : -1, s = i > 0 ? k.slice(0, i) : k.split("-")[0]; return s.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
 export function slate(days, now, rate, forms) {
-  const L = lands(days);
-  const out = []; for (const games of days.values()) for (const [id, g] of Object.entries(games)) {
-    if (!(g.t > now) || g.t > now + AHEAD || g.void || !g.h || !g.a) continue; const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m) o.sb.was = m; const f = forms && forms(g); if (f) Object.assign(o, f); out.push(o);
+  const L = lands(days), waiting = (id) => /^(cb|es)/.test(id);
+  /* one game once: the same number in two day files, and a cb/es copy of a game another list already carries, stand once (ESPN before Cloudbet) */
+  const byId = new Map(); for (const games of days.values()) for (const [id, g] of Object.entries(games)) if (g.t > now && g.t <= now + AHEAD && !g.void && g.h && g.a) byId.set(id, g);
+  const entries = [...byId], own = entries.filter(([id]) => !waiting(id)).map(([id, g]) => Object.assign({}, g, { id })),
+    es = entries.filter(([id]) => id.startsWith("es")).map(([id, g]) => Object.assign({}, g, { id }));
+  const out = []; for (const [id, g] of entries) {
+    if (waiting(id) && findSame(own, g)) continue;
+    if (id.startsWith("cb") && findSame(es, g)) continue;
+    const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m) o.sb.was = m; const f = forms && forms(g); if (f) Object.assign(o, f); out.push(o);
   } return out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
 const small = (p, m) => ({ p: r4(m.chance), x: r4(m.price), k: p.src, e: r4(m.edge) });

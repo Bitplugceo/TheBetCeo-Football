@@ -71,8 +71,10 @@
     return { src: src, w: use, goals: z, line: o ? line[0] : null, c: c, rt: rt, solid: src === "es" || src === "cb", full: src === "rt" || !!own || !!o };
   }
   /* friendlies, youth and reserve teams: predicted, never played */
-  var ODD = /friendl|\bu-?\d\d\b|\bunder[ -]?\d\d\b|youth|junior|reserve|primavera|academy|\bii\b|amateur|\btest\b|exhibition|legends/i;
-  function odd(g) { return ODD.test([g.c, g.l, g.h, g.a].join(" ")); }
+  var ODD = /friendl|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|junior|reserve|primavera|academy|\bii\b|amateurs?|\bjong\b|\bcastilla\b|\batletic\b|\btest\b|exhibition|legends/i;
+  /* a second team by its name alone: trailing B, II or 2, also before FC */
+  var SECOND = /\s(b|ii|2)(\s+(fc|cf|sc|ac|afc))?\s*$/i;
+  function odd(g) { return ODD.test([g.c, g.l, g.h, g.a].join(" ")) || SECOND.test(String(g.h || "")) || SECOND.test(String(g.a || "")); }
   function grade(edge) { for (var i = 0; i < GRADES.length; i++) if (edge >= GRADES[i][1] - 1e-9) return GRADES[i][0]; return ""; }
   var pct = function (x, d) { return (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }, ago = function (ms) { var m = Math.round(ms / MIN); return m < 120 ? m + " minutes" : Math.round(m / 60) + " hours"; };
   /* the reasons before the price rule, in this order; the first that fails is the answer. null: the prices may be compared. at: the moment that is judged */
@@ -115,7 +117,7 @@
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */
   function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = Number(r[0]), a = Number(r[1]); if (!(h >= 0) || !(a >= 0)) return null; return (market === "draw" ? h === a : scoreName(scoreIndex(h, a)) === pick) ? "win" : "loss"; }
   /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
-     last word is the code of today's text, which is plain fb-1.0 */
+     last word is the code of today's text, which is plain fb-1.1 (the odd-team gate grew: Jong, B, Castilla, Atletic, Amateurs, U-digit) */
   function codeId(parts) {
     var s = parts.map(function (f) { return (typeof f === "string" ? f : typeof f === "function" ? String(f) : JSON.stringify(f)).replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, ""); }).join("|"), h = 2166136261 >>> 0;
     for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
@@ -123,7 +125,7 @@
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
   /* LOCKED NOTE #47: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  VERSION = plus("fb-1.0", [RULE, GRADES, SETTINGS, TABLE, clamp, fair, grid, sums, goals, tableOf, cells, scoreChances, scoreIndex, fairScores, threeOf, learned, halfLine, chances, String(ODD), odd, grade, gate, rule, market, predict, settle], "1raf47j");
+  VERSION = plus("fb-1.1", [RULE, GRADES, SETTINGS, TABLE, clamp, fair, grid, sums, goals, tableOf, cells, scoreChances, scoreIndex, fairScores, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, predict, settle], "18f9hza");
   return { VERSION: VERSION, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, fair: fair, grid: grid, sums: sums, goals: goals, scoreChances: scoreChances, fairScores: fairScores, cells: cells, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, scoreName: scoreName, scoreIndex: scoreIndex, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
 });
 /* === FB-FORMULA END === */

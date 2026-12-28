@@ -28,3 +28,8 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
 .fb-t, .fb-t tr { background: transparent !important; } #dayBar .fixture-day { min-width: 0 !important; width: auto !important; margin: 0; padding-left: 0 !important; padding-right: 0 !important; }
 #view .eight th, #view .eight td { padding: 8px 1px !important; } #view .eight td:nth-child(4), #view .eight td:nth-child(5), #view .eight td:nth-child(6), #view .eight th { overflow-wrap: normal; } #view .eight .st-pending, #view .eight td:last-child { font-size: 8px; }
 .bbom .fb-t td { color: #d9e3ef !important; } .bbom .fb-t small { color: #99a8ba; }
+
+/* AP parity: segmented Rank, footer slip, Win% and grade cells */
+.apSeg { display: inline-flex; gap: 0; border: 1px solid var(--panel-border); border-radius: 10px; overflow: hidden; align-items: stretch; } .apSeg > span { align-self: center; padding: 0 6px; } .apSeg button { border: 0; background: none; color: var(--text); font-weight: 800; font-size: 12px; padding: 8px 10px; cursor: pointer; } .apSeg button.on { background: #3a404c; color: #fff; }
+#apFooter { display: flex; gap: 8px; align-items: center; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--panel-border); background: var(--bg, #efefef); font-size: 12px; font-weight: 800; } #apFooterSlip { flex: 1; min-width: 0; font-size: 11px; } #apFooter .apTool { white-space: nowrap; }
+#apAllTbl td.apWin { font-weight: 900; text-align: center; white-space: nowrap; } #apAllTbl td[class^="conf-"] { text-align: center; font-weight: 900; }

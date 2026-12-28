@@ -168,7 +168,7 @@
   }
   function matchLabel(p) {
     var a = p.homeTeam || p.home || p.teamA || p.playerA || p.p1 || "", b = p.awayTeam || p.away || p.teamB || p.playerB || p.p2 || "";
-    return a && b && a !== "—" && b !== "—" ? a + " vs " + b : String(p.fixtureLabel || p.match || p.matchLabel || p.fixture || "");
+    return a && b && a !== "—" && a !== "NaN" && b !== "—" && b !== "NaN" ? a + " vs " + b : String(p.fixtureLabel || p.match || p.matchLabel || p.fixture || "");
   }
   function pickLabel(p) {
     var t = String(p.predictionText || p.displayPick || p.pick || p.side || "").trim();

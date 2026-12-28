@@ -85,3 +85,6 @@ jobs:
       - name: "ui-parity-d.test.mjs"
         if: ${{ !cancelled() }}
         run: node tests/ui-parity-d.test.mjs
+      - name: "nanback.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/nanback.test.mjs

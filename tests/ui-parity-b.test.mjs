@@ -31,7 +31,7 @@ ok(!/\["headerErrorBtn", "afdbBtn"\][\s\S]{0,200}classList\.remove\("active"\)/.
 
 /* 2 shadow grade on the result card, like AP/tracker (not play-only) */
 ok(!/td\(d\.play && on \? d\.grade/.test(src), "card grade is not play-only");
-has(/td\(on \? d\.grade : "—"/, "card shows the grade for a shadow pick too");
+has(/td\(on \? d\.grade : "NaN"/, "card shows the grade for a shadow pick too, NaN when none (LOCKED #279)");
 
 /* 3 results edge from stored price/chance, All-mode score dedup */
 const edgeOf = load("edgeOf");
