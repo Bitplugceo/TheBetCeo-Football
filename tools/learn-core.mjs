@@ -4,7 +4,7 @@
 import F from "../shared/fb-formula.js"; export const LEARN = { min: 800, again: 200, steps: { rho: [-0.12, -0.09, -0.03, 0], table: [0, 0.5, 1.5], mix: [0.1, 0.2, 0.3], draw: [-0.06, -0.03, 0.03, 0.06] } };
 const LL = (p) => -Math.log(Math.max(1e-6, p)), mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, r5 = (x) => Math.round(x * 1e5) / 1e5;
 /* how surprised a setting is by one result: the draw and the score together */
-export function loss(x, s) { const c = F.chances({ fair: { k: "es", w: x.fw, t: x.ft }, rt: x.z2 || null }, s); if (!c) return null; const drawn = x.r[0] === x.r[1]; return LL(drawn ? c.w[1] : 1 - c.w[1]) + LL(c.c[F.scoreIndex(x.r[0], x.r[1])]); }
+export function loss(x, s) { const c = F.chances({ fair: { k: "es", w: x.fw, t: x.ft }, rt: Array.isArray(x.z2) && x.z2.length === 2 ? x.z2 : null }, s); if (!c) return null; const drawn = x.r[0] === x.r[1]; return LL(drawn ? c.w[1] : 1 - c.w[1]) + LL(c.c[F.scoreIndex(x.r[0], x.r[1])]); }
 const compare = (rows, a, b) => { const d = rows.map((x) => loss(x, a) - loss(x, b)), m = mean(d), e = Math.sqrt(d.reduce((s, x) => s + (x - m) ** 2, 0) / Math.max(1, d.length - 1) / d.length); return { n: d.length, gain: r5(m), err: r5(e) }; };
 /* rows: settled games with a fair price and a goal line, oldest first. state = { settings, at, seen, log } */
 export function learn(rows, state, now) {
@@ -16,6 +16,7 @@ export function learn(rows, state, now) {
       if (all.gain < -2 * all.err) { delete out.candidate; out.brain.state = "REJECTED"; out.seen = use.length; out.log.unshift({ at: now, k: c.k, from: c.from, to: c.to, gain: all.gain, err: all.err, games: fwd.length, brain: "rejected" }); out.say = "brain shadow rejected " + c.k + " " + c.to + " on " + fwd.length + " forward games; live settings unchanged"; return out; }
       if (fwd.length >= 400) { const a = compare(fwd.slice(0, half), cur, next), b = compare(fwd.slice(half), cur, next);
         if (a.gain > 0 && b.gain > 0 && all.gain > 2 * all.err) { delete out.candidate; out.settings = Object.assign({}, next, { v: (cur.v || 1) + 1 }); out.brain.state = "PROVEN"; out.seen = use.length; out.log.unshift({ at: now, k: c.k, from: c.from, to: c.to, gain: all.gain, err: all.err, games: fwd.length, v: out.settings.v, brain: "proven" }); out.say = "brain shadow proved " + c.k + " from " + c.from + " to " + c.to + " on " + fwd.length + " forward games; now live"; return out; } } }
+    if (fwd.length >= 800) { delete out.candidate; out.brain.state = "REJECTED"; out.seen = use.length; out.say = "brain shadow expired unproven after " + fwd.length + " forward games; live settings unchanged"; return out; }
     out.say = "brain shadow testing " + c.k + " " + c.from + " to " + c.to + ": " + fwd.length + " of 400 forward games; it changes no pick you see"; return out; }
   if (use.length < LEARN.min) { out.say = "waiting: " + use.length + " of " + LEARN.min + " settled games with a fair price and a goal line"; return out; } if (st.seen && use.length - st.seen < LEARN.again) { out.say = "waiting for " + (LEARN.again - use.length + st.seen) + " more games after the last look"; out.tried = st.tried || []; return out; }
   const cut = Math.floor(use.length * 0.6), old = use.slice(0, cut), test = use.slice(cut), half = test.length >> 1, found = []; out.seen = use.length;

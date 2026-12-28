@@ -41,7 +41,7 @@ export function record(row, id, g, now, ctx) {
   o.h = g.h || o.h; o.a = g.a || o.a; if (!started || !o.end) o.t = g.t;
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
-    if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), i: p.score.i, pi: r4(p.score.chance), x: r4(p.draw.price), xi: r4(p.score.price), y: [p.draw.why && p.draw.why[0], p.score.why && p.score.why[0]], few: s.few, rt: p.rt ? p.rt.map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null };
+    if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), i: p.score.i, pi: r4(p.score.chance), x: r4(p.draw.price), xi: r4(p.score.price), y: [p.draw.why && p.draw.why[0], p.score.why && p.score.why[0]], few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null };
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     /* LOCKED NOTE #11: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!o.d || !o.s || (ctx.candidate && (!o.bd || !o.bs))) /* brain shadow */ for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at) continue; const snap = snapshot(id, g, when, ctx), q = F.predict(snap, ctx.settings, ctx.trust, when); if (!q.ok) continue;

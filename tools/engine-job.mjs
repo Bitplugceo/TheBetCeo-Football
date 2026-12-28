@@ -31,7 +31,7 @@ export async function main(store = openStore(), WRITE = process.argv.includes("-
     if (g.t > now + 25 * HOUR || !files.has(d)) continue; const was = home.get(id), old = was ? files.get(was).rows[id] : null; if (was && was !== d) { delete files.get(was).rows[id]; changed.add(was); if (old && !old.r) delete old.end; }
     const n = old ? (old.d ? 1 : 0) + (old.s ? 1 : 0) : 0, x = record(old ? structuredClone(old) : null, id, g, now, ctx); if (!x.p) { if (old) { files.get(d).rows[id] = old; } continue; } files.get(d).rows[id] = x; rowsN++; made += (x.d ? 1 : 0) + (x.s ? 1 : 0) - n; if (JSON.stringify(old) !== JSON.stringify(x) || was !== d) changed.add(d);
     /* into the record when it is known, or as a hole after a day and a half; a postponed game is not a hole */
-    if (x.end && (x.r || (now - x.t > 1.5 * DAY && !(g.st && g.st[0] === 60)))) { const m = dayOf(x.t).slice(0, 7), f = await month(m), c = compact(id, x, x.p.rt || undefined); if (JSON.stringify(f.rows[id]) !== JSON.stringify(c)) { if (!f.rows[id] || !f.rows[id].r) settled++; f.rows[id] = c; touched.add(m); } }
+    if (x.end && (x.r || (now - x.t > 1.5 * DAY && !(g.st && g.st[0] === 60)))) { const m = dayOf(x.t).slice(0, 7), f = await month(m), c = compact(id, x, x.p.z2 || undefined); if (JSON.stringify(f.rows[id]) !== JSON.stringify(c)) { if (!f.rows[id] || !f.rows[id].r) settled++; f.rows[id] = c; touched.add(m); } }
   }
   for (const [d, games] of days) for (const [id, g] of Object.entries(games)) { if (g.void) results[id] = ["void", g.t]; else if (g.r && g.r.ft) results[id] = [g.r.ft[0], g.r.ft[1], g.t]; else if (results[id] && g.t > now) delete results[id]; }
   for (const [id, v] of Object.entries(results)) if (!(v[v.length - 1] > now - KEEP)) delete results[id];
