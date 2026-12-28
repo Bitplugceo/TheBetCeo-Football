@@ -122,7 +122,7 @@ if (storageSize) {
 
 /* 8 wiring: tiles, cards, tabs, health rows; save failures counted */
 has(/Distinct games/, "learning glance: distinct games tile");
-has(/Settler/, "learning glance: settler armed/status tile");
+has(/Recorder/, "learning glance: recorder tile, named for the job it reads");
 has(/Paused leagues \+ markets|Paused leagues and markets/, "learning glance: paused leagues/markets tile");
 has(/Learned changes live|live learned changes/i, "learning glance: live learned changes tile");
 has(/Edge buckets/, "report: edge bucket card");
@@ -145,6 +145,38 @@ has(/watchdogRows\(/, "watchdog section uses the expanded checks");
 ok(!/Auto Parlay|autoParlay|parlay/i.test(src.replace(/trackerAutoParlayBtn/g, "")), "no Auto Parlay is added");
 has(/draw: "Draw", score: "Correct Score"/, "only draw and correct score markets");
 ok(!/moveStats[\s\S]{0,400}two\(|Lines[\s\S]{0,600}sb\.was\)/.test(src), "lines tab shows no odds value");
+
+
+/* attack round: lines denominator, health unknowns, malformed shadow stats, settler label */
+if (moveStats) {
+  const gg = (was, now) => ({ sb: { was, w: [2000, now, 3000] } }); const m2 = moveStats([gg(3000, 3000), gg(3000, 2800), { sb: { was: "3000", w: [2000, 2800, 3000] } }, null]);
+  ok(m2.moved === 1 && m2.shorter === 1 && !("known" in m2) && !("same" in m2), "only moved games are known: no denominator, no unchanged count: " + JSON.stringify(m2));
+}
+has(/games with a moved draw price/, "lines tab is labelled by what is actually known");
+ok(!/movement today|Unchanged|m\.moved \+ " of "/.test(src), "lines tab claims no today, no unchanged, no moved-of-total");
+if (healthLight) {
+  ok(healthLight({ ok: true }).sev === "watch", "server ok but the rest unknown: watch, never green");
+  ok(healthLight({ ok: true, wrong: 0, slateAgeMs: null, saveBad: false, pin: true }).sev === "watch", "slate age unknown: watch");
+  ok(healthLight({ ok: true, wrong: null, slateAgeMs: 60000, saveBad: false, pin: true }).sev === "watch", "recorder faults unknown: watch");
+  ok(healthLight({ ok: true, wrong: 0, slateAgeMs: 60000, saveBad: false }).sev === "watch", "PIN state unknown: watch");
+  ok(healthLight({ ok: true, wrong: 0, slateAgeMs: 60000, pin: true }).sev === "watch", "save state unknown: watch");
+  ok(/unknown|not known/i.test(healthLight({ ok: true }).why), "the unknown is named: " + healthLight({ ok: true }).why);
+}
+has(/wrong: s\.job && Array\.isArray\(s\.job\.wrong\) \? wrong\.length : null/, "health passes unknown recorder faults as unknown, not zero");
+const stats = load("stats");
+ok(!!stats, "stats helper exists");
+if (stats) {
+  const badStats = stats([null, "junk", { resultStatus: "win", p: "0.5", x: "3", b: "0.1" }, { resultStatus: "loss", p: NaN, x: undefined, b: Infinity }, { resultStatus: "win", p: 0.5, x: 3, b: 0.1 }, { resultStatus: "pending", p: 0.5, x: 3, b: null }]);
+  ok(!/NaN|Infinity/.test(JSON.stringify(badStats)), "malformed p/x/b: no NaN or Infinity leaves stats: " + JSON.stringify(badStats));
+  ok(badStats.n === 3 && badStats.w === 2, "settled win/loss still counted");
+  ok(badStats.due === null, "a settled pick without a real chance: promised is unknown, not NaN or a short sum");
+  ok(badStats.money === 2 && badStats.beat === 0.1 && badStats.bn === 1 && badStats.good === 1, "money/CLV use only real numbers");
+  ok(JSON.stringify(stats(null)) === JSON.stringify({ n: 0, w: 0, due: 0, money: null, beat: null, bn: 0, good: 0 }), "stats(null) does not crash");
+  const cleanStats = stats([{ resultStatus: "win", p: 0.4, x: 3, b: 0.1 }, { resultStatus: "loss", p: 0.6, x: 2, b: -0.1 }]);
+  ok(cleanStats.due === 1 && cleanStats.money === 0.5 && cleanStats.beat === 0, "clean stats unchanged");
+}
+ok(!/"Settler"|armed/.test(src), "no settler tile armed by the recorder job");
+has(/hourly price job/, "the recorder tile says which job it is");
 
 console.log(pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

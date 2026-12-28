@@ -94,15 +94,18 @@ const chooseLeg = load("chooseLeg");
 ok(!!chooseLeg, "chooseLeg helper exists");
 if (chooseLeg) {
   const d = (market, edge, play = true) => ({ market, edge, play, pick: market === "draw" ? "DRAW" : "1-1", grade: "B", chance: 0.3 });
-  eq(chooseLeg(d("draw", 0.03), d("score", 0.09)).d.market, "score", "higher-edge score leg wins over draw (no silent draw preference)");
-  eq(chooseLeg(d("draw", 0.09), d("score", 0.03)).d.market, "draw", "higher-edge draw leg wins");
-  ok(/higher edge/.test(chooseLeg(d("draw", 0.03), d("score", 0.09)).why), "the choice says why: " + chooseLeg(d("draw", 0.03), d("score", 0.09)).why);
+  /* original identity (pre-parity bookSheet: [draw, score], first playable per game; page.test
+     expects marketId 1 / outcomeId 2). No Diana rule replaced it with higher-edge. */
+  eq(chooseLeg(d("draw", 0.03), d("score", 0.09)).d.market, "draw", "both playable: Draw first, as before parity (page test identity)");
+  eq(chooseLeg(d("draw", 0.09), d("score", 0.03)).d.market, "draw", "both playable: Draw first whatever the edges");
+  eq(chooseLeg(d("draw", 0.03, false), d("score", 0.09)).d.market, "score", "draw not playable: Correct Score is the leg");
+  ok(/Draw first/.test(chooseLeg(d("draw", 0.03), d("score", 0.09)).why) && /one leg per game/.test(chooseLeg(d("draw", 0.03), d("score", 0.09)).why), "the choice says why: " + chooseLeg(d("draw", 0.03), d("score", 0.09)).why);
   eq(chooseLeg(d("draw", 0.03), d("score", 0.09, false)).d.market, "draw", "a shadow leg is never chosen over a play leg");
   eq(chooseLeg(d("draw", 0.03, false), d("score", 0.09, false)), null, "no play leg, no slip leg");
   ok(/only/.test(chooseLeg(d("draw", 0.03), d("score", 0.09, false)).why), "single playable market is said explicitly");
 }
 ok(!/at " \+ two\(x\.d\.price\)/.test(src), "book sheet shows no odds price (#29)");
-has(/chooseLeg\(p\.draw, p\.score\)/, "book/AP slip uses the higher-edge choice");
+has(/chooseLeg\(p\.draw, p\.score\)/, "book/AP slip uses the Draw-first choice");
 
 /* 7 share backup with download fallback */
 has(/navigator\.share/, "backup uses navigator.share when available");
@@ -119,6 +122,52 @@ has(/replayLog|unsent/, "notes made before the debugger existed are replayed int
 /* locked scope: draw + correct score only, no Auto Parlay feature added */
 ok(!/Auto Parlay|autoParlay|parlay/i.test(src.replace(/trackerAutoParlayBtn/g, "")), "no Auto Parlay is added");
 has(/draw: "Draw", score: "Correct Score"/, "only draw and correct score markets");
+
+
+/* attack round: AP filters reach the sheet, honest counts/messages, 50 cap, dedupe, ASCII copy */
+has(/function bookSheet\(fromAp\)/, "bookSheet knows whether it was opened in AP");
+has(/fromAp \? \(S\.apLegs \|\| \[\]\)\.slice\(\)/, "opened in AP: the sheet books S.apLegs (day/leagues/min grade as chosen)");
+has(/apBook"\)\.addEventListener\("click", function \(\) \{ bookSheet\(true\); \}\)/, "the AP button opens the sheet from AP");
+has(/All coming games, not the All Predictions filters/, "global entry is labelled as all coming games");
+has(/From All Predictions: the day, leagues and min grade you chose/, "AP entry is labelled with its filters");
+ok(!/names\.length\) \+ " chosen"/.test(src), "league chosen count is not the search-filtered count");
+has(/Object\.keys\(by\)\.length\) \+ " chosen"/, "league chosen count counts all chosen leagues while searching");
+has(/Untick/, "over 50 legs: the sheet tells the owner to untick");
+ok(!/Split into codes/.test(src), "over 50 legs: no Split instruction in the sheet");
+has(/legs\.length > 50/, "booking itself refuses over 50 ticked legs before SlipBook");
+const tickFirst = load("tickFirst");
+ok(!!tickFirst, "tickFirst helper exists");
+if (tickFirst) {
+  const legs55 = Array.from({ length: 55 }, (_, i) => ({ d: { edge: i / 100 } }));
+  const t = tickFirst(legs55);
+  ok(t.filter(Boolean).length === 50 && !t[0] && !t[4] && t[5] && t[54], "55 legs: only the strongest 50 by edge are pre-ticked");
+  ok(tickFirst(legs55.slice(0, 50)).every(Boolean), "50 legs: all ticked");
+  const mixed = tickFirst([{ d: { edge: null } }, { d: { edge: 0.5 } }].concat(Array.from({ length: 49 }, () => ({ d: { edge: 0.1 } }))));
+  ok(mixed.filter(Boolean).length === 50 && !mixed[0] && mixed[1], "a leg with no edge is ticked last, not first");
+}
+const slipLegs = load("slipLegs", extract("chooseLeg") || "");
+ok(!!slipLegs, "slipLegs helper exists");
+if (slipLegs) {
+  const g = (id) => ({ g: { id }, p: { ok: true, draw: { market: "draw", play: true, pick: "DRAW", edge: 0.03 }, score: { market: "score", play: true, pick: "1-1", edge: 0.09 } } });
+  eq(slipLegs([g(71), g("71"), g(72)]).map((x) => String(x.g.id)), ["71", "72"], "slipLegs dedupes by game id (number and string are one game)");
+}
+const slipText = load("slipText", "var pct = function (x) { return Math.round(100 * x) + '%'; }; var when = function () { return 'today'; }; var nb = function (t) { return String(t).replace(/(\d)-(\d)/g, '$1\u2011$2'); };");
+ok(!!slipText, "slipText helper exists");
+if (slipText) {
+  const txt = slipText([{ g: { h: "A", a: "B", t: 1 }, d: { market: "score", pick: "1-1", grade: "B", chance: 0.2 }, why: "Draw first - one leg per game" }]);
+  ok(txt.includes("Correct Score 1-1"), "copied slip keeps the ASCII hyphen in the score: " + txt.split("\n")[1]);
+  ok(!/[\u2011\u2014]/.test(txt), "copied slip has no non-breaking hyphen or em dash");
+}
+const trackerEmptyText = load("trackerEmptyText");
+ok(!!trackerEmptyText, "trackerEmptyText helper exists");
+if (trackerEmptyText) {
+  ok(/saved yet/.test(trackerEmptyText(0, 0, "all")), "no picks at all: said so");
+  ok(/Tap All/.test(trackerEmptyText(5, 0, "mine")), "none of this kind: Tap All is true advice");
+  const older = trackerEmptyText(5, 2, "mine");
+  ok(/window|older/i.test(older) && !/Tap All/.test(older), "picks of this kind exist but are outside the window: no Tap All lie: " + older);
+  ok(/window|older/i.test(trackerEmptyText(5, 5, "all")), "all picks outside the window: window is named");
+}
+has(/trackerEmptyText\(all\.length, list\.length, S\.kind\)/, "tracker empty message uses all/list counts, not list-or-all");
 
 console.log((fail ? "FAIL" : "PASS") + " ui-parity-b: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);
