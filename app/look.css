@@ -179,10 +179,12 @@ font-size: 18px !important;
 line-height: 1 !important;
 cursor: pointer !important;
 opacity: 0;
+visibility: hidden;
 pointer-events: none;
 }
 .header-error-btn.active {
 opacity: 1;
+visibility: visible;
 pointer-events: auto;
 }
 .engine-battery {
@@ -1147,8 +1149,8 @@ display: grid;
 gap: 4px;
 }
 .tracker-kpi-card.featured {
-background: linear-gradient(135deg, #17973f 0%, #127731 100%);
-border-color: #17973f;
+background: linear-gradient(135deg, #147f35 0%, #0f6a2a 100%);
+border-color: #147f35;
 color: #fff;
 }
 body.dark-mode .tracker-kpi-card.featured {
@@ -1365,8 +1367,8 @@ letter-spacing: 0.5px;
 text-transform: uppercase;
 }
 .tracker-review-status.confirmed {
-border-color: #17973f;
-color: #17973f;
+border-color: #147f35;
+color: #147f35;
 }
 .tracker-review-status.candidate {
 border-color: #d98a00;
@@ -1501,8 +1503,8 @@ display: grid;
 gap: 3px;
 }
 .tracker-summary-cell.primary {
-background: linear-gradient(135deg, #17973f 0%, #127731 100%);
-border-color: #17973f;
+background: linear-gradient(135deg, #147f35 0%, #0f6a2a 100%);
+border-color: #147f35;
 }
 body.dark-mode .tracker-summary-cell.primary {
 background: linear-gradient(135deg, #167d35 0%, #115f29 100%);

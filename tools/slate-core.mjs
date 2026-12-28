@@ -44,8 +44,10 @@ export function record(row, id, g, now, ctx) {
     if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), i: p.score.i, pi: r4(p.score.chance), x: r4(p.draw.price), xi: r4(p.score.price), y: [p.draw.why && p.draw.why[0], p.score.why && p.score.why[0]], few: s.few, rt: p.rt ? p.rt.map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null };
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     /* LOCKED NOTE #11: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    if (!o.d || !o.s) for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at || (o.d && o.s)) continue; const q = F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when); if (!q.ok) continue;
-      if (!o.d && q.draw.rule) o.d = Object.assign({ at: when, g: q.draw.grade, play: q.draw.play, f: F.VERSION, sv: ctx.settings.v, why: q.draw.why && q.draw.why[0] }, small(q, q.draw)); if (!o.s && q.score.rule) o.s = Object.assign({ at: when, i: q.score.i, g: q.score.grade, play: q.score.play, f: F.VERSION, sv: ctx.settings.v, why: q.score.why && q.score.why[0] }, small(q, q.score)); }
+    if (!o.d || !o.s || (ctx.candidate && (!o.bd || !o.bs))) /* brain shadow */ for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at) continue; const snap = snapshot(id, g, when, ctx), q = F.predict(snap, ctx.settings, ctx.trust, when); if (!q.ok) continue;
+      if (!o.d && q.draw.rule) o.d = Object.assign({ at: when, g: q.draw.grade, play: q.draw.play, f: F.VERSION, sv: ctx.settings.v, why: q.draw.why && q.draw.why[0] }, small(q, q.draw)); if (!o.s && q.score.rule) o.s = Object.assign({ at: when, i: q.score.i, g: q.score.grade, play: q.score.play, f: F.VERSION, sv: ctx.settings.v, why: q.score.why && q.score.why[0] }, small(q, q.score));
+      /* brain shadow test picks: stored beside, never shown, never booked, change no live pick */
+      if (ctx.candidate && (!o.bd || !o.bs)) { const bq = F.predict(snap, ctx.candidate, ctx.trust, when); if (bq.ok) { if (!o.bd && bq.draw.rule) o.bd = Object.assign({ at: when, g: bq.draw.grade, play: 0, brain: 1 }, small(bq, bq.draw)); if (!o.bs && bq.score.rule) o.bs = Object.assign({ at: when, i: bq.score.i, g: bq.score.grade, play: 0, brain: 1 }, small(bq, bq.score)); } } }
     if (started) { o.end = 1; const last = closing(g, ctx); if (last) o.last = last; }
   }
   /* LOCKED NOTE #1: the score after ninety minutes only (tools/ninety.mjs) */
@@ -54,7 +56,7 @@ export function record(row, id, g, now, ctx) {
 /* the last fair price before the start: the chance of a draw and of every score, and whose it was. Only a price of the last two hours counts */
 export function closing(g, ctx) { for (const k of ["es", "cb"]) { const b = g[k], m = b && lastLook(b, Math.floor(g.t / MIN)); if (m === null || !b || g.t - m * MIN > 2 * HOUR) continue; const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (!f) continue; const x = F.chances(snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "cb" : "es"]: null }), g.t - 1), ctx && ctx.settings); if (x) return { k, d: r4(x.w[1]), c: x.full ? x.c.map(r4) : null }; } return null; }
 /* how a pick did against the last fair price: + is better than the price the market ended at */
-export function beat(row, m) { const x = m === "d" ? row.d : row.s, L = row.last; if (!x || !L) return null; const p = m === "d" ? L.d : L.c && L.c[x.i]; return p > 0 ? r4(x.x * p - 1) : null; }
-export const outcome = (row, m) => F.settle(m === "d" ? "draw" : "score", m === "d" ? "DRAW" : F.scoreName(row.s ? row.s.i : row.p ? row.p.i : 25), row.r);
+export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L) return null; const p = (m === "d" || m === "bd") ? L.d : L.c && L.c[x.i]; return p > 0 ? r4(x.x * p - 1) : null; }
+export const outcome = (row, m) => F.settle((m === "d" || m === "bd") ? "draw" : "score", (m === "d" || m === "bd") ? "DRAW" : F.scoreName(row[m] ? row[m].i : row.p ? row.p.i : 25), row.r);
 /* how often the hourly rule and the weekly report agree is tested, so both read the same history */
 export { draws };
