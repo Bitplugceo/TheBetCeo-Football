@@ -1,3 +1,4 @@
+/* LOCKED NOTE #283 (LOCKED #283): fixed for good, see LOCKED-NOTES.md. */
 /* Football inputs: source truth guards. Run: node tests/inputcheck.test.mjs */
 import * as G from "../tools/games-core.mjs";
 import * as Z from "../tools/season-core.mjs";

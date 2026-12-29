@@ -1695,3 +1695,9 @@ Before: Only SportyBet pages 1 and 2 of about seven were read (locked #7), so mo
 Now: Every SportyBet page is read in turn at the same one-request-every-thirty-minutes pace, soonest games first, a page never read before all. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages.  
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
+
+**#283 Inputs checked against the sources: only played, finished, rightly named games count**  
+Before: One malformed ESPN event lost a whole day; a result later postponed stayed forever; an awarded 0-3 counted as played form; an empty season answer wiped a good season and dead seasons starved the rest; one vote named a team; form could be unsorted or from the future and ESPN all-competitions form beat same-competition season form; a bookmaker could join a void game or another country's game; a reversed fixture kept old names with new ids and score.  
+Now: Malformed and badly named events are skipped alone, overturned results are removed on re-read, awarded/retired/disqualified games are not played input, empty or shrunk season answers keep the good copy and failed seasons rotate, a team needs at least two votes, form and meetings are newest first with nothing from the future and same-competition season form comes first, void and wrong-country games never join, and a reversed fixture keeps names, ids and score together. Football only: only football reads ESPN day lists and Sportradar seasons this way.  
+Where: `tools/games-core.mjs`  
+Behaviour test: `tests/inputcheck.test.mjs`

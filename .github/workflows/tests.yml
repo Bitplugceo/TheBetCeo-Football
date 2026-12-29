@@ -88,3 +88,6 @@ jobs:
       - name: "nanback.test.mjs"
         if: ${{ !cancelled() }}
         run: node tests/nanback.test.mjs
+      - name: "Inputs checked against the sources: only played, finished, rightly named games count"
+        if: ${{ !cancelled() }}
+        run: node tests/inputcheck.test.mjs

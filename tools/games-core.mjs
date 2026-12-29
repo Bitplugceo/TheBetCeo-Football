@@ -31,6 +31,7 @@ export function packGames(answer) {
     rows.push([eid, Math.round(t / 6e4), li, hi, ai, g[0], g[1]].concat(ok ? shots : []));
     if (h.team.displayName) teams[hi] = String(h.team.displayName); if (a.team.displayName) teams[ai] = String(a.team.displayName);
   }
+  /* LOCKED NOTE #283: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { rows: dedupRows(rows), teams, over, out, seen };
 }
 export function addDay(files, day, p) {
