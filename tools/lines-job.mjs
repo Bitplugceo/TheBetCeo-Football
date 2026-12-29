@@ -9,7 +9,7 @@ import { packSporty, packCloudbet, packEspn, packScores, readable, newStore, loa
 const HOUR = 3600e3, MIN = 60e3, DAY = 864e5, RAW = PREFIX + "raw/", DAYS = PREFIX + "days/", SR = process.env.SR_BASE || "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/";
 /* which days' games are asked: today's and its neighbours every hour, the week every six hours, two weeks once a day, and a day that has no file yet at once.
    LOCKED NOTE #23: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-export const scoreDays = (now, have = []) => { const h = new Date(now).getUTCHours(), all = Array.from({ length: 18 }, (_, i) => i - 3), near = h === 0 ? all : h % 6 === 0 ? all.filter((d) => d < 8) : [-1, 0, 1]; return all.filter((d) => near.includes(d) || !have.includes(dayOf(now + d * DAY))).map((d) => dayOf(now + d * DAY)); };
+export const scoreDays = (now, have = []) => { const h = new Date(now).getUTCHours(), all = Array.from({ length: 19 }, (_, i) => i - 3), near = h === 0 ? all : h % 6 === 0 ? all.filter((d) => d < 8) : [-1, 0, 1]; return all.filter((d) => near.includes(d) || !have.includes(dayOf(now + d * DAY))).map((d) => dayOf(now + d * DAY)); };
 const ago = (t, now) => (Number(t) > 0 ? Math.round((now - t) / MIN) + " min ago" : "never");
 /* what is wrong with the recorder: a list, empty when all is well. { wait } is not a fault: it waits for the owner or for the first run. SportyBet's own pauses are no
    fault before twelve hours without a page */
