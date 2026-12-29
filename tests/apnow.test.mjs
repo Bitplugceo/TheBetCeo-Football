@@ -17,6 +17,8 @@ const g3=JSON.parse(JSON.stringify(g)); g3.fn=[3,10]; const p3=F.predict(g3,F.SE
 ok(p3.list.every(m=>!m.ap),"few form no AP leg");
 const g4=JSON.parse(JSON.stringify(g)); g4.fn=[0,0]; const p4=F.predict(g4,F.SETTINGS,shadow,now);
 ok(p4.list.some(m=>m.ap&&m.grade&&!m.rule&&!m.play),"unknown form: graded SHADOW AP leg, never rule/play "+JSON.stringify(p4.list.map(m=>[m.why&&m.why[0],m.grade,m.ap])));
+const g5=JSON.parse(JSON.stringify(g)); g5.sb.t=[2.5,10000,10000]; ok(F.predict(g5,F.SETTINGS,shadow,now).list.every(m=>!m.ap),"too-good stale price no AP leg");
+const g6=JSON.parse(JSON.stringify(g)); g6.sb.at=now+864e5; ok(F.predict(g6,F.SETTINGS,shadow,now).list.every(m=>!m.ap),"future price no AP leg");
 const app=fs.readFileSync(new URL("../app/app.js",import.meta.url),"utf8");
 ok(/d\.ap/.test(app),"app chooses ap legs");
 console.log((fail?"FAIL":"PASS")+" apnow: "+pass+" passed, "+fail+" failed"); process.exit(fail?1:0);

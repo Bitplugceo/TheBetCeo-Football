@@ -93,13 +93,13 @@
     if (ev + 1 < RULE.value) return ["value", "SportyBet pays " + price.toFixed(2) + ", that is not enough above the fair price"]; return null;
   }
   /* trust = { markets: { ou: { state }, ... }, leagues: { "li": { state, why } } }. rule true: the price rule holds, so it is a pick; play: it may be played */
-  function market(name, g, x, opt, stop, trust) {
+  function market(name, g, x, opt, stop, trust, at) {
     var chance = opt.chance, price = opt.price, T = (trust && trust.markets && trust.markets[name]) || { state: "shadow" }, L = trust && trust.leagues && trust.leagues[g.li], edge = price > 1 && isFinite(opt.edge) ? opt.edge : null, o = { market: name, chance: chance, win: chance, voidP: opt.voidP || 0, price: price > 1 ? price : null, fair: opt.fair > 1 ? opt.fair : null, edge: edge, grade: "", rule: false, play: false, why: null };
     o.why = stop || rule(name, chance, price, edge);
     if (o.why) { /* Auto Parlay like basketball: strongest priced prediction is a SHADOW leg with a grade, even when stale/apart/early/no-fair/value stops PLAY. Never invented: price required, kind/few/started/too-good excluded. */
       var blocked = ["started", "kind", "few_form", "no_price", "no_price_market", "too_good", "no_data"];
       /* LOCKED NOTE #287: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-      if (price > 1 && chance >= 0.55 && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || "C"; o.ap = true; }
+      if (price > 1 && price <= 20 && chance >= 0.55 && (edge == null || edge + 1 <= RULE.top) && isFinite(g.sb && g.sb.at) && g.sb.at <= at + MIN && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || "C"; o.ap = true; }
       return o; }
     o.rule = true; o.grade = grade(edge, chance); o.ap = true;
     if (L && L.state === "paused") o.why = ["league", "this league is paused: " + (L.why || "its picks did badly") + ". The pick is kept in shadow"];
@@ -141,7 +141,7 @@
       list.sort(function (a, b) { return (b.edge == null ? -9 : b.edge) - (a.edge == null ? -9 : a.edge) || b.chance - a.chance; });
       /* a too-good price on one side never blocks a valid opposite side */
       var best = list.find(function (o) { return o.edge !== null && o.edge >= RULE.value - 1 && o.edge + 1 <= RULE.top; }) || list.find(function (o) { return o.edge === null || o.edge + 1 <= RULE.top; }) || list[0];
-      var m = market(name, g, x, best, stop, trust); m.pick = best.pick; m.options = list; markets[name] = m;
+      var m = market(name, g, x, best, stop, trust, at); m.pick = best.pick; m.options = list; markets[name] = m;
     });
     if (x.rt && x.solid) { var ht = Math.max(Math.abs(x.rt[0] - x.w[0]), Math.abs(x.rt[2] - x.w[2])); if (ht > 0.15) warn.push("The bookmaker sees one team much stronger or weaker than our ratings do: an injury, a rested team or news we do not know."); }
     if (!x.solid) warn.push(x.src === "rt" ? (g.few ? "No bookmaker's price and few past games of these teams: this prediction is little more than the average of the league." : "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker.") : "Only SportyBet has a price: this prediction repeats its opinion without its margin.");
