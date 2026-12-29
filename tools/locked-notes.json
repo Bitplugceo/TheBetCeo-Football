@@ -3167,7 +3167,7 @@
   "now": "Strongest priced prediction per game is a graded SHADOW Auto Parlay leg (chance>=55%, price required, started/kind/proven-few/too-good excluded); unknown form is NO PLAY shadow only, proven fewer than 5 still blocked; rule/play/trust unchanged, no fake prices. Football only: five-market price rule is football's own.",
   "file": "shared/fb-formula.js",
   "has": [
-   "      if (price > 1 && chance >= 0.55 && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || \"C\"; o.ap = true; }"
+   "      if (price > 1 && price <= 20 && chance >= 0.55 && (edge == null || edge + 1 <= RULE.top) && isFinite(g.sb && g.sb.at) && g.sb.at <= at + MIN && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || \"C\"; o.ap = true; }"
   ],
   "test": "tests/apnow.test.mjs"
  }
