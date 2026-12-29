@@ -164,7 +164,7 @@
   /* one slip leg per game: strongest playable five-market leg by edge, min grade applied before choosing.
      Shadow/no-play legs are never chosen. */
   function chooseLeg(list, minGrade) {
-    var rank = { A: 3, B: 2, C: 1 }, both = (list || []).filter(function (d) { return d && d.ap && (!minGrade || (rank[d.grade] || 0) >= (rank[minGrade] || 0)); }).sort(function (a, b) { return b.chance - a.chance || (b.edge || 0) - (a.edge || 0); });
+    var rank = { A: 3, B: 2, C: 1 }, both = (list || []).filter(function (d) { return d && d.ap && (!minGrade || (rank[d.grade] || 0) >= (rank[minGrade] || 0)); }).sort(function (a, b) { return (b.play ? 2 : b.rule ? 1 : 0) - (a.play ? 2 : a.rule ? 1 : 0) || b.chance - a.chance || (b.edge || 0) - (a.edge || 0); });
     if (!both.length) return null;
     return { d: both[0], other: both[1] || null, why: "strongest Auto Parlay market by win chance, one leg per game" + (both[1] ? "; backup " + MARKET[both[1].market] + " " + both[1].pick : "") };
   }
