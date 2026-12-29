@@ -74,7 +74,9 @@
     if (!isFinite(g.t) || at >= g.t) return ["started", "the game has started"];
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
-    if (!Array.isArray(g.fn) || g.fn.length < 2 || !g.fn.slice(0, 2).every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; })) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
+    var fn = Array.isArray(g.fn) ? g.fn.slice(0, 2) : [], fnOk = fn.length === 2 && fn.every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; }), fnFew = fn.some(function (n) { return Number.isInteger(n) && n >= 1 && n < 5; });
+    if (fnFew) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
+    if (!fnOk) return ["form_unknown", "form games not known yet: NO PLAY, never padded; Auto Parlay shadow only"];
     if (!isFinite(g.sb.at) || g.sb.at > at + MIN || at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
     /* LOCKED NOTE #10: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!x || !x.solid || !x.full || !isFinite(g.fair && g.fair.at) || g.fair.at > at + MIN) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
@@ -93,7 +95,12 @@
   /* trust = { markets: { ou: { state }, ... }, leagues: { "li": { state, why } } }. rule true: the price rule holds, so it is a pick; play: it may be played */
   function market(name, g, x, opt, stop, trust) {
     var chance = opt.chance, price = opt.price, T = (trust && trust.markets && trust.markets[name]) || { state: "shadow" }, L = trust && trust.leagues && trust.leagues[g.li], edge = price > 1 && isFinite(opt.edge) ? opt.edge : null, o = { market: name, chance: chance, win: chance, voidP: opt.voidP || 0, price: price > 1 ? price : null, fair: opt.fair > 1 ? opt.fair : null, edge: edge, grade: "", rule: false, play: false, why: null };
-    o.why = stop || rule(name, chance, price, edge); if (o.why) return o; o.rule = true; o.grade = grade(edge, chance); o.ap = true;
+    o.why = stop || rule(name, chance, price, edge);
+    if (o.why) { /* Auto Parlay like basketball: strongest priced prediction is a SHADOW leg with a grade, even when stale/apart/early/no-fair/value stops PLAY. Never invented: price required, kind/few/started/too-good excluded. */
+      var blocked = ["started", "kind", "few_form", "no_price", "no_price_market", "too_good", "no_data"];
+      if (price > 1 && chance >= 0.55 && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || "C"; o.ap = true; }
+      return o; }
+    o.rule = true; o.grade = grade(edge, chance); o.ap = true;
     if (L && L.state === "paused") o.why = ["league", "this league is paused: " + (L.why || "its picks did badly") + ". The pick is kept in shadow"];
     else if (T.state !== "open") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 300) + " settled picks)"]; else o.play = true;
     return o;

@@ -35,7 +35,7 @@ export function sportyMarkets(markets, odd = {}, teams = {}) {
         const side = d === "home" || (hn && raw.startsWith(hn)) || oid === "1714" ? "home" : d === "away" || (an && raw.startsWith(an)) || oid === "1715" ? "away" : null;
         if (id === "29" && (d === "yes" || oid === "74")) (mk.btts = mk.btts || {}).yes = pr;
         else if (id === "29" && (d === "no" || oid === "76")) (mk.btts = mk.btts || {}).no = pr;
-        else if (id === "10" && ["1x", "x2", "12", "homeordraw", "draworaway", "homeoraway"].includes(raw)) (mk.dc = mk.dc || {})[{ homeordraw: "1X", draworaway: "X2", homeoraway: "12" }[raw] || raw.toUpperCase()] = pr;
+        else if (id === "10" && ["1x", "x2", "12", "homeordraw", "draworaway", "homeoraway", "home/draw", "draw/away", "home/away", "1orx", "xor2", "1or2", hn + "ordraw", "drawor" + an, hn + "or" + an, hn + "/draw", "draw/" + an, hn + "/" + an].includes(raw)) (mk.dc = mk.dc || {})[raw === "1x" || raw.includes("home") && raw.includes("draw") || raw.startsWith(hn) && raw.includes("draw") ? "1X" : raw === "x2" || raw.includes("draw") && (raw.includes("away") || raw.endsWith(an)) ? "X2" : "12"] = pr;
         else if (id === "11" && side) (mk.dnb = mk.dnb || {})[side] = pr;
         else if (id === "16" && side && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = side === "home" ? line : -line; (mk.ah = mk.ah || {})[side + (v > 0 ? "+" : "") + v] = pr; }
         else if ((id === "19" || id === "20") && line === 1.5 && (d === "over" || oid === "12")) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-over-1.5"] = pr;
