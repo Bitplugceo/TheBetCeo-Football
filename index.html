@@ -2737,7 +2737,7 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
     if (!isFinite(g.t) || at >= g.t) return ["started", "the game has started"];
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
-    var fn = Array.isArray(g.fn) ? g.fn.slice(0, 2) : [], fnOk = fn.length === 2 && fn.every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; }), fnFew = fn.some(function (n) { return Number.isInteger(n) && n >= 1 && n < 5; });
+    var fn = Array.isArray(g.fn) ? g.fn.slice(0, 2) : [], fnOk = fn.length === 2 && fn.every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; }), fnFew = fn.length !== 2 || fn.some(function (n) { return !(Number.isInteger(n) && n >= 0 && n <= 10) || (n >= 1 && n < 5); });
     if (fnFew) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
     if (!fnOk) return ["form_unknown", "form games not known yet: NO PLAY, never padded; Auto Parlay shadow only"];
     if (!isFinite(g.sb.at) || g.sb.at > at + MIN || at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
