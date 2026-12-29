@@ -3208,10 +3208,10 @@
   "n": 291,
   "title": "Basketball round 2, issue 865: The hidden screens of the siren are written on the page",
   "was": "Only a mouse could see that two taps open more.",
-  "now": "A small line under the title says it.",
+  "now": "The line was taken away again by the owner's order of 29 December 2026 (#321).",
   "file": "app/page.html",
-  "has": [
-   "double-tap: logs · double-tap again: report"
+  "gone": [
+   "double-tap again: report"
   ]
  },
  {
@@ -3494,5 +3494,27 @@
    "^http:\\/\\/127\\.0\\.0\\.1(:\\d+)?$/;"
   ],
   "test": "tests/round2.test.mjs"
+ },
+ {
+  "n": 320,
+  "title": "Design choice of the owner: no list \"Games used\" on the page",
+  "was": "The list of the games behind the numbers stood under the boxes.",
+  "now": "It is not shown in any engine. The engine still knows the games: the rest days, the count beside a box and the test \"has a team played since\" work as before.",
+  "file": "index.html",
+  "test": "tests/order2.test.mjs",
+  "gone": [
+   "gamesUsed"
+  ]
+ },
+ {
+  "n": 321,
+  "title": "Design choice of the owner: no line about the siren under \"Tracked Picks\"",
+  "was": "A small line said what one, two and three taps on the siren do.",
+  "now": "The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.",
+  "file": "app/page.html",
+  "gone": [
+   "double-tap again: report"
+  ],
+  "test": "tests/order2.test.mjs"
  }
 ]

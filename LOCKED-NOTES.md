@@ -1743,7 +1743,7 @@ Where: `app/look.css`
 
 **#291 Basketball round 2, issue 865: The hidden screens of the siren are written on the page**  
 Before: Only a mouse could see that two taps open more.  
-Now: A small line under the title says it.  
+Now: The line was taken away again by the owner's order of 29 December 2026 (#321).  
 Where: `app/page.html`
 
 **#292 Basketball round 2, issue 953: The leagues stand in the order of the alphabet**  
@@ -1886,3 +1886,15 @@ Before: Since only the engines' own pages may read them, the hourly robots, whic
 Now: A page on 127.0.0.1 counts as our own; every other page stays shut out.  
 Where: `worker/fb-worker.js`  
 Behaviour test: `tests/round2.test.mjs`
+
+**#320 Design choice of the owner: no list "Games used" on the page**  
+Before: The list of the games behind the numbers stood under the boxes.  
+Now: It is not shown in any engine. The engine still knows the games: the rest days, the count beside a box and the test "has a team played since" work as before.  
+Where: `index.html`  
+Behaviour test: `tests/order2.test.mjs`
+
+**#321 Design choice of the owner: no line about the siren under "Tracked Picks"**  
+Before: A small line said what one, two and three taps on the siren do.  
+Now: The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.  
+Where: `app/page.html`  
+Behaviour test: `tests/order2.test.mjs`
