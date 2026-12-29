@@ -40,9 +40,9 @@ Now: A game gets the closing prices only when the teams, the start and the score
 Where: `tools/market.mjs`  
 Behaviour test: `tests/value.test.mjs`
 
-**#7 SportyBet: only the first two pages**  
+**#7 SportyBet: every page in turn**  
 Before: All eight pages were read in turn, one every half hour. A game's price was up to eight hours old, and nearly no price of ESPN stood beside it.  
-Now: Only pages 1 and 2 are read, the big leagues, still one request every half hour. Neither page waits longer than two hours. Football only: the other engines read other lists.  
+Now: Every page is read in turn, still one request every half hour, soonest games first, a page never read before all (owner order 29 Dec 2026: all matches complete; this opens the old first-two-pages rule). Football only: the other engines read other lists.  
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
 

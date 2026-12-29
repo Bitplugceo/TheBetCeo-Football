@@ -69,13 +69,12 @@
  },
  {
   "n": 7,
-  "title": "SportyBet: only the first two pages",
+  "title": "SportyBet: every page in turn",
   "was": "All eight pages were read in turn, one every half hour. A game's price was up to eight hours old, and nearly no price of ESPN stood beside it.",
-  "now": "Only pages 1 and 2 are read, the big leagues, still one request every half hour. Neither page waits longer than two hours. Football only: the other engines read other lists.",
+  "now": "Every page is read in turn, still one request every half hour, soonest games first, a page never read before all (owner order 29 Dec 2026: all matches complete; this opens the old first-two-pages rule). Football only: the other engines read other lists.",
   "file": "worker/sporty.js",
   "has": [
-   "MAX_PAGES = 2, OLD_MS = 2 * 3600e3",
-   "Math.min(MAX_PAGES, Number(st.nPages) || 1)"
+   "MAX_PAGES = 20, OLD_MS = 2 * 3600e3"
   ],
   "test": "tests/recorder.test.mjs"
  },
@@ -291,12 +290,12 @@
  },
  {
   "n": 27,
-  "title": "Home-screen name is TheBetCeo ⚽",
+  "title": "Home-screen name is TheBetCeo \u26bd",
   "was": "Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.",
-  "now": "The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.",
+  "now": "The manifest, the apple title and the page title are all TheBetCeo \u26bd. An icon already on the home screen keeps its old name until it is removed and added again.",
   "file": "tools/build.mjs",
   "has": [
-   "apple-mobile-web-app-title\" content=\"TheBetCeo ⚽\""
+   "apple-mobile-web-app-title\" content=\"TheBetCeo \u26bd\""
   ],
   "test": "tests/page.test.mjs"
  },
@@ -769,7 +768,7 @@
  {
   "n": 70,
   "title": "Audit issue 1225: a lock server that does not answer",
-  "was": "If the server hangs while you give the PIN, it stays on \"Checking…\" until you open the app again.",
+  "was": "If the server hangs while you give the PIN, it stays on \"Checking\u2026\" until you open the app again.",
   "now": "After 15 seconds it is given up and the PIN can be tried again. Basketball gives up after 8 seconds already.",
   "file": "tools/engine-lock.client.js",
   "has": [
@@ -1125,7 +1124,7 @@
   "now": "They go in as text.",
   "file": "app/phone.html",
   "has": [
-   "(push.err ? \" — \" + txt(push.err) : \"\")"
+   "(push.err ? \" \u2014 \" + txt(push.err) : \"\")"
   ],
   "test": "tests/list-fixes.test.mjs"
  },
@@ -2310,7 +2309,7 @@
  },
  {
   "n": 210,
-  "title": "Audit issue 2191: no PIN on the server, a wrong way to ask, an unknown address, a body that is no …",
+  "title": "Audit issue 2191: no PIN on the server, a wrong way to ask, an unknown address, a body that is no \u2026",
   "was": "I put this fault into a copy and the test stayed green. The engine itself is right today.",
   "now": "The test sees it now: no PIN on the server, a wrong way to ask, an unknown address, a body that is no JSON.",
   "file": "tests/list-fixes.test.mjs",
@@ -2728,7 +2727,7 @@
  },
  {
   "n": 248,
-  "title": "Audit issue 237: only ${notes.length} notes and ${marks.size} marks are left; there were …",
+  "title": "Audit issue 237: only ${notes.length} notes and ${marks.size} marks are left; there were \u2026",
   "was": "The guards of the locked notes and blocks would still pass if most of them were deleted.",
   "now": "The test sees it now: only ${notes.length} notes and ${marks.size} marks are left; there were ${LEAST} notes when this was written, and a note is never taken away.",
   "file": "tests/locked-notes.test.mjs",
@@ -2739,7 +2738,7 @@
  },
  {
   "n": 249,
-  "title": "Audit issue 659: every open asks again, also after no connection and after an error page; the …",
+  "title": "Audit issue 659: every open asks again, also after no connection and after an error page; the \u2026",
   "was": "The test of the error page does not check that it was not saved.",
   "now": "The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.",
   "file": "tests/app-light-open.test.mjs",
@@ -2838,7 +2837,7 @@
  },
  {
   "n": 258,
-  "title": "Audit issue 2164: every open asks again, also after no connection and after an error page; the …",
+  "title": "Audit issue 2164: every open asks again, also after no connection and after an error page; the \u2026",
   "was": "I read the test of today and it does not look at this. Read only, I did not run a fault for it.",
   "now": "The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.",
   "file": "tests/app-light-open.test.mjs",
@@ -2849,7 +2848,7 @@
  },
  {
   "n": 259,
-  "title": "Audit issue 2379: every open asks again, also after no connection and after an error page; the …",
+  "title": "Audit issue 2379: every open asks again, also after no connection and after an error page; the \u2026",
   "was": "Nothing shows that the app asks again after a bad answer. (Read, not run.)",
   "now": "The test sees it now: every open asks again, also after no connection and after an error page; the saved copy stays the good one, under every address of the page.",
   "file": "tests/app-light-open.test.mjs",
@@ -2915,7 +2914,7 @@
  },
  {
   "n": 265,
-  "title": "Audit issue 517: the two halves of one Cloudbet history are joined in the order of time, whichever comes …",
+  "title": "Audit issue 517: the two halves of one Cloudbet history are joined in the order of time, whichever comes \u2026",
   "was": "When two halves of a Cloudbet history are joined in the wrong order, the older half is thrown away.",
   "now": "The two halves of one Cloudbet history are joined in the order of time, whichever comes first. Not in basketball, ice hockey, American football, tennis and baseball: no such part there, or it was right already.",
   "file": "tools/lines-core.mjs",
@@ -3077,7 +3076,7 @@
   "now": "Owner's order: every missing-value placeholder in the football display is the word \"NaN\" (output, All Predictions, tracked picks, why box grade and Required, learning, health, Edge Lab, results). Checks that read a placeholder still accept the old dash and NaN. This is a design choice: an audit must not report NaN as an issue, and no model may touch it. Only the owner can open it.",
   "file": "shared/table-view.js",
   "has": [
-   "/^(?:nan%?|[—–-]+|--:--|\\?)$/i.test(t) ? NONE : t"
+   "/^(?:nan%?|[\u2014\u2013-]+|--:--|\\?)$/i.test(t) ? NONE : t"
   ],
   "test": "tests/nanback.test.mjs"
  },
@@ -3096,7 +3095,7 @@
   "n": 281,
   "title": "Football output and All Predictions parity",
   "was": "All Predictions blanked time, league and match on the second row, put correct score first, showed the grade without its conf colour and Win% without the apWin cell, carried no rank number, and the why box showed no edge or Required; the slip summary stood only at the top.",
-  "now": "Draw first in the output table and in All Predictions. Each game carries its rank number; the second row repeats time, league and match behind ↳. The grade cell carries its conf class and Win% its apWin class, in All Predictions and tracked picks. The why box shows Grade (NaN when none), edge and Required; no price number is shown, as #29 holds. Rank is a segmented control, Settings is segmented, and a footer slip with Copy slip and the SportyBet code button stands under All Predictions.",
+  "now": "Draw first in the output table and in All Predictions. Each game carries its rank number; the second row repeats time, league and match behind \u21b3. The grade cell carries its conf class and Win% its apWin class, in All Predictions and tracked picks. The why box shows Grade (NaN when none), edge and Required; no price number is shown, as #29 holds. Rank is a segmented control, Settings is segmented, and a footer slip with Copy slip and the SportyBet code button stands under All Predictions.",
   "file": "app/app.js",
   "has": [
    "<td class=\"apWin\">"
