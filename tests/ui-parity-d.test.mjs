@@ -18,7 +18,7 @@ function extract(name) {
   return null;
 }
 const load = (name, deps = "") => { const t = extract(name); return t ? new Function(deps + "\n" + t + "\nreturn " + name + ";")() : null; };
-const pick = (o) => Object.assign({ id: "1", m: "draw", p: 0.3, x: 3.7, t: 1000, resultStatus: "win", play: false, g: "B" }, o);
+const pick = (o) => Object.assign({ id: "1", m: "ou", p: 0.3, x: 3.7, t: 1000, resultStatus: "win", play: false, g: "B" }, o);
 
 /* 1 calibration: exact Brier/ECE from settled chance+result only */
 const calibStats = load("calibStats");
@@ -142,8 +142,8 @@ has(/saveFailCount\+\+|saveFailCount \+= 1/, "save failures are counted, not jus
 has(/watchdogRows\(/, "watchdog section uses the expanded checks");
 
 /* locked scope */
-ok(!/Auto Parlay|autoParlay|parlay/i.test(src.replace(/trackerAutoParlayBtn/g, "")), "no Auto Parlay is added");
-has(/draw: "Draw", score: "Correct Score"/, "only draw and correct score markets");
+ok(/AUTO PARLAY/.test(src) && /apLegs/.test(src), "Auto Parlay with legs selector (Diana 29 Dec)");
+has(/ou: "Over\/Under Goals"/, "five markets, draw/CS deleted");
 ok(!/moveStats[\s\S]{0,400}two\(|Lines[\s\S]{0,600}sb\.was\)/.test(src), "lines tab shows no odds value");
 
 

@@ -87,7 +87,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
 /* LOCKED #281 4: AP/output parity in the built page sources */
 { const app = read("app/app.js");
   ok(/↳/.test(app) && /apWin/.test(app) && /conf-/.test(app), "AP subrow repeats with ↳, Win% cell is apWin, grade carries conf class");
-  ok(/\[p\.draw, p\.score\]/.test(app) && !/p\.score, p\.draw/.test(app), "Draw first in output and AP order");
+  ok(/p\.list\.forEach/.test(app) && /AUTO PARLAY/.test(app), "five markets in output and Auto Parlay");
   ok(/#\s*" \+ \(i \+ 1\)|rank/.test(app), "AP rows carry their rank number");
   ok(/Required:/.test(app) && /Edge/.test(app), "why box shows edge and Required");
   ok(/apFooter/.test(read("app/page.html")) && /apSeg|fb-seg/.test(app + read("app/page.html")), "AP footer slip and segmented settings controls stand"); }

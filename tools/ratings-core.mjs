@@ -32,4 +32,11 @@ export const unpack = (f) => ({ teams: new Map(Object.entries(f.teams).map(([k, 
 /* the newest ten games of a team, newest first: [start, against, home?, goals for, goals against] */
 export function forms(rows, n = 10, until = Infinity) { const by = new Map(), add = (k, x) => { const l = by.get(k) || []; l.push(x); by.set(k, l); }; for (const r of rows || []) { if (!(r[1] < until) || r[3] === r[4]) continue; add(r[3], [r[1], r[4], 1, r[5], r[6]]); add(r[4], [r[1], r[3], 0, r[6], r[5]]); } for (const [k, l] of by) by.set(k, l.sort((x, y) => y[0] - x[0]).slice(0, n)); return by; }
 /* the newest ten meetings of two teams, seen from the first: [start, home?, goals of the first, goals of the second] */
-export function meetings(rows, pairs, until = Infinity) { const want = new Map(pairs.map(([a, b]) => [Math.min(a, b) + "-" + Math.max(a, b), []])); for (const r of rows || []) { if (!(r[1] < until) || r[3] === r[4]) continue; const l = want.get(Math.min(r[3], r[4]) + "-" + Math.max(r[3], r[4])); if (l) l.push(r); } return (a, b) => (want.get(Math.min(a, b) + "-" + Math.max(a, b)) || []).sort((x, y) => y[1] - x[1]).slice(0, 10).map((r) => (r[3] === a ? [r[1], 1, r[5], r[6]] : [r[1], 0, r[6], r[5]])); }
+export function meetings(rows, pairs, until = Infinity) { const want = new Map(pairs.map(([a, b]) => [Math.min(a, b) + "-" + Math.max(a, b), []])); for (const r of rows || []) { if (!(r[1] < until) || r[3] === r[4]) continue; const l = want.get(Math.min(r[3], r[4]) + "-" + Math.max(r[3], r[4])); if (l) l.push(r); } return (a, b) => (want.get(Math.min(a, b) + "-" + Math.max(a, b)) || []).sort((x, y) => y[1] - x[1]).slice(0, 10).map((r) => [...(r[3] === a ? [r[1], 1, r[5], r[6]] : [r[1], 0, r[6], r[5]]), h2hWeight(r[1], until === Infinity ? r[1] : until)]); }
+
+/* venue form: last 5 at home and last 5 away, looking further back than the last 10 */
+export function venueForms(rows, n = 5, until = Infinity) { const by = new Map(), add = (k, home, x) => { const l = by.get(k) || [[], []]; l[home ? 0 : 1].push(x); by.set(k, l); };
+  for (const r of rows || []) { if (!(r[1] < until) || r[3] === r[4]) continue; add(r[3], 1, [r[1], r[4], 1, r[5], r[6]]); add(r[4], 0, [r[1], r[3], 0, r[6], r[5]]); }
+  for (const [k, l] of by) by.set(k, l.map((x) => x.sort((a, b) => b[0] - a[0]).slice(0, n))); return by; }
+/* H2H weight: recent counts more, older than three years counts less (half-life two years) */
+export const h2hWeight = (startMin, untilMin) => Math.round(1000 * 0.5 ** (Math.max(0, untilMin - startMin) / (365.25 * 1440) / 2)) / 1000;

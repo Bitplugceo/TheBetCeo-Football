@@ -43,7 +43,7 @@ if (edgeOf) {
 }
 ok(!/edge:\s*p\.e\b/.test(src), "result rows no longer read the undefined p.e");
 has(/edge:\s*edgeOf\(p\)/, "result rows compute edge via edgeOf");
-has(/seenScore/, "All-mode said score rows are deduped against tracked score picks");
+has(/seenGame/, "All-mode said rows deduped against tracked picks");
 
 /* 4 tracker: malformed stored shape, save failure honoured + banner/toast, Load More, whole-pool counts */
 const cleanStored = load("cleanStored");
@@ -52,10 +52,10 @@ if (cleanStored) {
   eq(cleanStored(null), { rows: {}, del: {}, out: {} }, "null stored shape");
   eq(cleanStored("junk"), { rows: {}, del: {}, out: {} }, "string stored shape");
   eq(cleanStored([1, 2]), { rows: {}, del: {}, out: {} }, "array stored shape");
-  const c = cleanStored({ rows: { "1|draw": { id: "1", m: "draw", t: 5, pick: "DRAW", h: "A", a: "B" }, "2|score": null, "3|draw": "x", bad: { id: "9" } }, del: [], out: { "1|draw": 7, "x|y": "no" }, at: "soon" });
-  eq(Object.keys(c.rows), ["1|draw"], "only well-formed rows survive");
+  const c = cleanStored({ rows: { "1|ou": { id: "1", m: "ou", t: 5, pick: "Over 2.5", h: "A", a: "B" }, "2|btts": null, "3|ou": "x", bad: { id: "9" } }, del: [], out: { "1|ou": 7, "x|y": "no" }, at: "soon" });
+  eq(Object.keys(c.rows), ["1|ou"], "only well-formed rows survive");
   eq(c.del, {}, "array del becomes an object");
-  eq(c.out, { "1|draw": 7 }, "only numeric out stamps survive");
+  eq(c.out, { "1|ou": 7 }, "only numeric out stamps survive");
   ok(!("at" in c) || typeof c.at === "number", "non-numeric at is dropped");
 }
 has(/cleanStored\(JSON\.parse/, "stored picks are cleaned on load");
@@ -90,22 +90,22 @@ has(/slipLegs\(list\)\.filter/, "min-grade also filters slip legs");
 has(/Slip: /, "Slip N legs summary exists");
 has(/data-slipcopy|Copy slip/, "copy-slip exists");
 has(/shadow[^\n]{0,80}no code|no code[^\n]{0,80}shadow/i, "shadow slip says no code");
-const chooseLeg = load("chooseLeg");
+const chooseLeg = load("chooseLeg", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };");
 ok(!!chooseLeg, "chooseLeg helper exists");
 if (chooseLeg) {
-  const d = (market, edge, play = true) => ({ market, edge, play, pick: market === "draw" ? "DRAW" : "1-1", grade: "B", chance: 0.3 });
+  const d = (market, edge, play = true) => ({ market, edge, play, pick: "Over 2.5", grade: "B", chance: 0.3 });
   /* original identity (pre-parity bookSheet: [draw, score], first playable per game; page.test
      expects marketId 1 / outcomeId 2). No Diana rule replaced it with higher-edge. */
-  eq(chooseLeg(d("draw", 0.03), d("score", 0.09)).d.market, "draw", "both playable: Draw first, as before parity (page test identity)");
-  eq(chooseLeg(d("draw", 0.09), d("score", 0.03)).d.market, "draw", "both playable: Draw first whatever the edges");
-  eq(chooseLeg(d("draw", 0.03, false), d("score", 0.09)).d.market, "score", "draw not playable: Correct Score is the leg");
-  ok(/Draw first/.test(chooseLeg(d("draw", 0.03), d("score", 0.09)).why) && /one leg per game/.test(chooseLeg(d("draw", 0.03), d("score", 0.09)).why), "the choice says why: " + chooseLeg(d("draw", 0.03), d("score", 0.09)).why);
-  eq(chooseLeg(d("draw", 0.03), d("score", 0.09, false)).d.market, "draw", "a shadow leg is never chosen over a play leg");
-  eq(chooseLeg(d("draw", 0.03, false), d("score", 0.09, false)), null, "no play leg, no slip leg");
-  ok(/only/.test(chooseLeg(d("draw", 0.03), d("score", 0.09, false)).why), "single playable market is said explicitly");
+  eq(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).d.market, "btts", "both playable: strongest edge first");
+  eq(chooseLeg([d("ou", 0.09), d("btts", 0.03)]).d.market, "ou", "both playable: strongest edge wins");
+  eq(chooseLeg([d("ou", 0.03, false), d("btts", 0.09)]).d.market, "btts", "ou not playable: btts is the leg");
+  ok(/strongest/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).why) && /one leg per game/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).why), "the choice says why");
+  eq(chooseLeg([d("ou", 0.03), d("btts", 0.09, false)]).d.market, "ou", "a shadow leg is never chosen over a play leg");
+  eq(chooseLeg([d("ou", 0.03, false), d("btts", 0.09, false)]), null, "no play leg, no slip leg");
+  ok(/strongest/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09, false)]).why), "single playable market is said");
 }
 ok(!/at " \+ two\(x\.d\.price\)/.test(src), "book sheet shows no odds price (#29)");
-has(/chooseLeg\(p\.draw, p\.score\)/, "book/AP slip uses the Draw-first choice");
+has(/chooseLeg\(p\.list\)/, "book/AP slip uses strongest-edge choice");
 
 /* 7 share backup with download fallback */
 has(/navigator\.share/, "backup uses navigator.share when available");
@@ -120,8 +120,8 @@ has(/addEventListener\("offline"|addEventListener\("online"/, "online/offline re
 has(/replayLog|unsent/, "notes made before the debugger existed are replayed into it");
 
 /* locked scope: draw + correct score only, no Auto Parlay feature added */
-ok(!/Auto Parlay|autoParlay|parlay/i.test(src.replace(/trackerAutoParlayBtn/g, "")), "no Auto Parlay is added");
-has(/draw: "Draw", score: "Correct Score"/, "only draw and correct score markets");
+ok(/AUTO PARLAY/.test(src) && /apLegs/.test(src), "Auto Parlay with legs selector (Diana 29 Dec)");
+has(/ou: "Over\/Under Goals"/, "five markets, draw/CS deleted");
 
 
 /* attack round: AP filters reach the sheet, honest counts/messages, 50 cap, dedupe, ASCII copy */
@@ -145,17 +145,17 @@ if (tickFirst) {
   const mixed = tickFirst([{ d: { edge: null } }, { d: { edge: 0.5 } }].concat(Array.from({ length: 49 }, () => ({ d: { edge: 0.1 } }))));
   ok(mixed.filter(Boolean).length === 50 && !mixed[0] && mixed[1], "a leg with no edge is ticked last, not first");
 }
-const slipLegs = load("slipLegs", extract("chooseLeg") || "");
+const slipLegs = load("slipLegs", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };" + (extract("chooseLeg") || ""));
 ok(!!slipLegs, "slipLegs helper exists");
 if (slipLegs) {
-  const g = (id) => ({ g: { id }, p: { ok: true, draw: { market: "draw", play: true, pick: "DRAW", edge: 0.03 }, score: { market: "score", play: true, pick: "1-1", edge: 0.09 } } });
+  const g = (id) => ({ g: { id }, p: { ok: true, list: [{ market: "ou", play: true, pick: "Over 2.5", edge: 0.03, chance: 0.5, price: 2 }, { market: "btts", play: true, pick: "Yes", edge: 0.09, chance: 0.5, price: 2 }] } });
   eq(slipLegs([g(71), g("71"), g(72)]).map((x) => String(x.g.id)), ["71", "72"], "slipLegs dedupes by game id (number and string are one game)");
 }
-const slipText = load("slipText", "var pct = function (x) { return Math.round(100 * x) + '%'; }; var when = function () { return 'today'; }; var nb = function (t) { return String(t).replace(/(\d)-(\d)/g, '$1\u2011$2'); };");
+const slipText = load("slipText", "var pct = function (x) { return Math.round(100 * x) + '%'; }; var when = function () { return 'today'; }; var MARKET = { ou: 'Over/Under Goals' }; var nb = function (t) { return String(t).replace(/(\d)-(\d)/g, '$1\u2011$2'); };");
 ok(!!slipText, "slipText helper exists");
 if (slipText) {
-  const txt = slipText([{ g: { h: "A", a: "B", t: 1 }, d: { market: "score", pick: "1-1", grade: "B", chance: 0.2 }, why: "Draw first - one leg per game" }]);
-  ok(txt.includes("Correct Score 1-1"), "copied slip keeps the ASCII hyphen in the score: " + txt.split("\n")[1]);
+  const txt = slipText([{ g: { h: "A", a: "B", t: 1 }, d: { market: "ou", pick: "Over 2.5", grade: "B", chance: 0.2, price: 2 }, why: "strongest - one leg per game" }]);
+  ok(txt.includes("Over/Under Goals Over 2.5") && txt.includes("Combined chance"), "copied slip market + combined chance: " + txt);
   ok(!/[\u2011\u2014]/.test(txt), "copied slip has no non-breaking hyphen or em dash");
 }
 const trackerEmptyText = load("trackerEmptyText");

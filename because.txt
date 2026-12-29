@@ -1,0 +1,1 @@
+Diana 29 Dec 2026 ordered in her own words: implement input rules, Auto Parlay exactly like basketball, five markets and DELETE draw and correct score permanently, show price/edge. Locked input files lines-core/lines-sport/sporty changed only for the new markets' prices.

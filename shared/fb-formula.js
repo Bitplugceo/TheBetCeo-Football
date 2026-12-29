@@ -1,6 +1,6 @@
 /* === FB-FORMULA BEGIN === */
 /* Design: The football formula, one text for the page and for the hourly job: shared/fb-formula.js, copied into index.html as it is (tools/build.mjs).
-   Two markets: draw, and correct score. Both count ninety minutes. The chances come from the fair price of a second bookmaker (ESPN shows DraftKings, then Cloudbet) with
+   Five markets: over/under goals, both teams to score, double chance / draw no bet, Asian handicap, team total goals. Draw and correct score are deleted. All count ninety minutes. The chances come from the fair price of a second bookmaker (ESPN shows DraftKings, then Cloudbet) with
    the margin taken out by powers. Without one they come from our own team ratings, and without those from SportyBet's own price; then the game is predicted too, but never
    played. From home, draw, away and the goal line two goal numbers are found, and from them the chance of every score: Poisson with the low scores corrected (rho) and a
    table measured on 197,915 past games. SportyBet's price is then held against our chance. */
@@ -71,7 +71,7 @@
     return { src: src, w: use, goals: z, line: o ? line[0] : null, c: c, rt: rt, solid: src === "es" || src === "cb", full: src === "rt" || !!own || !!o };
   }
   /* friendlies, youth and reserve teams: predicted, never played */
-  var ODD = /friendl|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|junior|reserve|primavera|academy|\bii\b|amateurs?|\bjong\b|\bcastilla\b|\batletic\b|\btest\b|exhibition|legends/i;
+  var ODD = /friendl|women|womens|ladies|\bwfc\b|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|junior|reserve|primavera|academy|\bii\b|amateurs?|\bjong\b|\bcastilla\b|\batletic\b|\btest\b|exhibition|legends/i;
   /* a second team by its name alone: trailing B, II or 2, also before FC */
   var SECOND = /\s(b|ii|2)(\s+(fc|cf|sc|ac|afc))?\s*$/i;
   function odd(g) { return ODD.test([g.c, g.l, g.h, g.a].join(" ")) || SECOND.test(String(g.h || "")) || SECOND.test(String(g.a || "")); }
@@ -81,7 +81,8 @@
   function gate(g, x, at) {
     if (at >= g.t) return ["started", "the game has started"];
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
-    if (odd(g)) return ["kind", "friendlies, youth and reserve teams are not played"];
+    if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
+    if (!g.fn || Math.min(g.fn[0] || 0, g.fn[1] || 0) < 5) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
     if (at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
     /* LOCKED NOTE #10: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!x || !x.solid) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
@@ -91,8 +92,7 @@
   }
   /* the rule itself: null when the price is good enough */
   function rule(market, chance, price) {
-    var v = chance * price, need = market === "draw" ? RULE.value : RULE.scoreValue; if (!(price > 1)) return ["closed", "SportyBet has this bet closed now"];
-    if (market === "draw" && chance < RULE.chance) return ["chance", "draw chance " + pct(chance) + ", at least " + pct(RULE.chance, 0) + " is needed"];
+    var v = chance * price, need = RULE.value; if (!(price > 1)) return ["no_price_market", "SportyBet has shown no price for this market yet, so it cannot be played"];
     if (v > RULE.top) return ["too_good", "the price is " + pct(v - 1) + " above fair: more likely a mistake than a gift"];
     if (v < need) return ["value", "SportyBet pays " + price.toFixed(2) + ", at least " + (need / chance).toFixed(2) + " is needed"]; return null;
   }
@@ -104,18 +104,39 @@
     else if (T.state !== "open") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 300) + " settled picks)"]; else o.play = true;
     return o;
   }
+  var MARKETS = ["ou", "btts", "dc", "ah", "tt"];
   function predict(g, s, trust, at) {
     at = at || Date.now(); var x = chances(g, s), stop = gate(g, x, at); if (!x) return { ok: false, why: stop && stop[0] !== "started" ? stop : ["no_data", "no price and no past games of these teams"] };
-    var P = function (v) { return v > 1000 ? v / 1000 : null; }, c = (g.sb && g.sb.c) || [], order = x.c.slice(0, 25).map(function (p, i) { return i; }).sort(function (a, b) { return x.c[b] - x.c[a] || a - b; }), best = order[0], d = market("draw", g, x, x.w[1], P(g.sb && g.sb.w && g.sb.w[1]) || 0, stop, trust), noScore = !stop && !x.full ? ["no_line", "no goal line to build the scores from"] : stop, z = market("score", g, x, x.c[best], P(c[best]) || 0, noScore, trust), warn = [];
-    d.pick = "DRAW"; z.pick = scoreName(best); z.i = best;
-    var top = order.slice(0, 5).map(function (i) { return { i: i, name: scoreName(i), chance: x.c[i], price: P(c[i]) }; });
-    if (x.rt && x.solid) { var gap = x.rt[1] - x.w[1]; if (Math.abs(gap) > 0.06) warn.push("Our own ratings see the draw at " + pct(x.rt[1]) + ", the bookmaker at " + pct(x.w[1]) + "."); var ht = Math.max(Math.abs(x.rt[0] - x.w[0]), Math.abs(x.rt[2] - x.w[2])); if (ht > 0.15) warn.push("The bookmaker sees one team much stronger or weaker than our ratings do: an injury, a rested team or news we do not know."); }
-    if (d.rule && z.rule && best % 6 === 0) warn.push("Draw and " + scoreName(best) + " in one game are nearly the same bet. Play one of them.");
+    var P = function (v) { return v > 1000 ? v / 1000 : null; }, gr = grid(x.goals[0], x.goals[1], tableOf(s), s && s.rho), pr = { hw: 0, dr: 0, aw: 0, over: 0, btts: 0, hOver: 0, aOver: 0 };
+    for (var h = 0; h < N; h++) for (var a = 0; a < N; a++) { var q = gr[h][a]; if (h > a) pr.hw += q; else if (h === a) pr.dr += q; else pr.aw += q; if (h + a > 2.5) pr.over += q; if (h > 0 && a > 0) pr.btts += q; if (h > 1.5) pr.hOver += q; if (a > 1.5) pr.aOver += q; }
+    var mk = (g.sb && g.sb.mk) || {}, ouT = g.sb && g.sb.t;
+    var opts = {
+      ou: [["Over 2.5", pr.over, P(ouT && ouT[1])], ["Under 2.5", 1 - pr.over, P(ouT && ouT[2])]],
+      btts: [["Yes", pr.btts, P(mk.btts && mk.btts.yes)], ["No", 1 - pr.btts, P(mk.btts && mk.btts.no)]],
+      dc: [["1X", pr.hw + pr.dr, P(mk.dc && mk.dc["1X"])], ["X2", pr.aw + pr.dr, P(mk.dc && mk.dc["X2"])], ["12", pr.hw + pr.aw, P(mk.dc && mk.dc["12"])],
+           ["DNB Home", pr.hw / Math.max(pr.hw + pr.aw, 1e-9), P(mk.dnb && mk.dnb.home)], ["DNB Away", pr.aw / Math.max(pr.hw + pr.aw, 1e-9), P(mk.dnb && mk.dnb.away)]],
+      ah: [["Home -0.5", pr.hw, P(mk.ah && mk.ah["home-0.5"])], ["Away +0.5", pr.aw + pr.dr, P(mk.ah && mk.ah["away+0.5"])], ["Away -0.5", pr.aw, P(mk.ah && mk.ah["away-0.5"])], ["Home +0.5", pr.hw + pr.dr, P(mk.ah && mk.ah["home+0.5"])]],
+      tt: [["Home Over 1.5", pr.hOver, P(mk.tt && mk.tt["home-over-1.5"])], ["Home Under 1.5", 1 - pr.hOver, P(mk.tt && mk.tt["home-under-1.5"])],
+           ["Away Over 1.5", pr.aOver, P(mk.tt && mk.tt["away-over-1.5"])], ["Away Under 1.5", 1 - pr.aOver, P(mk.tt && mk.tt["away-under-1.5"])]]
+    }, markets = {}, warn = [];
+    MARKETS.forEach(function (name) {
+      var list = opts[name].map(function (o) { return { pick: o[0], chance: o[1], price: o[2], edge: o[2] ? o[1] * o[2] - 1 : null }; });
+      list.sort(function (a, b) { return (b.edge == null ? -9 : b.edge) - (a.edge == null ? -9 : a.edge) || b.chance - a.chance; });
+      var best = list[0], m = market(name, g, x, best.chance, best.price || 0, stop, trust); m.pick = best.pick; m.options = list; markets[name] = m;
+    });
+    if (x.rt && x.solid) { var ht = Math.max(Math.abs(x.rt[0] - x.w[0]), Math.abs(x.rt[2] - x.w[2])); if (ht > 0.15) warn.push("The bookmaker sees one team much stronger or weaker than our ratings do: an injury, a rested team or news we do not know."); }
     if (!x.solid) warn.push(x.src === "rt" ? (g.few ? "No bookmaker's price and few past games of these teams: this prediction is little more than the average of the league." : "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker.") : "Only SportyBet has a price: this prediction repeats its opinion without its margin.");
-    return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: x.w, goals: x.goals, line: x.line, c: x.c, rt: x.rt, draw: d, score: z, top: top, warn: warn };
+    return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: x.w, goals: x.goals, line: x.line, rt: x.rt, markets: markets, list: MARKETS.map(function (k) { return markets[k]; }), warn: warn };
   }
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */
-  function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = Number(r[0]), a = Number(r[1]); if (!(h >= 0) || !(a >= 0)) return null; return (market === "draw" ? h === a : scoreName(scoreIndex(h, a)) === pick) ? "win" : "loss"; }
+  function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = Number(r[0]), a = Number(r[1]); if (!(h >= 0) || !(a >= 0)) return null;
+    var win = null;
+    if (market === "ou") win = pick === "Over 2.5" ? h + a > 2.5 : h + a < 2.5;
+    else if (market === "btts") win = pick === "Yes" ? h > 0 && a > 0 : h === 0 || a === 0;
+    else if (market === "dc") { if (/^DNB/.test(pick)) { if (h === a) return "void"; win = pick === "DNB Home" ? h > a : a > h; } else win = pick === "1X" ? h >= a : pick === "X2" ? a >= h : h !== a; }
+    else if (market === "ah") win = pick === "Home -0.5" ? h > a : pick === "Away -0.5" ? a > h : pick === "Home +0.5" ? h >= a : a >= h;
+    else if (market === "tt") win = pick === "Home Over 1.5" ? h > 1.5 : pick === "Home Under 1.5" ? h < 1.5 : pick === "Away Over 1.5" ? a > 1.5 : a < 1.5;
+    return win === null ? null : win ? "win" : "loss"; }
   /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
      last word is the code of today's text, which is plain fb-1.1 (the odd-team gate grew: Jong, B, Castilla, Atletic, Amateurs, U-digit) */
   function codeId(parts) {
@@ -125,7 +146,7 @@
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
   /* LOCKED NOTE #47: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  VERSION = plus("fb-1.1", [RULE, GRADES, SETTINGS, TABLE, clamp, fair, grid, sums, goals, tableOf, cells, scoreChances, scoreIndex, fairScores, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, predict, settle], "18f9hza");
-  return { VERSION: VERSION, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, fair: fair, grid: grid, sums: sums, goals: goals, scoreChances: scoreChances, fairScores: fairScores, cells: cells, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, scoreName: scoreName, scoreIndex: scoreIndex, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
+  VERSION = plus("fb-2.0", [RULE, GRADES, SETTINGS, TABLE, clamp, fair, grid, sums, goals, tableOf, cells, scoreChances, scoreIndex, fairScores, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, predict, settle], "five-markets");
+  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, fair: fair, grid: grid, sums: sums, goals: goals, scoreChances: scoreChances, fairScores: fairScores, cells: cells, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, scoreName: scoreName, scoreIndex: scoreIndex, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
 });
 /* === FB-FORMULA END === */

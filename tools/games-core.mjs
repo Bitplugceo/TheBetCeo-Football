@@ -2,6 +2,7 @@
    leagues. The teams' strength (tools/ratings-core.mjs), the last ten games and the past meetings come from it. One file a month:
      { v: 1, month, days: { "2026-12-26": number of games }, teams: { number: name }, rows: [[game, start in minutes, league, home, away, goals, goals, shots, shots], ...] }
    A game that went into extra time counts with its goals up to the ninetieth minute, read from the goal minutes; when those do not add up to the final score it is left out. */
+import { LEAGUES } from "./espn-leagues.mjs";
 export const BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/all/scoreboard?limit=1000&dates=", DAY = 864e5, YEARS = 5;
 export const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10), GAMES = "fb/v1/games/", fileOf = (day) => GAMES + day.slice(0, 7) + ".json.gz";
 const whole = (x) => (x != null && /^\d{1,2}$/.test(String(x).trim()) ? Number(x) : null);
@@ -18,7 +19,9 @@ export function packGames(answer) {
     if (!/^STATUS_(FULL_TIME|FINAL|FINAL_AET|FINAL_PEN)$/.test(st || "")) continue; over++;
     if (type.completed === false || (type.state && type.state !== "post")) { out++; continue; }
     let g = [whole(h.score), whole(a.score)];
-    if (!idOk(eid) || !idOk(hi) || !idOk(ai) || hi === ai || !(li > 0) || !(t > 0) || g.some((x) => x === null)) { out++; continue; }
+    const L = LEAGUES.get(li), hn = String((h.team || {}).displayName || ""), an = String((a.team || {}).displayName || "");
+    /* senior competitive only: no friendlies, women, youth, reserve/second teams; unknown league is not counted */
+    if (!idOk(eid) || !idOk(hi) || !idOk(ai) || hi === ai || !L || L.women || L.youth || /friendly|emirates_cup|champions_cup|gamper|world_challenge/.test(L.key) || /\b(jong|castilla|atletic|amateurs?|reserves?|academy)\b|\su-?\d{1,2}\b|\s(b|ii|2)(\s+(fc|cf|sc))?$/i.test(hn + " " + an) || !(t > 0) || g.some((x) => x === null)) { out++; continue; }
     const details = arr(c.details).filter((d) => d && d.scoringPlay && !d.shootout);
     const extra = /AET|PEN/.test(st) || details.some((d) => Number((d.period || {}).number) > 2);
     if (extra) { const all = details, n = (l) => [hi, ai].map((id) => l.filter((d) => Number((d.team || {}).id) === id).length), sum = n(all); if (sum[0] !== g[0] || sum[1] !== g[1]) { out++; continue; }
