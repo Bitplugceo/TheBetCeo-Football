@@ -11,6 +11,7 @@
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, table strength, ratings mix, draw-probability calibration, and form/venue/H2H weight (0 until proven) */
   var SETTINGS = { v: 1, rho: -0.06, table: 1, mix: 0, draw: 0, form: 0 };
+  /* LOCKED NOTE #285: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a corrupt setting never arms a pick: non-finite falls back, every number clamped to its sane range */
   function cleanSettings(s) { var o = Object.assign({}, SETTINGS, s), num = function (k, a, b) { o[k] = isFinite(o[k]) ? clamp(Number(o[k]), a, b) : SETTINGS[k]; }; num("rho", -0.3, 0.3); num("table", 0, 2); num("mix", 0, 0.6); num("draw", -0.3, 0.3); num("form", 0, 0.5); o.v = isFinite(o.v) ? o.v : 1; return o; }
   var SOURCE = { es: "ESPN (DraftKings)", cb: "Cloudbet", rt: "our team ratings", sb: "SportyBet's own price" };

@@ -3137,5 +3137,16 @@
    "  var MARKETS = [\"ou\", \"btts\", \"dc\", \"ah\", \"tt\"];"
   ],
   "test": "tests/markets.test.mjs"
+ },
+ {
+  "n": 285,
+  "title": "Attack fixes: five-market edge, parser, closing, inputs, Auto Parlay",
+  "was": "Attack helpers proved: DNB edge inflated, NaN settings played, handicap sign wrong, team totals unparsed, stale/unflipped market prices, shadow could never open, voids counted as losses, friendly cups counted as form, Auto Parlay broke after the code sheet.",
+  "now": "Attack fixes hold: DNB edge counts the draw refund, corrupt settings never PLAY, a too-good price never blocks the valid opposite side, fewer than 5 form games is NO PLAY in formula/record/Auto Parlay, SportyBet five-market prices are read by market number with opposite handicap signs and team totals by market, stale market prices expire and flip when teams swap, closing fair chances cover all five markets so shadow can open, voids are not losses, form/venue/H2H merge newest-first senior-competitive only, Auto Parlay legs count never collides with the code sheet and non-Over/Under legs are never silently swapped, draw/correct-score remnants deleted from learner/backtest/report. Football only; other engines do not have these markets.",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "  /* a corrupt setting never arms a pick: non-finite falls back, every number clamped to its sane range */"
+  ],
+  "test": "tests/attackfix.test.mjs"
  }
 ]
