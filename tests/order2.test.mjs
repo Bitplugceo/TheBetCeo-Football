@@ -12,7 +12,7 @@ const group = async (n, f) => { try { await f(); } catch (e) { bad++; console.lo
 await group("games used, siren line", async () => { const { createRequire } = await import("node:module"), G = createRequire(import.meta.url)("../shared/games-used.js"); G.show({}, { sides: [{ name: "Alpha", rows: [] }], marks: { a: { all: 6 } } });
   same("the engine still knows the games, the page has no list", [/Alpha/.test(G.known()), G.label("aFTScored", 10, 10), (G.show(null), G.known())], [true, "6/10 THIS SEASON + 4 OLDER", ""]); same("no such list and no siren line on the page", [/id\s*=\s*"gamesUsed"/.test(page), /double-tap again/.test(page)], [false, false]); });
 await group("LOCKED #322", async () => { const { createRequire } = await import("node:module"), { recent } = createRequire(import.meta.url)("../shared/games-used.js"), D = 864e5, now = Date.UTC(2026, 11, 29), ago = (...d) => d.map((x) => ({ t: now - x * D })), days = (l) => l.map((g) => Math.round((now - g.t) / D));
-  same("LOCKED #322 this season and the last one count, the one before does not", days(recent(ago(5, 60, 250, 300, 420, 620, 640), now)), [5, 60, 250, 300, 420]);
+  same("LOCKED #322 this season and the last one count, the one before does not", days(recent(ago(5, 60, 250, 300, 370, 420, 560, 640), now)), [5, 60, 250, 300, 370, 420]);
   same("LOCKED #322 a team that left out a season has none of the season before last", days(recent(ago(2, 30, 600, 610), now)), [2, 30]);
   same("LOCKED #322 national teams have long breaks: a year always counts, two years never", days(recent(ago(40, 130, 260, 364, 500, 731), now)), [40, 130, 260, 364]);
   same("LOCKED #322 tennis: this year and the last one", days(recent(ago(3, 100, 400, 727, 730), now, null, true)), [3, 100, 400, 727]); });
