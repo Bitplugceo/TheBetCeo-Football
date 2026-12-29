@@ -1725,3 +1725,158 @@ Before: 101 games predicted, 0 playable, Grade NaN: apfix only graded rule legs 
 Now: Strongest priced prediction per game is a graded SHADOW Auto Parlay leg (chance>=55%, price required, started/kind/proven-few/too-good excluded); unknown form is NO PLAY shadow only, proven fewer than 5 still blocked; rule/play/trust unchanged, no fake prices. Football only: five-market price rule is football's own.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/apnow.test.mjs`
+
+**#288 Basketball round 2, issue 186: A moved handicap the engine does not believe in**  
+Before: A handicap whose line had moved could be booked on a line that the engine's own number does not reach.  
+Now: The engine's own number must stand on the right side of the new handicap line too; else the game is left out.  
+Where: `shared/slip-book.js`
+
+**#289 Basketball round 2, issue 855: On a small phone the words of the top line do not lie on each other**  
+Before: The middle part could cover the name and the buttons.  
+Now: On narrow screens the parts stand beside each other.  
+Where: `app/look.css`
+
+**#290 Basketball round 2, issue 857: Three empty style rules are gone**  
+Before: They did nothing.  
+Now: They are taken out.  
+Where: `app/look.css`
+
+**#291 Basketball round 2, issue 865: The hidden screens of the siren are written on the page**  
+Before: Only a mouse could see that two taps open more.  
+Now: A small line under the title says it.  
+Where: `app/page.html`
+
+**#292 Basketball round 2, issue 953: The leagues stand in the order of the alphabet**  
+Before: Inside a letter they stood as they were typed.  
+Now: They are sorted by name.  
+Where: `app/screens.js`
+
+**#293 Basketball round 2, issue 1003: The round refresh button lies in the corner**  
+Before: It lay over the text in the middle of the right side.  
+Now: It starts at the bottom right, and the pages end a little higher so that it covers nothing.  
+Where: `app/phone.html`
+
+**#294 Basketball round 2, issue 1013: A refused bet is remembered, however its line is written**  
+Before: "164.50" and "164.5" counted as two, so it was asked again.  
+Now: The number counts, not the way it is written.  
+Where: `shared/slip-book.js`
+
+**#295 Basketball round 2, issue 1099: Files with keys can not be uploaded by mistake**  
+Before: Only one kind of them was on the list.  
+Now: .env files are on it too.  
+Where: `.gitignore`
+
+**#296 Basketball round 2, issue 267: The PIN screen can be scrolled on a short screen**  
+Before: With the keyboard open a part of the card was cut off.  
+Now: The screen scrolls, and the card stays in the middle when it fits.  
+Where: `tools/engine-lock.client.js`
+
+**#297 Basketball round 2, issue 497: A league can be chosen with the keyboard**  
+Before: The rows could not be reached.  
+Now: Tab, Enter and the space key work, and Enter in the search box takes the first one.  
+Where: `app/screens.js`
+
+**#298 Basketball round 2, issue 1005: The look for a new version leaves nothing behind**  
+Before: After each one without an answer an ear stayed open.  
+Now: It is closed each time.  
+Where: `app/refresh.html`
+
+**#299 Basketball round 2, issue 725: The keys for the notifications are tried before they are trusted**  
+Before: A pair of two halves that do not belong together was kept, and no notification could be signed.  
+Now: The pair signs a test word; when that fails a new pair takes its place.  
+Where: `worker/push.js`
+
+**#300 Basketball round 2, issue 728: A new phone does not push another one out of the notifications**  
+Before: The seventh phone took the place of the oldest without a word.  
+Now: It is refused, and the app says why. A phone that signs up again is no new one.  
+Where: `worker/push.js`
+
+**#301 Basketball round 2, issue 1038: A phone whose keys are damaged is taken off the list of notifications**  
+Before: It was tried again with every message and never removed.  
+Now: It goes when it is read or when its keys can not be used. A fault of the server's own key takes no phone off.  
+Where: `worker/push.js`
+
+**#302 Basketball round 2, issue 736: A missing number of requests is not taken for nothing used**  
+Before: An empty number was read as zero, so the jobs thought the whole day was left.  
+Now: It is said that the count can not be read.  
+Where: `worker/usage.js`
+
+**#303 Basketball round 2, issue 659: A closed door is not taken for a refused game**  
+Before: When the server said locked or limit in another place of its answer, the slip was searched for a bad game.  
+Now: Both places are read.  
+Where: `shared/slip-book.js`
+
+**#304 Basketball round 2, issue 660: Only the game that was left out is taken off the slip**  
+Before: Another game whose number ended the same could go too.  
+Now: The whole number is compared.  
+Where: `shared/slip-book.js`
+
+**#305 Basketball round 2, issue 661: Another line is only offered when it is open and has a price**  
+Before: Lines without a price, or closed ones written as words, were offered.  
+Now: They are left out.  
+Where: `shared/slip-book.js`
+
+**#306 Basketball round 2, issue 662: An empty booking code is no code**  
+Before: It was shown as if the slip had been booked.  
+Now: The app says that no code was made.  
+Where: `shared/slip-book.js`
+
+**#307 Basketball round 2, issue 663: A handicap side that is not known is shown without a team**  
+Before: It was shown as the away team.  
+Now: Only the line stands there then.  
+Where: `shared/table-view.js`
+
+**#308 Basketball round 2, issue 1015: The box with the reasons shows real numbers only**  
+Before: It could print NaN, undefined and a chance above 100%.  
+Now: A chance that can not be is left out; without a count of meetings it says that there were none to check.  
+Where: `shared/table-view.js`
+
+**#309 Basketball round 2, issue 1014: One moved line is tried once**  
+Before: The same line in other writings was tried again and again.  
+Now: Each line stands in the list once.  
+Where: `shared/slip-book.js`
+
+**#310 Basketball round 2, issue 498: The league button never shows an old league**  
+Before: After "Clear" it kept the name of the league before.  
+Now: It looks at the chosen league all the time.  
+Where: `app/screens.js`
+
+**#311 Basketball round 2, issue 866: Small clocks rest while the page is not seen**  
+Before: Four of them went on in the background and used the battery.  
+Now: They wait until the page is seen again.  
+Where: `app/screens.js`
+
+**#312 Basketball round 2, issue 856: The words in the report tables can be read**  
+Before: They were 8 points small.  
+Now: They are 11 points; a wide table moves sideways on a phone.  
+Where: `app/look.css`
+
+**#313 Basketball round 2, issue 864: The window of tracked picks is a window for a screen reader too**  
+Before: It had no name, and the keyboard stayed behind it.  
+Now: It has a name; the keyboard goes in and comes back out.  
+Where: `app/app.js`
+
+**#314 Basketball round 2, issue 903: The keyboard keeps its place when the list is drawn again**  
+Before: Every new drawing threw it back to the top of the page.  
+Now: The buttons above the list stay, and in the list the same button is chosen again.  
+Where: `app/app.js`
+
+**#315 Basketball round 2, issue 908: A market without a win has an empty bar**  
+Before: The bar was a little filled.  
+Now: Zero is zero.  
+Where: `app/app.js`
+
+**#316 Basketball round 2, issue 999: One pick is "1 pick"**  
+Before: It said "1 picks" when one pick waited for its result.  
+Now: One is one pick, more are picks.  
+Where: `app/app.js`
+
+**#317 Basketball round 2, issue 720: Only the engines' own pages may read the server's answers in a browser**  
+Before: Any website could read them if it had the key.  
+Now: The server names the page that asks, and only when it is one of the engines' pages. The public copy of the app stays open to all.  
+Where: `worker/fb-worker.js`
+
+**#318 Basketball round 2, issue 266: White words on green and orange can be read**  
+Before: White on those colours was too weak to read well.  
+Now: The greens and the orange behind white words are darker; their meaning is the same.  
+Where: `app/look.css`

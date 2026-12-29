@@ -169,6 +169,14 @@ display: flex;
 align-items: center;
 gap: 10px;
 }
+/* LOCKED NOTE #289: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+@media (max-width: 380px) {
+.app-header { gap: 6px; }
+.brand-name { font-size: 18px; white-space: nowrap; }
+.header-center { position: static; transform: none; flex: 0 0 auto; }
+.brand-right { gap: 5px; white-space: nowrap; }
+.header-icon-btn { letter-spacing: .5px !important; }
+}
 .header-error-btn {
 background: none !important;
 border: none !important;
@@ -382,7 +390,7 @@ opacity: 0.5;
 cursor: not-allowed;
 }
 .fetch-btn {
-background: #49a443 !important;
+background: #2e7d32 !important;
 color: #fff !important;
 padding: 6px 12px !important;
 font-size: 12px !important;
@@ -410,7 +418,7 @@ min-width: 90px !important;
 text-align: center;
 }
 .fixture-day.active {
-background: #49a443 !important;
+background: #2e7d32 !important;
 color: #fff !important;
 border-color: #49a443 !important;
 }
@@ -444,7 +452,7 @@ color: var(--text);
 }
 .autocomplete-list div:hover,
 .autocomplete-list div.active {
-background: #49a443 !important;
+background: #2e7d32 !important;
 color: #fff !important;
 }
 .autocomplete-list div.group-label {
@@ -533,7 +541,7 @@ min-width: 0 !important;
 width: auto !important;
 }
 #runBtn {
-background: #3a9c35 !important;
+background: #257a20 !important;
 color: #fff !important;
 box-shadow: 0 2px 8px rgba(58, 156, 53, 0.35) !important;
 }
@@ -575,7 +583,7 @@ color: var(--text) !important;
 font-weight: 600 !important;
 }
 .pred-over {
-background: #3a9c35 !important;
+background: #257a20 !important;
 color: #fff !important;
 font-weight: 800 !important;
 }
@@ -585,7 +593,7 @@ color: #fff !important;
 font-weight: 800 !important;
 }
 .pred-home {
-background: #3a9c35 !important;
+background: #257a20 !important;
 color: #fff !important;
 font-weight: 800 !important;
 }
@@ -609,17 +617,17 @@ font-weight: 700 !important;
 }
 
 .conf-a {
-background: #2f8f4a !important;
+background: #257a20 !important;
 color: #fff !important;
 font-weight: 800 !important;
 }
 .conf-b {
-background: #4aa346 !important;
+background: #2e7d32 !important;
 color: #fff !important;
 font-weight: 800 !important;
 }
 .conf-c {
-background: #d98a00 !important;
+background: #9c6200 !important;
 color: #fff !important;
 font-weight: 800 !important;
 }
@@ -724,7 +732,7 @@ color: #ffffff !important;
 }
 #trackedPicksTable td.track-win,
 body.dark-mode #trackedPicksTable td.track-win {
-background: #3a9c35 !important;
+background: #257a20 !important;
 color: #fff !important;
 }
 #trackedPicksTable td.track-loss,
@@ -742,9 +750,9 @@ body.dark-mode #trackedPicksTable td.track-pending {
 background: #eceff3 !important;
 color: #2a2f38 !important;
 }
-body.dark-mode .conf-a { background: #2f8f4a !important; color: #fff !important; }
-body.dark-mode .conf-b { background: #4aa346 !important; color: #fff !important; }
-body.dark-mode .conf-c { background: #d98a00 !important; color: #fff !important; }
+body.dark-mode .conf-a { background: #257a20 !important; color: #fff !important; }
+body.dark-mode .conf-b { background: #2e7d32 !important; color: #fff !important; }
+body.dark-mode .conf-c { background: #9c6200 !important; color: #fff !important; }
 body.dark-mode .conf-none { background: #0f0f0f !important; color: #9a9a9a !important; }
 #results.bb-run-pending td:nth-child(4) { background: var(--panel) !important; }
 .tracker-head {
@@ -752,7 +760,7 @@ font-size: 13px !important;
 font-weight: 800 !important;
 }
 .track-win {
-background: #3a9c35 !important;
+background: #257a20 !important;
 color: #fff !important;
 font-weight: 800 !important;
 }
@@ -1254,14 +1262,14 @@ font-weight: 700;
 width: 100%;
 border-collapse: collapse;
 table-layout: auto;
-font-size: 8px;
+font-size: 11px;
 line-height: 1.1;
 background: var(--panel);
 }
 .tracker-analytics-table th,
 .tracker-analytics-table td {
 border: 1px solid var(--table-border);
-padding: 3px 2px;
+padding: 6px 5px;
 text-align: left;
 vertical-align: top;
 white-space: normal;
@@ -1315,7 +1323,7 @@ line-height: 1.25;
 @media (max-width: 560px) {
 /* LOCKED NOTE #37: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 .tracker-analytics-table.tracker-gods-eye-table {
-font-size: 8.5px;
+font-size: 11px;
 }
 .tracker-analytics-table.tracker-gods-eye-table th,
 .tracker-analytics-table.tracker-gods-eye-table td {
@@ -1573,13 +1581,15 @@ white-space: normal;
 width: auto;
 }
 @media (max-width: 560px) {
+/* LOCKED NOTE #312: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 .tracker-analytics-table {
-font-size: 7.5px;
+font-size: 11px;
+min-width: 0; /* never wider than the phone */
 line-height: 1.1;
 }
 .tracker-analytics-table th,
 .tracker-analytics-table td {
-padding: 3px 2px;
+padding: 6px 5px;
 }
 .tracker-analytics-table th {
 white-space: normal;
@@ -1669,15 +1679,11 @@ font-size: 9px !important;
 text-transform: uppercase;
 padding: 10px 1px !important;
 }
-#trackedPicksTable td:nth-child(4) {
-}
-#trackedPicksTable td:nth-child(6) {
-}
+
 #trackedPicksTable td:nth-child(7) {
 opacity: 0.8;
 }
-#trackedPicksTable td:nth-child(8) {
-}
+
 html.bb-at-top {
 background-color: #e41827 !important;
 }

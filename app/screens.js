@@ -68,7 +68,7 @@ function render(q) {
 q = String(q || "").toLowerCase().trim();
 list.innerHTML = "";
 var have = {}, last = null;
-opts().sort(function (a, b) { return (letterOf(a.textContent) === "#" ? 0 : 1) - (letterOf(b.textContent) === "#" ? 0 : 1); }).forEach(function(o) {
+opts().sort(function (a, b) { return (letterOf(a.textContent) === "#" ? 0 : 1) - (letterOf(b.textContent) === "#" ? 0 : 1) || String(a.textContent).localeCompare(String(b.textContent)); }).forEach(function(o) {
 var t = o.textContent;
 if (q && t.toLowerCase().indexOf(q) < 0 && o.value.indexOf(q) < 0) return;
 var L = letterOf(t);
@@ -85,6 +85,10 @@ var d = document.createElement("div");
 d.className = "bbo" + (o.value === sel.value ? " sel" : "");
 d.textContent = t;
 d.dataset.v = o.value;
+/* LOCKED NOTE #297: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+d.tabIndex = 0;
+d.setAttribute("role", "button");
+if (o.value === sel.value) d.setAttribute("aria-current", "true");
 list.appendChild(d);
 });
 offs = {};
@@ -115,31 +119,26 @@ if (y != null) list.scrollTop = y;
 var lastV = sel.value, labelPollTimer = null;
 function startLabelPolling() {
 if (labelPollTimer !== null) return;
+/* LOCKED NOTE #311: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 labelPollTimer = setInterval(function() {
-if (sel.value !== lastV) {
+if (!document.hidden && sel.value !== lastV) {
 lastV = sel.value;
 label();
 }
 }, 700);
 }
-function stopLabelPolling() {
-if (labelPollTimer !== null) {
-clearInterval(labelPollTimer);
-labelPollTimer = null;
-}
-}
+/* LOCKED NOTE #310: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+startLabelPolling(); /* for good: the league can change while the window is closed */
 function open() {
 search.value = "";
 render("");
 modal.classList.add("open");
 measure();
 label();
-startLabelPolling();
 var s = list.querySelector(".bbo.sel");
 if (s) list.scrollTop = s.offsetTop - list.offsetTop - 80;
 }
 function close() {
-stopLabelPolling();
 modal.classList.remove("open");
 }
 btn.addEventListener("click", open);
@@ -151,6 +150,14 @@ search.addEventListener("input", function() {
 render(search.value);
 list.scrollTop = 0;
 measure();
+});
+list.addEventListener("keydown", function(e) {
+var d = e.key === "Enter" || e.key === " " ? e.target.closest(".bbo") : null;
+if (d) { e.preventDefault(); d.click(); }
+});
+search.addEventListener("keydown", function(e) {
+var d = e.key === "Enter" && search.value.trim() ? list.querySelector(".bbo") : null;
+if (d) { e.preventDefault(); d.click(); }
 });
 list.addEventListener("click", function(e) {
 var d = e.target.closest ? e.target.closest(".bbo") : null;

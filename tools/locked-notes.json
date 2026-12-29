@@ -3170,5 +3170,318 @@
    "      if (price > 1 && price <= 20 && chance >= 0.55 && (edge == null || edge + 1 <= RULE.top) && isFinite(g.sb && g.sb.at) && g.sb.at <= at + MIN && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || \"C\"; o.ap = true; }"
   ],
   "test": "tests/apnow.test.mjs"
+ },
+ {
+  "n": 288,
+  "title": "Basketball round 2, issue 186: A moved handicap the engine does not believe in",
+  "was": "A handicap whose line had moved could be booked on a line that the engine's own number does not reach.",
+  "now": "The engine's own number must stand on the right side of the new handicap line too; else the game is left out.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "if (hcp && h && isFinite(own) && h * (/^(over|under)$/.test(who) ? now - own : own + now) >= 0) return null; /* own is the home margin. With HOME or AWAY, now is the home line: together they are the e"
+  ]
+ },
+ {
+  "n": 289,
+  "title": "Basketball round 2, issue 855: On a small phone the words of the top line do not lie on each other",
+  "was": "The middle part could cover the name and the buttons.",
+  "now": "On narrow screens the parts stand beside each other.",
+  "file": "app/look.css",
+  "has": [
+   ".header-center { position: static; transform: none; flex: 0 0 auto; }"
+  ]
+ },
+ {
+  "n": 290,
+  "title": "Basketball round 2, issue 857: Three empty style rules are gone",
+  "was": "They did nothing.",
+  "now": "They are taken out.",
+  "file": "app/look.css",
+  "has": [
+   "}\n\nhtml.bb-at-top {"
+  ],
+  "gone": [
+   "#trackedPicksTable td:nth-child(8) {\n}"
+  ]
+ },
+ {
+  "n": 291,
+  "title": "Basketball round 2, issue 865: The hidden screens of the siren are written on the page",
+  "was": "Only a mouse could see that two taps open more.",
+  "now": "A small line under the title says it.",
+  "file": "app/page.html",
+  "has": [
+   "double-tap: logs · double-tap again: report"
+  ]
+ },
+ {
+  "n": 292,
+  "title": "Basketball round 2, issue 953: The leagues stand in the order of the alphabet",
+  "was": "Inside a letter they stood as they were typed.",
+  "now": "They are sorted by name.",
+  "file": "app/screens.js",
+  "has": [
+   "opts().sort(function (a, b) { return (letterOf(a.textContent) === \"#\" ? 0 : 1) - (letterOf(b.textContent) === \"#\" ? 0 : 1) || String(a.textContent).localeCompare(String(b.textContent)); })"
+  ]
+ },
+ {
+  "n": 293,
+  "title": "Basketball round 2, issue 1003: The round refresh button lies in the corner",
+  "was": "It lay over the text in the middle of the right side.",
+  "now": "It starts at the bottom right, and the pages end a little higher so that it covers nothing.",
+  "file": "app/phone.html",
+  "has": [
+   "y: Math.max(MARGIN, vh() - SIZE - 70) };"
+  ]
+ },
+ {
+  "n": 294,
+  "title": "Basketball round 2, issue 1013: A refused bet is remembered, however its line is written",
+  "was": "\"164.50\" and \"164.5\" counted as two, so it was asked again.",
+  "now": "The number counts, not the way it is written.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "return [String(k.eventId == null ? \"\" : k.eventId).replace(/^sr:match:/i, \"\"), k.marketId, bare(k.specifier).replace(\"#\", String(lineIn(k.specifier))), k.outcomeId].join(\"|\"); }"
+  ]
+ },
+ {
+  "n": 295,
+  "title": "Basketball round 2, issue 1099: Files with keys can not be uploaded by mistake",
+  "was": "Only one kind of them was on the list.",
+  "now": ".env files are on it too.",
+  "file": ".gitignore",
+  "has": [
+   ".env*\n!.env.example"
+  ]
+ },
+ {
+  "n": 296,
+  "title": "Basketball round 2, issue 267: The PIN screen can be scrolled on a short screen",
+  "was": "With the keyboard open a part of the card was cut off.",
+  "now": "The screen scrolls, and the card stays in the middle when it fits.",
+  "file": "tools/engine-lock.client.js",
+  "has": [
+   "+ \"#engineLockOverlay{overflow-y:auto;height:100vh;height:100dvh}#engineLockOverlay>*{margin:auto}\""
+  ]
+ },
+ {
+  "n": 297,
+  "title": "Basketball round 2, issue 497: A league can be chosen with the keyboard",
+  "was": "The rows could not be reached.",
+  "now": "Tab, Enter and the space key work, and Enter in the search box takes the first one.",
+  "file": "app/screens.js",
+  "has": [
+   "search.addEventListener(\"keydown\", function(e) {\nvar d = e.key === \"Enter\" && search.value.trim()"
+  ]
+ },
+ {
+  "n": 298,
+  "title": "Basketball round 2, issue 1005: The look for a new version leaves nothing behind",
+  "was": "After each one without an answer an ear stayed open.",
+  "now": "It is closed each time.",
+  "file": "app/refresh.html",
+  "has": [
+   "if (on) sw.removeEventListener(\"message\", on); } catch (_e) {} resolve(v); };"
+  ]
+ },
+ {
+  "n": 299,
+  "title": "Basketball round 2, issue 725: The keys for the notifications are tried before they are trusted",
+  "was": "A pair of two halves that do not belong together was kept, and no notification could be signed.",
+  "now": "The pair signs a test word; when that fails a new pair takes its place.",
+  "file": "worker/push.js",
+  "has": [
+   "const broken = await pushPairWorks(st.vapid) ? null : JSON.stringify(st.vapid || null); if (broken) st = Object.assign(st, { vapid: null });"
+  ]
+ },
+ {
+  "n": 300,
+  "title": "Basketball round 2, issue 728: A new phone does not push another one out of the notifications",
+  "was": "The seventh phone took the place of the oldest without a word.",
+  "now": "It is refused, and the app says why. A phone that signs up again is no new one.",
+  "file": "worker/push.js",
+  "has": [
+   "full = others.length >= PUSH_MAX_SUBS;"
+  ]
+ },
+ {
+  "n": 301,
+  "title": "Basketball round 2, issue 1038: A phone whose keys are damaged is taken off the list of notifications",
+  "was": "It was tried again with every message and never removed.",
+  "now": "It goes when it is read or when its keys can not be used. A fault of the server's own key takes no phone off.",
+  "file": "worker/push.js",
+  "has": [
+   "async function pushKeysUsable(s) { if (!pushKeysOk(s)) return false; try { await crypto.subtle.importKey(\"raw\", pushUnb64u(s.keys.p256dh), { name: \"ECDH\", namedCurve: \"P-256\" }, false, []); return tru"
+  ]
+ },
+ {
+  "n": 302,
+  "title": "Basketball round 2, issue 736: A missing number of requests is not taken for nothing used",
+  "was": "An empty number was read as zero, so the jobs thought the whole day was left.",
+  "now": "It is said that the count can not be read.",
+  "file": "worker/usage.js",
+  "has": [
+   "if (j.errors && !Array.isArray(j.errors) || list.some("
+  ]
+ },
+ {
+  "n": 303,
+  "title": "Basketball round 2, issue 659: A closed door is not taken for a refused game",
+  "was": "When the server said locked or limit in another place of its answer, the slip was searched for a bad game.",
+  "now": "Both places are read.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "!stop.test(String(js.error || \"\"));"
+  ]
+ },
+ {
+  "n": 304,
+  "title": "Basketball round 2, issue 660: Only the game that was left out is taken off the slip",
+  "was": "Another game whose number ended the same could go too.",
+  "now": "The whole number is compared.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "function idOf(v) { return String(v == null ? \"\" : v).trim().replace(/^sr:match:/i, \"\"); }"
+  ]
+ },
+ {
+  "n": 305,
+  "title": "Basketball round 2, issue 661: Another line is only offered when it is open and has a price",
+  "was": "Lines without a price, or closed ones written as words, were offered.",
+  "now": "They are left out.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "|| Number(o.odds) > 1) && !shut(o.isActive)"
+  ]
+ },
+ {
+  "n": 306,
+  "title": "Basketball round 2, issue 662: An empty booking code is no code",
+  "was": "It was shown as if the slip had been booked.",
+  "now": "The app says that no code was made.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "throw new Error(\"the server made no code\");"
+  ]
+ },
+ {
+  "n": 307,
+  "title": "Basketball round 2, issue 663: A handicap side that is not known is shown without a team",
+  "was": "It was shown as the away team.",
+  "now": "Only the line stands there then.",
+  "file": "shared/table-view.js",
+  "has": [
+   "team_b)$/.test(s) ? team(h ?"
+  ]
+ },
+ {
+  "n": 308,
+  "title": "Basketball round 2, issue 1015: The box with the reasons shows real numbers only",
+  "was": "It could print NaN, undefined and a chance above 100%.",
+  "now": "A chance that can not be is left out; without a count of meetings it says that there were none to check.",
+  "file": "shared/table-view.js",
+  "has": [
+   "var met = !!h && typeof h ==="
+  ]
+ },
+ {
+  "n": 309,
+  "title": "Basketball round 2, issue 1014: One moved line is tried once",
+  "was": "The same line in other writings was tried again and again.",
+  "now": "Each line stands in the list once.",
+  "file": "shared/slip-book.js",
+  "has": [
+   "return q.line === r.line; }) === i;"
+  ]
+ },
+ {
+  "n": 310,
+  "title": "Basketball round 2, issue 498: The league button never shows an old league",
+  "was": "After \"Clear\" it kept the name of the league before.",
+  "now": "It looks at the chosen league all the time.",
+  "file": "app/screens.js",
+  "has": [
+   "startLabelPolling(); /* for good: the league can change while the window is closed */"
+  ]
+ },
+ {
+  "n": 311,
+  "title": "Basketball round 2, issue 866: Small clocks rest while the page is not seen",
+  "was": "Four of them went on in the background and used the battery.",
+  "now": "They wait until the page is seen again.",
+  "file": "app/screens.js",
+  "has": [
+   "if (!document.hidden && sel.value"
+  ]
+ },
+ {
+  "n": 312,
+  "title": "Basketball round 2, issue 856: The words in the report tables can be read",
+  "was": "They were 8 points small.",
+  "now": "They are 11 points; a wide table moves sideways on a phone.",
+  "file": "app/look.css",
+  "has": [
+   "min-width: 0; /* never wider than the phone */"
+  ]
+ },
+ {
+  "n": 313,
+  "title": "Basketball round 2, issue 864: The window of tracked picks is a window for a screen reader too",
+  "was": "It had no name, and the keyboard stayed behind it.",
+  "now": "It has a name; the keyboard goes in and comes back out.",
+  "file": "app/app.js",
+  "has": [
+   "document.body.style.top = \"\"; window.scrollTo(0, lockedAt); var from = opener, back = function () { try { if (from && document.contains(from) && !isOpen() && (document.activeElement === document.body "
+  ]
+ },
+ {
+  "n": 314,
+  "title": "Basketball round 2, issue 903: The keyboard keeps its place when the list is drawn again",
+  "was": "Every new drawing threw it back to the top of the page.",
+  "now": "The buttons above the list stay, and in the list the same button is chosen again.",
+  "file": "app/app.js",
+  "has": [
+   "if (kept) { var again1 = $(\"trackerSummary\").querySelector('[data-kind=\"' + kept + '\"]'); if (again1) again1.focus({ preventScroll: true }); } /* the keyboard keeps its place */"
+  ]
+ },
+ {
+  "n": 315,
+  "title": "Basketball round 2, issue 908: A market without a win has an empty bar",
+  "was": "The bar was a little filled.",
+  "now": "Zero is zero.",
+  "file": "app/app.js",
+  "has": [
+   "(o.n ? w : 0)"
+  ]
+ },
+ {
+  "n": 316,
+  "title": "Basketball round 2, issue 999: One pick is \"1 pick\"",
+  "was": "It said \"1 picks\" when one pick waited for its result.",
+  "now": "One is one pick, more are picks.",
+  "file": "app/app.js",
+  "has": [
+   "[\"Waiting for results\", N(open.length) + (open.length === 1 ? \" pick\" : \" picks\")"
+  ]
+ },
+ {
+  "n": 317,
+  "title": "Basketball round 2, issue 720: Only the engines' own pages may read the server's answers in a browser",
+  "was": "Any website could read them if it had the key.",
+  "now": "The server names the page that asks, and only when it is one of the engines' pages. The public copy of the app stays open to all.",
+  "file": "worker/fb-worker.js",
+  "has": [
+   "async fetch(request, env, ctx) { const res = await engine.fetch(request, env, ctx); return new URL(request.url).pathname.startsWith(\"/app-mirror/\") ? res : ownPagesOnly(request, res); },"
+  ]
+ },
+ {
+  "n": 318,
+  "title": "Basketball round 2, issue 266: White words on green and orange can be read",
+  "was": "White on those colours was too weak to read well.",
+  "now": "The greens and the orange behind white words are darker; their meaning is the same.",
+  "file": "app/look.css",
+  "has": [
+   "background: #2e7d32 !important"
+  ]
  }
 ]

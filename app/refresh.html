@@ -54,14 +54,14 @@
     return new Promise(function (resolve) {
       var sw = window.navigator && window.navigator.serviceWorker;
       if (!sw) return resolve(null);
-      var done = false;
-      var finish = function (v) { if (!done) { done = true; resolve(v); } };
+      /* LOCKED NOTE #298: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      var done = false, on = null;
+      var finish = function (v) { if (done) return; done = true; try { if (on) sw.removeEventListener("message", on); } catch (_e) {} resolve(v); };
       setTimeout(function () { finish(null); }, 12000);
       var send = function (ctl) {
-        if (!ctl) return finish(null);
-        var on = function (e) {
+        if (!ctl || done) return finish(null);
+        on = function (e) {
           if (e && e.data && e.data.type === "APP_REFRESHED") {
-            try { sw.removeEventListener("message", on); } catch (_e) {}
             finish(e.data);
           }
         };

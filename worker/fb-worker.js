@@ -26,7 +26,21 @@ async function status(env) {
   const [now, cov, rep] = await Promise.all([file(env, PREFIX + "now.json"), file(env, PREFIX + "coverage.json"), last ? file(env, last) : null]), days = (cov && cov.days) || {}, gaps = (cov && cov.gaps && cov.gaps.days) || {}, keys = Object.keys(days).sort();
   return Object.assign(h, { at: Date.now(), job: now, since: keys[0] || null, recorded: keys.length, games: keys.reduce((n, d) => n + (days[d].games || 0), 0), days: keys.slice(-10).reverse().map((d) => ({ day: d, games: days[d].games, both: days[d].both, score: days[d].score, silence: gaps[d] || null })), report: rep });
 }
+/* LOCKED NOTE #317: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* in a browser only the engines' own pages may read the answers; the public copy of the app stays open to all */
+const OWN_PAGE = /^https:\/\/(([a-z0-9-]+\.)?thebetceo-(basketball|ice-hockey|american-football|tennis|baseball|football)\.pages\.dev|bitplugceo\.github\.io)$/;
+export function ownPagesOnly(request, res) {
+  const from = request.headers.get("Origin");
+  if (!from || res.headers.get("Access-Control-Allow-Origin") !== "*") return res;
+  const own = OWN_PAGE.test(from) || from === new URL(request.url).origin;
+  const put = (r) => { if (own) r.headers.set("Access-Control-Allow-Origin", from); else r.headers.delete("Access-Control-Allow-Origin"); r.headers.append("Vary", "Origin"); return r; };
+  try { return put(res); } catch (_e) { return put(new Response(res.body, res)); } /* an answer of another server can not be changed itself */
+}
 export default {
+  async fetch(request, env, ctx) { const res = await engine.fetch(request, env, ctx); return new URL(request.url).pathname.startsWith("/app-mirror/") ? res : ownPagesOnly(request, res); },
+  scheduled: (event, env, ctx) => engine.scheduled(event, env, ctx),
+};
+const engine = {
   async fetch(request, env) {
     try {
       let url = new URL(request.url); if (url.pathname.startsWith("/app-mirror/")) return await appMirrorRoute(request, url, "/TheBetCeo-Football/"); if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });

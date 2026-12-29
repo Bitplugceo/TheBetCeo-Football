@@ -54,6 +54,7 @@ jobs:
           node tests/refresh-on-open.test.mjs
           node tests/app-light-open.test.mjs
           node tests/list-fixes.test.mjs
+          node tests/round2.test.mjs
           node tests/lock-counter.test.mjs
           node tests/server.test.mjs
 
