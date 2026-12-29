@@ -3483,5 +3483,16 @@
   "has": [
    "background: #2e7d32 !important"
   ]
+ },
+ {
+  "n": 319,
+  "title": "The hourly robots may read the server's answers",
+  "was": "Since only the engines' own pages may read them, the hourly robots, which open the page on their own machine (127.0.0.1), were shut out and could predict nothing.",
+  "now": "A page on 127.0.0.1 counts as our own; every other page stays shut out.",
+  "file": "worker/fb-worker.js",
+  "has": [
+   "^http:\\/\\/127\\.0\\.0\\.1(:\\d+)?$/;"
+  ],
+  "test": "tests/round2.test.mjs"
  }
 ]
