@@ -56,10 +56,10 @@
   var halfLine = function (t) { return t && t[0] % 1 === 0.5 ? fair([t[1], t[2]]) : null; };
   /* all chances of one game. g.fair = { k, at, w: [prices], t: [line, over, under], }, g.rt = [home goals, away goals] */
   function chances(g, s) {
-    s = cleanSettings(s); var rt = g.rt ? threeOf(g.rt, s) : null, f = g.fair && fair((g.fair.w || []).slice(0, 3)), src = f ? g.fair.k : null, line = f ? g.fair.t : null, w = f;
-    if (!w && rt) { w = rt; src = "rt"; } if (!w && g.sb && (w = fair((g.sb.w || []).slice(0, 3)))) { src = "sb"; line = g.sb.t; } if (!w) return null;
+    s = cleanSettings(s); var rtOk = Array.isArray(g.rt) && g.rt.length >= 2 && g.rt.slice(0, 2).every(function (x) { return typeof x === "number" && isFinite(x) && x >= 0.2 && x <= 4; }), rt = rtOk ? threeOf(g.rt, s) : null, fw = g.fair && Array.isArray(g.fair.w) && g.fair.w.length >= 3 && g.fair.w.slice(0, 3).every(function (x) { return x > 1000; }) ? g.fair.w.slice(0, 3) : null, f = fw && fair(fw), src = f ? g.fair.k : null, line = f ? g.fair.t : null, w = f;
+    if (!w && rt) { w = rt; src = "rt"; } if (!w && g.sb && Array.isArray(g.sb.w) && g.sb.w.length >= 3 && g.sb.w.slice(0, 3).every(function (x) { return x > 1000; }) && (w = fair(g.sb.w.slice(0, 3)))) { src = "sb"; line = g.sb.t; } if (!w) return null;
     var o = src === "rt" ? null : halfLine(line), use = src === "rt" ? w : learned(w, g.few ? null : rt, s), z = src === "rt" ? g.rt : goals(use, o ? line[0] : null, o ? o[0] : null, s.rho);
-    return { src: src, w: use, goals: z, line: o ? line[0] : null, rt: rt, solid: src === "es" || src === "cb", full: src === "rt" || !!o };
+    var pr = sums(grid(z[0], z[1], null, s.rho), o ? line[0] : 2.5), bad = src !== "rt" && (Math.abs(pr[0] - use[1]) > 0.08 || Math.abs(pr[1] - use[0]) > 0.08 || (o && Math.abs(pr[2] - o[0]) > 0.08)); return { src: src, w: use, goals: z, line: o ? line[0] : null, rt: rt, solid: (src === "es" || src === "cb") && !bad, full: src === "rt" || !!o };
   }
   /* friendlies, youth and reserve teams: predicted, never played */
   var ODD = /friendl|emirates cup|joan gamper|gamper trophy|world challenge|international champions cup|champs cup|audi cup|asia trophy|teresa herrera|pre-?season|women|womens|ladies|femminile|liga f\b|premiere ligue|usl super league|kvindeligaen|\bwfc\b|\bwsl\b|\bnwsl\b|frauen|femenin|feminin|féminine|vrouwen|damallsvenskan|toppserien|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|juvenil|reserve|primavera|amateurs?|\bjong\b|\bcastilla\b|\bmestalla\b|celta fortuna|\bpromesas\b|\bfabril\b|femenil|sub-?\d{1,2}\b|damen|futsal|beach soccer|esoccer|\btest\b|exhibition|legends|bilbao athletic/i;
@@ -70,7 +70,7 @@
   var pct = function (x, d) { return x == null || !isFinite(x) ? "NaN" : (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }, ago = function (ms) { var m = Math.round(ms / MIN); return m < 120 ? m + " minutes" : Math.round(m / 60) + " hours"; };
   /* the reasons before the price rule, in this order; the first that fails is the answer. null: the prices may be compared. at: the moment that is judged */
   function gate(g, x, at) {
-    if (at >= g.t) return ["started", "the game has started"];
+    if (!isFinite(g.t) || at >= g.t) return ["started", "the game has started"];
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
     if (!Array.isArray(g.fn) || g.fn.length < 2 || !g.fn.slice(0, 2).every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; })) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];

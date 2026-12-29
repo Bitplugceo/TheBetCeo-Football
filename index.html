@@ -2719,10 +2719,10 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
   var halfLine = function (t) { return t && t[0] % 1 === 0.5 ? fair([t[1], t[2]]) : null; };
   /* all chances of one game. g.fair = { k, at, w: [prices], t: [line, over, under], }, g.rt = [home goals, away goals] */
   function chances(g, s) {
-    s = cleanSettings(s); var rt = g.rt ? threeOf(g.rt, s) : null, f = g.fair && fair((g.fair.w || []).slice(0, 3)), src = f ? g.fair.k : null, line = f ? g.fair.t : null, w = f;
-    if (!w && rt) { w = rt; src = "rt"; } if (!w && g.sb && (w = fair((g.sb.w || []).slice(0, 3)))) { src = "sb"; line = g.sb.t; } if (!w) return null;
+    s = cleanSettings(s); var rtOk = Array.isArray(g.rt) && g.rt.length >= 2 && g.rt.slice(0, 2).every(function (x) { return typeof x === "number" && isFinite(x) && x >= 0.2 && x <= 4; }), rt = rtOk ? threeOf(g.rt, s) : null, fw = g.fair && Array.isArray(g.fair.w) && g.fair.w.length >= 3 && g.fair.w.slice(0, 3).every(function (x) { return x > 1000; }) ? g.fair.w.slice(0, 3) : null, f = fw && fair(fw), src = f ? g.fair.k : null, line = f ? g.fair.t : null, w = f;
+    if (!w && rt) { w = rt; src = "rt"; } if (!w && g.sb && Array.isArray(g.sb.w) && g.sb.w.length >= 3 && g.sb.w.slice(0, 3).every(function (x) { return x > 1000; }) && (w = fair(g.sb.w.slice(0, 3)))) { src = "sb"; line = g.sb.t; } if (!w) return null;
     var o = src === "rt" ? null : halfLine(line), use = src === "rt" ? w : learned(w, g.few ? null : rt, s), z = src === "rt" ? g.rt : goals(use, o ? line[0] : null, o ? o[0] : null, s.rho);
-    return { src: src, w: use, goals: z, line: o ? line[0] : null, rt: rt, solid: src === "es" || src === "cb", full: src === "rt" || !!o };
+    var pr = sums(grid(z[0], z[1], null, s.rho), o ? line[0] : 2.5), bad = src !== "rt" && (Math.abs(pr[0] - use[1]) > 0.08 || Math.abs(pr[1] - use[0]) > 0.08 || (o && Math.abs(pr[2] - o[0]) > 0.08)); return { src: src, w: use, goals: z, line: o ? line[0] : null, rt: rt, solid: (src === "es" || src === "cb") && !bad, full: src === "rt" || !!o };
   }
   /* friendlies, youth and reserve teams: predicted, never played */
   var ODD = /friendl|emirates cup|joan gamper|gamper trophy|world challenge|international champions cup|champs cup|audi cup|asia trophy|teresa herrera|pre-?season|women|womens|ladies|femminile|liga f\b|premiere ligue|usl super league|kvindeligaen|\bwfc\b|\bwsl\b|\bnwsl\b|frauen|femenin|feminin|féminine|vrouwen|damallsvenskan|toppserien|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|juvenil|reserve|primavera|amateurs?|\bjong\b|\bcastilla\b|\bmestalla\b|celta fortuna|\bpromesas\b|\bfabril\b|femenil|sub-?\d{1,2}\b|damen|futsal|beach soccer|esoccer|\btest\b|exhibition|legends|bilbao athletic/i;
@@ -2733,7 +2733,7 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
   var pct = function (x, d) { return x == null || !isFinite(x) ? "NaN" : (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }, ago = function (ms) { var m = Math.round(ms / MIN); return m < 120 ? m + " minutes" : Math.round(m / 60) + " hours"; };
   /* the reasons before the price rule, in this order; the first that fails is the answer. null: the prices may be compared. at: the moment that is judged */
   function gate(g, x, at) {
-    if (at >= g.t) return ["started", "the game has started"];
+    if (!isFinite(g.t) || at >= g.t) return ["started", "the game has started"];
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
     if (!Array.isArray(g.fn) || g.fn.length < 2 || !g.fn.slice(0, 2).every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; })) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
@@ -4231,7 +4231,7 @@ window.AFDB = AFDB;
   var call = function (d) { return d.pick; }, mark = function (d) { return d.play ? "" : d.rule ? "SHADOW" : "NO PLAY"; };
   function whyText(g, d, p) {
     var own = { early: 1, shadow: 1, league: 1, kind: 1, started: 1, few_form: 1, no_fair: 1, old: 1, apart: 1, value: 1, too_good: 1, no_price_market: 1, no_price: 1, no_data: 1 }, out = ["Grade: " + (d.rule && d.grade ? d.grade : "NaN") + " · win chance " + pct(d.chance)]; if (d.why) out.push(own[d.why[0]] ? d.why[1].charAt(0).toUpperCase() + d.why[1].slice(1) : "Predicted, but not one of the engine's best picks");
-    out.push("Price: " + (d.price ? d.price.toFixed(2) : "NaN") + " · Fair: " + (d.fair ? d.fair.toFixed(2) : "NaN") + " · Edge: " + (d.edge == null ? "NaN" : plus(d.edge)) + " · Required: edge " + plus(F.RULE.value - 1) + " to " + plus(F.RULE.tooGood) + ". PLAY only when there is edge.");
+    out.push("Price: " + (d.price ? d.price.toFixed(2) : "NaN") + " · Fair: " + (d.fair ? d.fair.toFixed(2) : "NaN") + " · Edge: " + (d.edge == null ? "NaN" : plus(d.edge)) + " · Required: edge " + plus(F.RULE.value - 1) + " to " + plus(F.RULE.top - 1) + ". PLAY only when there is edge.");
     out.push("Home win " + pct(p.w[0], 0) + ", draw " + pct(p.w[1], 0) + ", away win " + pct(p.w[2], 0)); if (d.voidP) out.push("Draw No Bet: a draw refunds the stake (" + pct(d.voidP, 0) + "), so the edge already counts the refund."); out.push("Expected goals " + p.goals[0].toFixed(1) + " - " + p.goals[1].toFixed(1)); return out;
   }
   function drawOut() {
@@ -4316,7 +4316,7 @@ window.AFDB = AFDB;
     $("apMinGrade").value = S.minGrade;
     [].forEach.call(box.querySelectorAll("[data-rank]"), function (b) { var on = (b.getAttribute("data-rank") === "strong") === !!S.strong; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = "Rank: " + (b.getAttribute("data-rank") === "strong" ? "Strongest" : "Kickoff"); });
     var legs = S.apLegs || [], sum = $("apSlipSummary"), btn = $("apCopySlip"); if ($("apLegs")) $("apLegs").value = S.apCount || 8;
-    if (legs.length) { sum.textContent = "Slip: " + legs.length + (legs.length === 1 ? " leg" : " legs") + " \u00b7 Combined chance (all legs win outright) \u2248 " + pct(legs.reduce(function (a, x) { return a * x.d.chance; }, 1)) + " \u00b7 Combined price " + legs.reduce(function (a, x) { return a * (x.d.price || 1); }, 1).toFixed(2); btn.style.display = ""; }
+    if (legs.length) { sum.textContent = "Slip: " + legs.length + (legs.length === 1 ? " leg" : " legs") + " \u00b7 Combined chance (all legs win outright) \u2248 " + pct(legs.reduce(function (a, x) { return a * x.d.chance; }, 1)) + " \u00b7 Combined price " + legs.reduce(function (a, x) { return a * (x.d.price || 1); }, 1).toFixed(2) + (legs.some(function (x) { return x.d.voidP; }) ? " (full price only if every leg wins outright; a drawn Draw No Bet leg refunds and drops out)" : ""); btn.style.display = ""; }
     else { sum.textContent = "Slip: 0 legs — no playable pick in this view (shadow, no code)"; btn.style.display = "none"; }
     var foot = $("apFooterSlip"), fcopy = $("apFooterCopy"); if (foot) foot.textContent = sum.textContent; if (fcopy) fcopy.style.display = legs.length ? "" : "none";
   }
@@ -4520,7 +4520,7 @@ window.AFDB = AFDB;
     list = list.filter(function (x) { return x.g.t > Date.now(); }); S.bookLegs = list;
     var ticked = tickFirst(list), nTick = ticked.filter(Boolean).length;
     sheet('<p class="manual-settle-title">🎟️ SportyBet code</p><p class="manual-settle-market" id="bookScope">' + scope + '</p><p class="manual-settle-market" id="slipSummary" aria-live="polite">Slip: ' + nTick + (nTick === 1 ? " leg" : " legs") + (list.length > nTick ? " ticked of " + list.length + " playable" : "") + "</p>" +
-      (list.filter(function (x) { return x.market === "ou"; }).length > 50 ? '<p class="manual-settle-market" id="bookCap" aria-live="polite">One code holds at most 50 games. The strongest 50 bookable Over/Under legs by edge are ticked. Untick some before ticking others.</p>' : '<p class="manual-settle-market" id="bookCap" aria-live="polite"></p>') +
+      (list.filter(function (x) { return x.d && x.d.market === "ou"; }).length > 50 ? '<p class="manual-settle-market" id="bookCap" aria-live="polite">One code holds at most 50 games. The strongest 50 bookable Over/Under legs by edge are ticked. Untick some before ticking others.</p>' : '<p class="manual-settle-market" id="bookCap" aria-live="polite"></p>') +
       (list.length ? list.map(function (x, i) {
         return '<label class="leg"><input type="checkbox" data-leg="' + i + '"' + (ticked[i] ? " checked" : "") + (x.d.market === "ou" ? "" : " disabled") + '> <span>' + esc(x.g.h + " vs " + x.g.a) + "<br><b>" + MARKET[x.d.market] + " " + nb(x.d.pick) + (x.d.market === "ou" ? "" : " (code not proven yet, left out of the code)") + "</b>" + (x.d.grade ? " · Grade " + esc(x.d.grade) : "") + " · chance " + pct(x.d.chance, 0) + "<br><small>Chosen: " + esc(x.why) + "</small></span></label>";
       }).join("") + '<button type="button" class="row-btn" data-slipcopy="sheet">Copy slip</button><button type="button" class="row-btn" data-sheet="book">Make the code</button>'
@@ -4588,7 +4588,7 @@ window.AFDB = AFDB;
     if (sum) sum.textContent = "Slip: " + n + (n === 1 ? " leg" : " legs") + (boxes.length > n ? " ticked of " + boxes.length + " playable" : "");
     if (btn) btn.disabled = !n;
     if (make) make.disabled = !n || n > 50;
-    if (cap) cap.textContent = n > 50 ? "One code holds at most 50 games. Untick " + (n - 50) + " before making the code." : boxes.length > 50 ? "One code holds at most 50 games. Untick some before ticking others." : "";
+    if (cap) cap.textContent = n > 50 ? "One code holds at most 50 games. Untick " + (n - 50) + " before making the code." : [].filter.call(boxes, function (b) { return !b.disabled; }).length > 50 ? "One code holds at most 50 games. Untick some before ticking others." : "";
   });
   $("apClose").addEventListener("click", closeAp); $("apBook").addEventListener("click", function () { bookSheet(true); }); $("apSortTime").addEventListener("click", function () { S.strong = !S.strong; drawAp(); }); $("apLeaguesBtn").addEventListener("click", function () { $("apLeagueSearch").value = ""; $("apLeagueModal").classList.add("open"); $("apLeagueModal").setAttribute("aria-hidden", "false"); apLeagues(); }); $("apLeagueDone").addEventListener("click", function () { $("apLeagueModal").classList.remove("open"); $("apLeagueModal").setAttribute("aria-hidden", "true"); S.more = 60; drawAp(); }); $("apLeagueSearch").addEventListener("input", apLeagues); $("apLeagueList").addEventListener("change", function (e) { var k = e.target.getAttribute("data-lg"); if (k !== null) apPick([k], e.target.checked); });
   [["apLeagueAll", true], ["apLeagueNone", false]].forEach(function (x) { $(x[0]).addEventListener("click", function () { apPick([].map.call(document.querySelectorAll("#apLeagueList [data-lg]"), function (c) { return c.getAttribute("data-lg"); }), x[1]); apLeagues(); }); });

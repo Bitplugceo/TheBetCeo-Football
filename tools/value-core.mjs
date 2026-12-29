@@ -59,13 +59,13 @@ export function report(games0, now, settings) { const seen = new Set(), games = 
       const pick = ms.map((x) => x.markets.find((m) => m.market === name)).find((m) => m && m.rule);
       if (pick) { R.markets[name].picks++;
         const lastFair = ms[ms.length - 1].markets.find((m) => m.market === name && m.pick === pick.pick);
-        if (lastFair && lastFair.fairChance) close.push((1 - (pick.voidP || 0)) * (pick.price * lastFair.fairChance - 1));
-        if (ft) { const st = F.settle(name, pick.pick, ft); if (st === "win" || st === "loss") { const v = st === "win" ? pick.price - 1 : -1; bets.push(v); marketBets[name].push(v); if (st === "win") R.markets[name].won++; } }
+        if (lastFair && lastFair.fairChance) close.push((1 - (lastFair.voidP ?? pick.voidP ?? 0)) * (pick.price * lastFair.fairChance - 1));
+        if (ft) { const st = F.settle(name, pick.pick, ft); if (st) { const v = st === "void" ? 0 : st === "win" ? pick.price - 1 : -1; bets.push(v); marketBets[name].push(v); if (st === "win") R.markets[name].won++; } }
         else R.open = (R.open || 0) + 1; }
     }
     if (gameTooGood) R.tooGood++;
     if (gameBest >= 0) R.good["0%"]++; if (gameBest >= 0.02) { R.good["2%"]++; L.good++; } if (gameBest >= 0.05) R.good["5%"]++;
-    M.value.push(1 + gameBest);
+    if (gameBest > -1) M.value.push(1 + gameBest);
   }
   for (const name of F.MARKETS) R.markets[name].profit = r4(mean(marketBets[name]));
   R.margin = { sportybet: r4(mid(M.sb)), espn: r4(mid(M.es)), cloudbet: r4(mid(M.cb)) }; R.value = r4(mid(M.value)); R.apart = { n: M.apart.length, home: r4(mid(M.apart)) };

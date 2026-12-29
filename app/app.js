@@ -107,7 +107,7 @@
   var call = function (d) { return d.pick; }, mark = function (d) { return d.play ? "" : d.rule ? "SHADOW" : "NO PLAY"; };
   function whyText(g, d, p) {
     var own = { early: 1, shadow: 1, league: 1, kind: 1, started: 1, few_form: 1, no_fair: 1, old: 1, apart: 1, value: 1, too_good: 1, no_price_market: 1, no_price: 1, no_data: 1 }, out = ["Grade: " + (d.rule && d.grade ? d.grade : "NaN") + " · win chance " + pct(d.chance)]; if (d.why) out.push(own[d.why[0]] ? d.why[1].charAt(0).toUpperCase() + d.why[1].slice(1) : "Predicted, but not one of the engine's best picks");
-    out.push("Price: " + (d.price ? d.price.toFixed(2) : "NaN") + " · Fair: " + (d.fair ? d.fair.toFixed(2) : "NaN") + " · Edge: " + (d.edge == null ? "NaN" : plus(d.edge)) + " · Required: edge " + plus(F.RULE.value - 1) + " to " + plus(F.RULE.tooGood) + ". PLAY only when there is edge.");
+    out.push("Price: " + (d.price ? d.price.toFixed(2) : "NaN") + " · Fair: " + (d.fair ? d.fair.toFixed(2) : "NaN") + " · Edge: " + (d.edge == null ? "NaN" : plus(d.edge)) + " · Required: edge " + plus(F.RULE.value - 1) + " to " + plus(F.RULE.top - 1) + ". PLAY only when there is edge.");
     out.push("Home win " + pct(p.w[0], 0) + ", draw " + pct(p.w[1], 0) + ", away win " + pct(p.w[2], 0)); if (d.voidP) out.push("Draw No Bet: a draw refunds the stake (" + pct(d.voidP, 0) + "), so the edge already counts the refund."); out.push("Expected goals " + p.goals[0].toFixed(1) + " - " + p.goals[1].toFixed(1)); return out;
   }
   function drawOut() {
@@ -192,7 +192,7 @@
     $("apMinGrade").value = S.minGrade;
     [].forEach.call(box.querySelectorAll("[data-rank]"), function (b) { var on = (b.getAttribute("data-rank") === "strong") === !!S.strong; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); b.title = "Rank: " + (b.getAttribute("data-rank") === "strong" ? "Strongest" : "Kickoff"); });
     var legs = S.apLegs || [], sum = $("apSlipSummary"), btn = $("apCopySlip"); if ($("apLegs")) $("apLegs").value = S.apCount || 8;
-    if (legs.length) { sum.textContent = "Slip: " + legs.length + (legs.length === 1 ? " leg" : " legs") + " \u00b7 Combined chance (all legs win outright) \u2248 " + pct(legs.reduce(function (a, x) { return a * x.d.chance; }, 1)) + " \u00b7 Combined price " + legs.reduce(function (a, x) { return a * (x.d.price || 1); }, 1).toFixed(2); btn.style.display = ""; }
+    if (legs.length) { sum.textContent = "Slip: " + legs.length + (legs.length === 1 ? " leg" : " legs") + " \u00b7 Combined chance (all legs win outright) \u2248 " + pct(legs.reduce(function (a, x) { return a * x.d.chance; }, 1)) + " \u00b7 Combined price " + legs.reduce(function (a, x) { return a * (x.d.price || 1); }, 1).toFixed(2) + (legs.some(function (x) { return x.d.voidP; }) ? " (full price only if every leg wins outright; a drawn Draw No Bet leg refunds and drops out)" : ""); btn.style.display = ""; }
     else { sum.textContent = "Slip: 0 legs — no playable pick in this view (shadow, no code)"; btn.style.display = "none"; }
     var foot = $("apFooterSlip"), fcopy = $("apFooterCopy"); if (foot) foot.textContent = sum.textContent; if (fcopy) fcopy.style.display = legs.length ? "" : "none";
   }
@@ -396,7 +396,7 @@
     list = list.filter(function (x) { return x.g.t > Date.now(); }); S.bookLegs = list;
     var ticked = tickFirst(list), nTick = ticked.filter(Boolean).length;
     sheet('<p class="manual-settle-title">🎟️ SportyBet code</p><p class="manual-settle-market" id="bookScope">' + scope + '</p><p class="manual-settle-market" id="slipSummary" aria-live="polite">Slip: ' + nTick + (nTick === 1 ? " leg" : " legs") + (list.length > nTick ? " ticked of " + list.length + " playable" : "") + "</p>" +
-      (list.filter(function (x) { return x.market === "ou"; }).length > 50 ? '<p class="manual-settle-market" id="bookCap" aria-live="polite">One code holds at most 50 games. The strongest 50 bookable Over/Under legs by edge are ticked. Untick some before ticking others.</p>' : '<p class="manual-settle-market" id="bookCap" aria-live="polite"></p>') +
+      (list.filter(function (x) { return x.d && x.d.market === "ou"; }).length > 50 ? '<p class="manual-settle-market" id="bookCap" aria-live="polite">One code holds at most 50 games. The strongest 50 bookable Over/Under legs by edge are ticked. Untick some before ticking others.</p>' : '<p class="manual-settle-market" id="bookCap" aria-live="polite"></p>') +
       (list.length ? list.map(function (x, i) {
         return '<label class="leg"><input type="checkbox" data-leg="' + i + '"' + (ticked[i] ? " checked" : "") + (x.d.market === "ou" ? "" : " disabled") + '> <span>' + esc(x.g.h + " vs " + x.g.a) + "<br><b>" + MARKET[x.d.market] + " " + nb(x.d.pick) + (x.d.market === "ou" ? "" : " (code not proven yet, left out of the code)") + "</b>" + (x.d.grade ? " · Grade " + esc(x.d.grade) : "") + " · chance " + pct(x.d.chance, 0) + "<br><small>Chosen: " + esc(x.why) + "</small></span></label>";
       }).join("") + '<button type="button" class="row-btn" data-slipcopy="sheet">Copy slip</button><button type="button" class="row-btn" data-sheet="book">Make the code</button>'
@@ -464,7 +464,7 @@
     if (sum) sum.textContent = "Slip: " + n + (n === 1 ? " leg" : " legs") + (boxes.length > n ? " ticked of " + boxes.length + " playable" : "");
     if (btn) btn.disabled = !n;
     if (make) make.disabled = !n || n > 50;
-    if (cap) cap.textContent = n > 50 ? "One code holds at most 50 games. Untick " + (n - 50) + " before making the code." : boxes.length > 50 ? "One code holds at most 50 games. Untick some before ticking others." : "";
+    if (cap) cap.textContent = n > 50 ? "One code holds at most 50 games. Untick " + (n - 50) + " before making the code." : [].filter.call(boxes, function (b) { return !b.disabled; }).length > 50 ? "One code holds at most 50 games. Untick some before ticking others." : "";
   });
   $("apClose").addEventListener("click", closeAp); $("apBook").addEventListener("click", function () { bookSheet(true); }); $("apSortTime").addEventListener("click", function () { S.strong = !S.strong; drawAp(); }); $("apLeaguesBtn").addEventListener("click", function () { $("apLeagueSearch").value = ""; $("apLeagueModal").classList.add("open"); $("apLeagueModal").setAttribute("aria-hidden", "false"); apLeagues(); }); $("apLeagueDone").addEventListener("click", function () { $("apLeagueModal").classList.remove("open"); $("apLeagueModal").setAttribute("aria-hidden", "true"); S.more = 60; drawAp(); }); $("apLeagueSearch").addEventListener("input", apLeagues); $("apLeagueList").addEventListener("change", function (e) { var k = e.target.getAttribute("data-lg"); if (k !== null) apPick([k], e.target.checked); });
   [["apLeagueAll", true], ["apLeagueNone", false]].forEach(function (x) { $(x[0]).addEventListener("click", function () { apPick([].map.call(document.querySelectorAll("#apLeagueList [data-lg]"), function (c) { return c.getAttribute("data-lg"); }), x[1]); apLeagues(); }); });

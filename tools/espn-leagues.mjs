@@ -212,5 +212,5 @@ export const LEAGUES = new Map(`
 
 /* senior competitive only (Diana 29 Dec): league, domestic cup, league cup, super cup, continental.
    Friendlies (incl. International Champions Cup, Emirates Cup, Gamper, World Challenge), women and youth never count. */
-export const badLeague = (L) => !L || L.women || L.youth || /friendly|emirates_cup|champs_cup|gamper|world_challenge/.test(L.key);
+export const badLeague = (L) => !L || L.women || L.youth || /friendly|emirates_cup|champs_cup|gamper|world_challenge|club_challenge/.test(L.key);
 export const badTeamName = (n) => { const x = String(n || "").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); if (!x) return true; return /\b(jong|castilla|mestalla|celta fortuna|promesas|fabril|youth|juvenil|amateurs?|amateure|reserves?|women|womens|ladies|wfc|femenil|femeni|frauen|vrouwen|primavera|next gen|futuro|futures|akatemia|eds|vetusta|tapatio|raya2|young violets|young lions|liefering|klubi 04|tacoma defiance|real monarchs|north texas|crown legacy|betis deportivo|club nxt|sl16)\b|\(w\)|\bu-?\d{1,2}s?\b|\bunder[ -]?\d{1,2}\b|\bsub-?\d{1,2}\b|bilbao athletic$|\s(atletico|atletic)$|\s(b|ii|iii|2|c|w)(\s+(fc|cf|sc|ac|afc|team))?$|-\s?2(\s|$)/i.test(x); };

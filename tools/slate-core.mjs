@@ -15,7 +15,7 @@ export function snapshot(id, g, at, extra = {}) {
   const cands = [];
   for (const k of ["es", "cb"]) { const x = take(g[k]), w = x && minuteAt(g[k].w, x.m); if (!w || !F.fair(w.slice(1, 4))) continue; const f = { k, at: x.m * MIN, w: w.slice(1, 4) };
     if (k === "es") { const t = minuteAt(g.es.t, x.m); if (t && t[2] > 1000 && t[3] > 1000) f.t = t.slice(1, 4); } else { const t = minuteAt(g.cb.o, x.m); if (t && t[1] > 1000 && t[2] > 1000) f.t = [2.5, t[1], t[2]]; }
-    f.full = !!(f.t && f.t[0] % 1 === 0.5); cands.push(f); }
+    f.full = !!(f.t && f.t[0] % 1 === 0.5 && F.fair([f.t[1], f.t[2]])); cands.push(f); }
   const fresh = cands.filter((f) => !sb || o.sb.at - f.at <= F.RULE.fresh * MIN);
   o.fair = fresh.find((f) => f.k === "es" && f.full) || fresh.find((f) => f.full) || fresh[0] || cands.sort((a, b) => b.at - a.at)[0] || null;
   if (o.fair) delete o.fair.full;
@@ -45,27 +45,27 @@ export function slate(days, now, rate, forms) {
   const out = []; for (const [id, g] of entries) {
     if (waiting(id) && findSame(own, g)) continue;
     if (id.startsWith("cb") && findSame(es, g)) continue;
-    const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m) o.sb.was = m; const f = forms && forms(g, id); if (f) Object.assign(o, f); o.fn = f && f.fo ? f.fo.map((x) => x.length) : [0, 0]; out.push(o);
+    const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m && o.sb) o.sb.was = m; const f = forms && forms(g, id); if (f) Object.assign(o, f); o.fn = f && f.fo ? f.fo.map((x) => x.length) : [0, 0]; out.push(o);
   } return out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
 const small = (p, m) => ({ p: r4(m.chance), pc: m.voidP ? r4(m.chance / (1 - m.voidP)) : undefined, voidP: m.voidP ? r4(m.voidP) : undefined, x: r4(m.price), k: p.src, e: r4(m.edge) });
 /* one game of the record: ou/btts/dc/ah/tt are the picks (or missing), p what the prediction said at the last look before the start */
 export function record(row, id, g, now, ctx) {
   const o = row || { t: g.t, h: g.h, a: g.a, l: g.l || "", c: g.c || "", li: String(g.li ?? "") }, started = now >= g.t, at = Math.min(now, g.t - 1), say = (when) => F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when);
-  o.h = g.h || o.h; o.a = g.a || o.a; if (!started || !o.end) o.t = g.t;
+  o.h = g.h || o.h; o.a = g.a || o.a; o.l = g.l || o.l; o.c = g.c || o.c; o.li = String(g.li ?? o.li ?? ""); if (g.w) o.wm = 1; else delete o.wm; if (!started || !o.end) o.t = g.t;
   delete o.d; delete o.s; delete o.bd; delete o.bs; if (o.end && g.t > now) { delete o.end; delete o.last; } /* postponed: judged again at the new start */
   const PICKS = { ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12", "DNB Home", "DNB Away"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] }; for (const m of F.MARKETS) for (const k of [m, "b" + m]) if (o[k] && !(PICKS[m].includes(o[k].pick) && o[k].x > 1 && o[k].p > 0 && o[k].p < 1)) delete o[k]; /* draw and correct score are deleted, also from old rows */
   { const s0 = snapshot(id, g, at, ctx);
     /* a pick made before the inputs were corrected does not survive: proven kind, or proven fewer than 5 form games.
        Unknown form (source missing) never deletes; missing prices never mask it; ended rows too. */
-    if (F.odd(s0) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n >= 5 && n <= 10)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; } }
+    if (F.odd(s0) || (s0.fo && s0.fn.some((n) => n > 0 && !(Number.isInteger(n) && n >= 5 && n <= 10))) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n >= 5 && n <= 10)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; } }
   if (started && (!o.last || !o.last.mk)) { const last = closing(g, ctx); if (last) o.last = last; }
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
     if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), mk: Object.fromEntries(p.list.map((m) => [m.market, { pick: m.pick, p: r4(m.chance), x: r4(m.price), e: r4(m.edge), why: m.why && m.why[0] }])), few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null, fo: s.fo || null, ve: s.ve || null, me: s.me || null, fn: s.fn || null };
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     /* LOCKED NOTE #11: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m]));
+    const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m])) && !g.void;
     if (need()) for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at) continue; const snap = snapshot(id, g, when, ctx), q = F.predict(snap, ctx.settings, ctx.trust, when); if (!q.ok) continue;
       for (const mk of q.list) if (!o[mk.market] && mk.rule) o[mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: mk.play, f: F.VERSION, sv: ctx.settings.v, why: mk.why && mk.why[0] }, small(q, mk));
       if (ctx.candidate) { const bq = F.predict(snap, ctx.candidate, ctx.trust, when); if (bq.ok) for (const mk of bq.list) if (!o["b" + mk.market] && mk.rule) o["b" + mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: 0, brain: 1 }, small(bq, mk)); } }
@@ -81,10 +81,10 @@ export function closing(g, ctx) { const cands = [];
     for (const m of looks(b).filter((x) => x * MIN <= g.t && g.t - x * MIN <= 2 * HOUR)) { const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (f) cands.push({ k, m }); } }
   cands.sort((a, b) => b.m - a.m || (a.k === "es" ? -1 : 1)); /* the last fair price, whichever book showed it */
   for (const { k, m } of cands) { const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "cb" : "es"]: null }), g.t - 1, { min: m, fn: [10, 10] }),
-      p = F.predict(snap, Object.assign({}, ctx && ctx.settings, { mix: 0, form: 0 }), null, g.t - 1); /* closing is the bookmaker's price, not our model */
+      p = F.predict(snap, Object.assign({}, ctx && ctx.settings, { mix: 0, form: 0, draw: 0 }), null, g.t - 1); /* closing is the bookmaker's price, not our model */
     if (p.ok && snap.fair && snap.fair.t && snap.fair.t[0] % 1 === 0.5) return { k, void: r4(p.w[1]), mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; }
   return null; }
 /* how a pick did against the last fair price: + is better than the price the market ended at */
 const marketOf = (m) => (F.MARKETS.includes(m) ? m : m.slice(1)); /* brain legs are bou/bbtts/...; plain btts is a market */
-export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = marketOf(m), p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4((1 - (L.void ?? x.voidP ?? 0)) * (x.x * p - 1)) : null; }
+export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = marketOf(m), p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4((/^DNB/.test(x.pick) ? (1 - (L.void ?? x.voidP ?? 0)) : 1) * (x.x * p - 1)) : null; }
 export const outcome = (row, m) => F.settle(marketOf(m), row[m] && row[m].pick, row.r);

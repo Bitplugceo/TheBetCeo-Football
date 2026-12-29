@@ -30,14 +30,14 @@ export function sportyMarkets(markets, odd = {}) {
       /* five-market prices, by market number only (10 double chance, 11 draw no bet, 16 Asian handicap,
          19 home team total, 20 away team total, 29 both teams to score). Any other market is ignored, never guessed by words. */
       const spec = String(m.specifier || ""), line = parseFloat(part(spec, "hcp") ?? part(spec, "handicap") ?? part(spec, "total"));
-      for (const o of by.values()) { const d = String(o.desc || "").trim().toLowerCase().replace(/\([^)]*\)/g, "").replace(/[0-9.+\-\s]/g, ""), pr = P(o); if (!pr) continue; const mk = out.mk || (out.mk = {});
+      for (const o of by.values()) { const raw = String(o.desc || "").trim().toLowerCase().replace(/\([^)]*\)/g, "").replace(/\s/g, ""), d = raw.replace(/[0-9.+\-]/g, ""), pr = P(o); if (!pr) continue; const mk = out.mk || (out.mk = {});
         if (id === "29" && (d === "yes" || d === "no")) (mk.btts = mk.btts || {})[d] = pr;
-        else if (id === "10" && ["1x", "x2", "12"].includes(d)) (mk.dc = mk.dc || {})[d.toUpperCase()] = pr;
+        else if (id === "10" && ["1x", "x2", "12", "homeordraw", "draworaway", "homeoraway"].includes(raw)) (mk.dc = mk.dc || {})[{ homeordraw: "1X", draworaway: "X2", homeoraway: "12" }[raw] || raw.toUpperCase()] = pr;
         else if (id === "11" && (d === "home" || d === "away")) (mk.dnb = mk.dnb || {})[d] = pr;
         /* the handicap number is the home team's line: away carries the opposite sign */
         else if (id === "16" && (d === "home" || d === "away") && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = d === "home" ? line : -line; (mk.ah = mk.ah || {})[d + (v > 0 ? "+" : "") + v] = pr; }
         else if ((id === "19" || id === "20") && (d === "over" || d === "under") && line === 1.5) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-" + d + "-1.5"] = pr;
-        else strange(odd, "sb market " + id + " outcome " + d + " " + spec);
+        else if ((id === "16" || id === "19" || id === "20") && Number.isFinite(line)) { /* known line we do not use */ } else strange(odd, "sb market " + id + " outcome");
       } }
     else strange(odd, "sb market " + id);
   }
@@ -69,7 +69,7 @@ export function packCloudbet(answer, at) {
       if (k === "btts" && (oc === "yes" || oc === "no")) (mk.btts = mk.btts || {})[oc] = pr;
       else if (k === "dnb" && (oc === "home" || oc === "away")) (mk.dnb = mk.dnb || {})[oc] = pr;
       else if (k === "dc" && ["home_draw","draw_away","home_away","1x","x2","12"].includes(oc)) (mk.dc = mk.dc || {})[{home_draw:"1X",draw_away:"X2",home_away:"12"}[oc] || oc.toUpperCase()] = pr;
-      else if (k === "ah" && (oc === "home" || oc === "away") && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = oc === "home" ? line : -line; (mk.ah = mk.ah || {})[oc + (v > 0 ? "+" : "") + v] = pr; } /* handicap= is the home line */ } }
+      else if (k === "ah" && (oc === "home" || oc === "away") && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = oc === "home" ? line : -line; (mk.ah = mk.ah || {})[oc + (v > 0 ? "+" : "") + v] = pr; } /* handicap= is the home line */ else if (!(k === "ah" && Number.isFinite(line))) strange(odd, "cb " + k + " outcome"); } }
     
     if (Object.keys(m).length) g.push({ i: Number(e.id), t: start, h, a, l: String(c.name || ""), li: String(c.key || ""), m });
   }
@@ -113,7 +113,7 @@ export function flipMk(mk) { if (!mk) return mk; const sw = (o, pairs) => { if (
     mk.tt && { tt: sw(mk.tt, [["home-over-1.5", "away-over-1.5"], ["home-under-1.5", "away-under-1.5"]]) }); }
 export const turn = (m) => Object.assign({}, m, m.w && { w: flipW(m.w) }, m.mk && { mk: flipMk(m.mk) });
 /* mk history entries [minute, prices]; an old single [minute, prices] pair is read as one entry */
-export const mkList = (b) => !b || !b.mk ? [] : (Array.isArray(b.mk[0]) ? b.mk : [b.mk]);
+export const mkList = (b) => !b || !b.mk || !b.mk.length ? [] : (Array.isArray(b.mk[0]) ? b.mk : [b.mk]);
 const turnBook = (b) => Object.assign({}, b, { w: (b.w || []).map((x) => [x[0], ...flipW(x.slice(1))]), mk: mkList(b).map((x) => [x[0], flipMk(x[1])]), rev: 1 });
 
 /* a new number for the same game: the later record goes on where the earlier one ended */
@@ -135,7 +135,7 @@ export function addLook(b, at, m) {
   const min = Math.round(at / MIN), sum = (b.s || (b.s = [])).reduce((x, y) => x + y, 0); b.s.push(min - sum); b.seen = at; b.n = (b.n || 0) + 1;
   for (const k of ["w", "o", "t"]) { const v = m[k] || (b[k] && b[k].length ? { w: [0, 0, 0, null, null, null], o: [0, 0, null], t: [0, 0, 0] }[k] : null); if (!v) continue; const list = b[k] || (b[k] = []), z = newest(list); if (!z || !eq(z.slice(1), v)) list.push([min, ...v]); }
   /* five-market prices as history: a look without them means they are gone, so an empty entry expires the old ones */
-  if (m.w || m.o || m.t || m.mk) { const v = m.mk || {}, list = mkList(b), z = newest(list); if (!z || z[0] < min) { list.push([min, v]); b.mk = list; } } /* every look confirms or expires mk: seen time, not change time */
+  if (m.w || m.o || m.t || m.mk || m.ol) { const v = m.mk || {}, list = mkList(b), z = newest(list); if (!z || z[0] < min) list.push([min, v]); else if (z[0] === min) list[list.length - 1] = [min, v]; b.mk = list; } /* every look confirms or expires mk: seen time, not change time */
   if (m.ol) b.ol = [min, m.ol]; if (m.w && m.w[1]) { b.first = b.first || at; b.last = at; } return true;
 }
 export function foldPiece(st, piece) {
