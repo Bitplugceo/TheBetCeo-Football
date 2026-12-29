@@ -3101,5 +3101,20 @@
    "<td class=\"apWin\">"
   ],
   "test": "tests/nanback.test.mjs"
+ },
+ {
+  "n": 282,
+  "title": "All SportyBet pages and the fifteenth day: every match is read",
+  "was": "Only SportyBet pages 1 and 2 of about seven were read (locked #7), so most listed matches never got a SportyBet price; and Sportradar fixtures stopped at day +14 while the slate promises 15 days, so day +15 games could be missing. Owner order 29 Dec 2026: check all matches today, tomorrow and all, make it complete.",
+  "now": "Every SportyBet page is read in turn at the same one-request-every-thirty-minutes pace, soonest games first, a page never read before all. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages.",
+  "file": "worker/sporty.js",
+  "has": [
+   "export const GAP_MS = 30 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 4 * 3600e3, DAILY_CAP = 60, PAGE_SIZE = 100, MAX_PAGES = 20, OLD_MS = 2 * 3600e3;"
+  ],
+  "gone": [
+   "MAX_PAGES = 2, OLD_MS = 2 * 3600e3",
+   "Math.min(MAX_PAGES, Number(st.nPages) || 1)"
+  ],
+  "test": "tests/recorder.test.mjs"
  }
 ]

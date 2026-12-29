@@ -1689,3 +1689,9 @@ Before: All Predictions blanked time, league and match on the second row, put co
 Now: Draw first in the output table and in All Predictions. Each game carries its rank number; the second row repeats time, league and match behind ↳. The grade cell carries its conf class and Win% its apWin class, in All Predictions and tracked picks. The why box shows Grade (NaN when none), edge and Required; no price number is shown, as #29 holds. Rank is a segmented control, Settings is segmented, and a footer slip with Copy slip and the SportyBet code button stands under All Predictions.  
 Where: `app/app.js`  
 Behaviour test: `tests/nanback.test.mjs`
+
+**#282 All SportyBet pages and the fifteenth day: every match is read**  
+Before: Only SportyBet pages 1 and 2 of about seven were read (locked #7), so most listed matches never got a SportyBet price; and Sportradar fixtures stopped at day +14 while the slate promises 15 days, so day +15 games could be missing. Owner order 29 Dec 2026: check all matches today, tomorrow and all, make it complete.  
+Now: Every SportyBet page is read in turn at the same one-request-every-thirty-minutes pace, soonest games first, a page never read before all. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages.  
+Where: `worker/sporty.js`  
+Behaviour test: `tests/recorder.test.mjs`

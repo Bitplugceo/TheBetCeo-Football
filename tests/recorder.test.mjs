@@ -1,3 +1,4 @@
+/* LOCKED NOTE #282 (LOCKED #282): fixed for good, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #200 (LOCKED #200): issue 1424, an error in an answer that says all is well. */
 /* LOCKED NOTE #260 (LOCKED #260): issue 192, LOCKED NOTE #261 (LOCKED #261): issue 193, LOCKED NOTE #265 (LOCKED #265): issue 517, LOCKED NOTE #266 (LOCKED #266): issue 522, LOCKED NOTE #267 (LOCKED #267): issue 1192, LOCKED NOTE #268 (LOCKED #268): issue 1579. Fixed for good, see LOCKED-NOTES.md. */
 /* The recorder: Cloudbet's reads, SportyBet's pages, ESPN's lists, the answers taken apart, folded, joined, the ninety minutes and the hourly job. Made-up games, no network.
