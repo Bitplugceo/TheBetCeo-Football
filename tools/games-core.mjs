@@ -8,23 +8,37 @@ const whole = (x) => (x != null && /^\d{1,2}$/.test(String(x).trim()) ? Number(x
 /* each past game once, by its number: the last copy read wins */
 export function dedupRows(rows) { const by = new Map(); for (const r of rows || []) if (r && r[0] != null) by.set(r[0], r); return [...by.values()].sort((x, y) => x[1] - y[1] || x[0] - y[0]); }
 export function packGames(answer) {
-  if (!answer || !Array.isArray(answer.events)) return null; const rows = [], teams = {}; let over = 0, out = 0;
+  if (!answer || !Array.isArray(answer.events)) return null; const rows = [], teams = {}, seen = []; let over = 0, out = 0;
+  const arr = (x) => Array.isArray(x) ? x : [], idOk = (x) => Number.isSafeInteger(x) && x > 0;
   for (const e of answer.events) {
-    const c = ((e && e.competitions) || [])[0] || {}, st = ((c.status || e.status || {}).type || {}).name, side = (k) => (c.competitors || []).find((t) => t && t.homeAway === k) || {}, h = side("home"), a = side("away"), hi = Number((h.team || {}).id), ai = Number((a.team || {}).id), t = Date.parse(e.date), li = Number((/~l:(\d+)/.exec(e.uid) || [])[1]);
-    if (!/^STATUS_(FULL_TIME|FINAL|FINAL_AET|FINAL_PEN)$/.test(st || "")) continue; over++; let g = [whole(h.score), whole(a.score)]; if (!(hi > 0) || !(ai > 0) || !(t > 0) || g.some((x) => x === null)) { out++; continue; }
-    const extra = /AET|PEN/.test(st);
-    if (extra) { const all = (c.details || []).filter((d) => d && d.scoringPlay && !d.shootout), n = (l) => [hi, ai].map((id) => l.filter((d) => Number((d.team || {}).id) === id).length), sum = n(all); if (sum[0] !== g[0] || sum[1] !== g[1]) { out++; continue; }
-      /* ninety minutes by period: a 90+ stoppage goal in period 2 counts, an extra-time goal in period 3 or 4 does not. Without a period, the shown minute decides, then the clock */
-      const inNinety = (d) => { const per = Number((d.period || {}).number); if (per >= 1) return per <= 2; const shown = /^(\d+)/.exec(String((d.clock || {}).displayValue || "")); return shown ? Number(shown[1]) <= 90 : Number((d.clock || {}).value) <= 5400; };
-      g = n(all.filter(inNinety)); }
-    /* shots on target count the whole game, extra time included: after extra time they are left out, they are not ninety minutes */
-    const shots = [h, a].map((s) => whole(((s.statistics || []).find((x) => x && x.name === "shotsOnTarget") || {}).displayValue)), ok = !extra && shots.every((x) => x !== null) && shots[0] + shots[1] > 0;
-    rows.push([Number(e.id), Math.round(t / 6e4), li || 0, hi, ai, g[0], g[1]].concat(ok ? shots : [])); teams[hi] = String(h.team.displayName || ""); teams[ai] = String(a.team.displayName || "");
+    if (!e || typeof e !== "object") continue;
+    const c = arr(e.competitions)[0] || {}, type = ((c.status && c.status.type && c.status.type.name) ? c.status.type : ((e.status || {}).type || {})), st = type.name;
+    const eid = Number(e.id); if (idOk(eid)) seen.push(eid);
+    const side = (k) => arr(c.competitors).find((t) => t && t.homeAway === k) || {}, h = side("home"), a = side("away"), hi = Number((h.team || {}).id), ai = Number((a.team || {}).id), t = Date.parse(e.date), li = Number((/~l:(\d+)~/.exec(e.uid || "") || [])[1]);
+    if (!/^STATUS_(FULL_TIME|FINAL|FINAL_AET|FINAL_PEN)$/.test(st || "")) continue; over++;
+    if (type.completed === false || (type.state && type.state !== "post")) { out++; continue; }
+    let g = [whole(h.score), whole(a.score)];
+    if (!idOk(eid) || !idOk(hi) || !idOk(ai) || hi === ai || !(li > 0) || !(t > 0) || g.some((x) => x === null)) { out++; continue; }
+    const details = arr(c.details).filter((d) => d && d.scoringPlay && !d.shootout);
+    const extra = /AET|PEN/.test(st) || details.some((d) => Number((d.period || {}).number) > 2);
+    if (extra) { const all = details, n = (l) => [hi, ai].map((id) => l.filter((d) => Number((d.team || {}).id) === id).length), sum = n(all); if (sum[0] !== g[0] || sum[1] !== g[1]) { out++; continue; }
+      /* ninety minutes by period: a 90+ stoppage goal in period 2 counts, an extra-time goal in period 3 or 4 does not.
+         Without a period, a goal past 90 cannot be told from extra time, so the game is left out rather than stored wrong. */
+      let unsure = false;
+      const inNinety = (d) => { const per = Number((d.period || {}).number); if (per >= 1) return per <= 2; const shown = /^(\d+)(?:\+(\d+))?/.exec(String((d.clock || {}).displayValue || "")); if (shown) return Number(shown[1]) <= 90; const v = Number((d.clock || {}).value); if (!(v >= 0) || v > 5400) unsure = true; return v <= 5400; };
+      const ninety = all.filter(inNinety); if (unsure) { out++; continue; } g = n(ninety); }
+    const shots = [h, a].map((x) => whole((arr(x.statistics).find((y) => y && y.name === "shotsOnTarget") || {}).displayValue)), ok = !extra && shots.every((x) => x !== null) && shots[0] + shots[1] > 0;
+    rows.push([eid, Math.round(t / 6e4), li, hi, ai, g[0], g[1]].concat(ok ? shots : []));
+    if (h.team.displayName) teams[hi] = String(h.team.displayName); if (a.team.displayName) teams[ai] = String(a.team.displayName);
   }
-  return { rows: dedupRows(rows), teams, over, out };
+  return { rows: dedupRows(rows), teams, over, out, seen };
 }
 export function addDay(files, day, p) {
-  const f = files.get(day.slice(0, 7)) || { v: 1, month: day.slice(0, 7), days: {}, teams: {}, rows: [] }, fresh = dedupRows(p.rows), own = new Set(fresh.map((r) => r[0])); f.rows = dedupRows(f.rows.filter((r) => !own.has(r[0])).concat(fresh)); Object.assign(f.teams, p.teams); f.days[day] = fresh.length; files.set(f.month, f); return f;
+  const f = files.get(day.slice(0, 7)) || { v: 1, month: day.slice(0, 7), days: {}, teams: {}, rows: [] }, fresh = dedupRows(p.rows), own = new Set(fresh.map((r) => r[0])), seen = new Set(p.seen || []);
+  /* a game seen again but no longer finished (postponed, annulled) loses its old row */
+  f.rows = dedupRows(f.rows.filter((r) => !own.has(r[0]) && !seen.has(r[0])).concat(fresh));
+  for (const [k, v] of Object.entries(p.teams || {})) if (v) f.teams[k] = v;
+  f.days[day] = fresh.length; files.set(f.month, f); return f;
 }
 /* the days still to read, newest first; the last three days are always read again, because a late result comes late */
 export function missing(files, now) { const out = []; for (let i = 0; i < YEARS * 365 + 1; i++) { const d = dayOf(now - i * DAY), f = files.get(d.slice(0, 7)); if (i < 3 || !f || f.days[d] === undefined) out.push(d); } return out; }

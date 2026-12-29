@@ -127,7 +127,7 @@ export function foldPiece(st, piece) {
   /* LOCKED NOTE #261: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const g of piece.g || []) { if (!g || !(g.t > 0)) continue;
     if (piece.src === "sr") {
-      const x = gameAt(st, String(g.i), g.t); x.t = g.t; if (g.h[0]) { x.hn = g.h; x.an = g.a; } if (!x.h) { x.h = g.h[0]; x.a = g.a[0]; } if (!x.l) x.l = g.l; if (!x.c) x.c = g.c; if (x.li == null) x.li = g.li; for (const k of ["hi", "ai", "si", "w"]) if (g[k] != null) x[k] = g[k];
+      const x = gameAt(st, String(g.i), g.t); x.t = g.t; if (g.h[0]) { x.hn = g.h; x.an = g.a; x.h = g.h[0]; x.a = g.a[0]; } if (!x.l) x.l = g.l; if (!x.c) x.c = g.c; if (x.li == null) x.li = g.li; for (const k of ["hi", "ai", "si", "w"]) if (g[k] != null) x[k] = g[k];
       /* LOCKED NOTE #268: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (g.n.void) { x.void = g.n.void; delete x.r; delete x.st; } else if (g.n.ft) { x.r = Object.assign({ s: g.s }, g.n, { at: piece.at }); delete x.st; delete x.void; } else { if (g.t > piece.at) { delete x.void; delete x.r; } /* planned again for later: it is no longer called off or over */ if (!x.r && !x.void) x.st = [g.s, piece.at]; } used++; continue;
     }
@@ -145,7 +145,7 @@ export function foldPiece(st, piece) {
 /* a game of Cloudbet or ESPN is stored under the game's Sportradar number as soon as that game is known */
 export const joinCloudbet = (st) => joinBook(st, "cb"), joinEspn = (st) => joinBook(st, "es");
 function joinBook(st, K) {
-  let joined = 0, open = 0; const near = new Map(), missing = [], list = (day) => { if (!near.has(day)) near.set(day, Object.entries(st.days.get(day) || {}).filter(([id]) => !waiting(id)).map(([id, g]) => Object.assign({}, g, { id }))); return near.get(day); };
+  let joined = 0, open = 0; const near = new Map(), missing = [], list = (day) => { if (!near.has(day)) near.set(day, Object.entries(st.days.get(day) || {}).filter(([id, g]) => !waiting(id) && !g.void).map(([id, g]) => Object.assign({}, g, { id }))); return near.get(day); };
   for (const [day, games] of [...st.days]) for (const own of Object.keys(games)) { if (!own.startsWith(K)) continue;
     const g = games[own], pool = [dayOf(g.t - 6 * HOUR), day, dayOf(g.t + 6 * HOUR)].filter((d, k, a) => a.indexOf(d) === k).flatMap(list), hit = findSame(pool, g);
     if (!hit) { open++; missing.push(Object.assign({ near: candidates(pool, g).slice(0, 1).map((x) => x.g.h + " - " + x.g.a + " (" + x.g.c + ", " + x.g.l + ", " + Math.round(x.dt / MIN) + " min, " + x.lo.toFixed(2) + "/" + x.hi.toFixed(2) + ")") }, g)); continue; }
