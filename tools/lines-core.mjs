@@ -20,7 +20,7 @@ const part = (text, name) => { const m = new RegExp("(?:^|[&|])" + name + "=([^&
 const strange = (odd, what) => { odd[what] = (odd[what] || 0) + 1; };
 
 /* SportyBet's page */
-export function sportyMarkets(markets, odd = {}) {
+export function sportyMarkets(markets, odd = {}, teams = {}) {
   const I = S.SPORTY_IDS, out = {};
   for (const m of Array.isArray(markets) ? markets : []) {
     if (!m) continue; const id = String(m.id), open = Number(m.status) === 0 && m.suspended !== true, by = new Map((Array.isArray(m.outcomes) ? m.outcomes : []).filter((o) => o && typeof o === "object").map((o) => [String(o.id), o])), P = (o) => (o ? price(o.odds, open && Number(o.isActive) === 1) : 0), C = (o) => chance(o && o.probability);
@@ -30,13 +30,16 @@ export function sportyMarkets(markets, odd = {}) {
       /* five-market prices, by market number only (10 double chance, 11 draw no bet, 16 Asian handicap,
          19 home team total, 20 away team total, 29 both teams to score). Any other market is ignored, never guessed by words. */
       const spec = String(m.specifier || ""), line = parseFloat(part(spec, "hcp") ?? part(spec, "handicap") ?? part(spec, "total"));
-      for (const o of by.values()) { const raw = String(o.desc || "").trim().toLowerCase().replace(/\([^)]*\)/g, "").replace(/\s/g, ""), d = raw.replace(/[0-9.+\-]/g, ""), pr = P(o); if (!pr) continue; const mk = out.mk || (out.mk = {});
-        if (id === "29" && (d === "yes" || d === "no")) (mk.btts = mk.btts || {})[d] = pr;
+      const hn = String(teams.h || "").trim().toLowerCase().replace(/\s/g, ""), an = String(teams.a || "").trim().toLowerCase().replace(/\s/g, "");
+      for (const o of by.values()) { const raw = String(o.desc || "").trim().toLowerCase().replace(/\([^)]*\)/g, "").replace(/\s/g, ""), d = raw.replace(/[0-9.+\-]/g, ""), oid = String(o.id), pr = P(o); if (!pr) continue; const mk = out.mk || (out.mk = {});
+        const side = d === "home" || (hn && raw.startsWith(hn)) || oid === "1714" ? "home" : d === "away" || (an && raw.startsWith(an)) || oid === "1715" ? "away" : null;
+        if (id === "29" && (d === "yes" || oid === "74")) (mk.btts = mk.btts || {}).yes = pr;
+        else if (id === "29" && (d === "no" || oid === "76")) (mk.btts = mk.btts || {}).no = pr;
         else if (id === "10" && ["1x", "x2", "12", "homeordraw", "draworaway", "homeoraway"].includes(raw)) (mk.dc = mk.dc || {})[{ homeordraw: "1X", draworaway: "X2", homeoraway: "12" }[raw] || raw.toUpperCase()] = pr;
-        else if (id === "11" && (d === "home" || d === "away")) (mk.dnb = mk.dnb || {})[d] = pr;
-        /* the handicap number is the home team's line: away carries the opposite sign */
-        else if (id === "16" && (d === "home" || d === "away") && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = d === "home" ? line : -line; (mk.ah = mk.ah || {})[d + (v > 0 ? "+" : "") + v] = pr; }
-        else if ((id === "19" || id === "20") && (d === "over" || d === "under") && line === 1.5) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-" + d + "-1.5"] = pr;
+        else if (id === "11" && side) (mk.dnb = mk.dnb || {})[side] = pr;
+        else if (id === "16" && side && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = side === "home" ? line : -line; (mk.ah = mk.ah || {})[side + (v > 0 ? "+" : "") + v] = pr; }
+        else if ((id === "19" || id === "20") && line === 1.5 && (d === "over" || oid === "12")) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-over-1.5"] = pr;
+        else if ((id === "19" || id === "20") && line === 1.5 && (d === "under" || oid === "13")) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-under-1.5"] = pr;
         else if ((id === "16" || id === "19" || id === "20") && Number.isFinite(line)) { /* known line we do not use */ } else strange(odd, "sb market " + id + " outcome");
       } }
     else strange(odd, "sb market " + id);
@@ -48,7 +51,7 @@ export function packSporty(body, page, at) {
   for (const t of tours) for (const e of (t && Array.isArray(t.events) ? t.events : [])) { if (!e || typeof e !== "object") continue;
     const c = (e.sport && e.sport.category) || {}, tour = c.tournament || {}, league = String(tour.name || t.name || ""), land = String(c.name || t.categoryName || ""), start = Number(e.estimateStartTime), id = number(e.eventId), h = String(e.homeTeamName || ""), a = String(e.awayTeamName || "");
     if (!id || !(start > at) || Number(e.status) !== 0 || blocked([land, league], h, a)) continue;
-    const m = sportyMarkets(e.markets, odd); if (!Object.keys(m).length) continue;
+    const m = sportyMarkets(e.markets, odd, { h, a }); if (!Object.keys(m).length) continue;
     g.push({ i: id, t: start, h, a, hi: number(e.homeTeamId), ai: number(e.awayTeamId), l: league, li: number(tour.id || t.id), c: land, m });
   }
   return { v: 1, src: "sb", at, page, g, odd };
