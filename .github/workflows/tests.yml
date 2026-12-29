@@ -35,6 +35,9 @@ jobs:
       - name: The fixes of the long list
         if: ${{ !cancelled() }}
         run: node tests/list-fixes.test.mjs
+      - name: The owner's order of 29 December 2026
+        if: ${{ !cancelled() }}
+        run: node tests/order2.test.mjs
       - name: The second round of basketball's audit, the parts football has too
         if: ${{ !cancelled() }}
         run: node tests/round2.test.mjs
