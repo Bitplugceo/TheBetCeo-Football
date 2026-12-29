@@ -1873,7 +1873,7 @@ Where: `app/app.js`
 
 **#317 Basketball round 2, issue 720: Only the engines' own pages may read the server's answers in a browser**  
 Before: Any website could read them if it had the key.  
-Now: The server names the page that asks, and only when it is one of the engines' pages. The public copy of the app stays open to all.  
+Now: The server names the page that asks, and only when it is one of the engines' pages. The hourly robots, which open the page on their own machine (127.0.0.1), count as our own. The public copy of the app stays open to all.  
 Where: `worker/fb-worker.js`
 
 **#318 Basketball round 2, issue 266: White words on green and orange can be read**  
