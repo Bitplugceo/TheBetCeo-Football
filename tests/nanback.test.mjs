@@ -19,7 +19,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
 { eq([TV.num(null), TV.num("x"), TV.edge(null), TV.margin(null, "A", "B"), TV.shown(""), TV.shown("—"), TV.shown("–"), TV.shown("-"), TV.shown("NaN"), TV.shown("2.5")],
     ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "2.5"], "table-view missing word is NaN, old dash read as missing");
   const w = TV.why({ grade: "", noPlay: "NO PLAY — x.", required: "" });
-  ok(w.includes("Required: NaN"), "why required missing is NaN", w); ok(/Grade: " \+ \(d\.rule && d\.grade \? d\.grade : "NaN"\)/.test(read("app/app.js")), "football why grade missing is NaN");
+  ok(w.includes("Required: NaN"), "why required missing is NaN", w); ok(/Grade: " \+ \(\(d\.rule \|\| d\.ap\) && d\.grade \? d\.grade : "NaN"\)/.test(read("app/app.js")), "football why grade missing is NaN");
   const w2 = TV.why({ grade: "Z", chance: 0.3, required: "—" });
   ok(w2[0].startsWith("Grade: NaN") && w2.includes("Required: NaN"), "why bad grade and dash required are NaN", w2);
   const src = ["app/app.js", "app/screens.js", "app/phone.html", "app/page.html", "shared/table-view.js"].map(read).join("\n");
