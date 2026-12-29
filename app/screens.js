@@ -571,7 +571,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
     function oneEach(list) {
       var words = function (s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3; }); }, twin = function (x, y) { var a = words(x), b = words(y), s = a.length <= b.length ? a : b, l = s === a ? b : a; return s.length > 0 && s.every(function (w) { return l.indexOf(w) >= 0; }); }, out = [];
       list.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (g) {
-        var n = g.match.split(" vs "), same = null; for (var i = out.length - 1; i >= 0 && g.t - out[i].t <= 9e5; i--) { var m = out[i].match.split(" vs "); if (g.t > 0 && out[i].league === g.league && n.length === 2 && m.length === 2 && twin(n[0], m[0]) && twin(n[1], m[1])) { same = out[i]; break; } }
+        var n = g.match.split(" vs "), same = null; for (var i = out.length - 1; i >= 0 && g.t - out[i].t <= 9e5; i--) { var m = out[i].match.split(" vs "); if (g.t > 0 && out[i].league === g.league && out[i].match !== g.match && n.length === 2 && m.length === 2 && twin(n[0], m[0]) && twin(n[1], m[1])) { same = out[i]; break; } }
         if (same) g.picks.forEach(function (p) { if (!same.picks.some(function (q) { return q.pick === p.pick; })) same.picks.push(p); }); else out.push(g);
       });
       return out;
