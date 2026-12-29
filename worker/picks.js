@@ -8,14 +8,14 @@ export function cleanPick(p, now) {
   if (!p || typeof p !== "object" || !/^\d{1,12}$/.test(String(p.id)) || !["ou","btts","dc","ah","tt"].includes(p.m)) return null; const t = Number(p.t), at = Number(p.at); if (!(t > now - 40 * DAY && t < now + 40 * DAY) || !(at > 0 && at < t && at <= now + 6e4)) return null;
   const pick = /^(Over 2\.5|Under 2\.5|Yes|No|1X|X2|12|DNB Home|DNB Away|Home -0\.5|Away -0\.5|Home \+0\.5|Away \+0\.5|Home Over 1\.5|Home Under 1\.5|Away Over 1\.5|Away Under 1\.5)$/.test(String(p.pick)) ? String(p.pick) : null, x = num(p.x, 1.001, 1000), c = num(p.p, 0.0001, 0.9999); if (!pick || !x || !c) return null;
   const hand = p.hand && /^(win|loss|void)$/.test(p.hand.st) ? { st: p.hand.st, r: /^\d{1,2}-\d{1,2}$/.test(p.hand.r) ? p.hand.r : null, at: Number(p.hand.at) || now } : null;
-  return { sig: p.id + "|" + p.m, id: String(p.id), t, m: p.m, pick, x, p: c, e: Math.round((x * c - 1) * 1e4) / 1e4, k: /^(es|cb)$/.test(p.k) ? p.k : "", g: /^[ABC]$/.test(p.g) ? p.g : "", play: p.play === true, h: txt(p.h, 60), a: txt(p.a, 60), l: txt(p.l, 80), c: txt(p.c, 40), li: txt(p.li, 20), f: txt(p.f, 20), at, hand, back: Number(p.back) || 0 };
+  return { sig: p.id + "|" + p.m, id: String(p.id), t, m: p.m, pick, x, p: c, e: Math.round((x * c + (num(p.voidP, 0, 0.9) || 0) - 1) * 1e4) / 1e4, voidP: num(p.voidP, 0, 0.9) || 0, k: /^(es|cb)$/.test(p.k) ? p.k : "", g: /^[ABC]$/.test(p.g) ? p.g : "", play: p.play === true, h: txt(p.h, 60), a: txt(p.a, 60), l: txt(p.l, 80), c: txt(p.c, 40), li: txt(p.li, 20), f: txt(p.f, 20), at, hand, back: Number(p.back) || 0 };
 }
 export async function picksPost(request, env, now = Date.now()) {
   let body = null; try { const t = await request.text(); if (t.length > 4e5) return { status: 413, body: { ok: false, error: "too_large" } }; body = JSON.parse(t); } catch (_e) { return { status: 400, body: { ok: false, error: "bad_json" } }; }
   const add = Array.isArray(body && body.picks) ? body.picks.slice(0, 200) : [], del = Array.isArray(body && body.deleted) ? body.deleted.slice(0, 200) : []; if (!add.length && !del.length) return { status: 400, body: { ok: false, error: "picks_or_deleted_required" } };
   const user = await userOf(request), by = new Map(), at = (m) => { if (!by.has(m)) by.set(m, { add: [], del: [] }); return by.get(m); }; let refused = 0, added = 0, changed = 0, kept = 0, deleted = 0;
   /* LOCKED NOTE #83: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-  for (const p of add) { const c = cleanPick(p, now); if (c) at(monthOf(c.t)).add.push(c); else refused++; } for (const d of del) { if (d && /^\d{1,12}\|(ou|btts|dc|ah|tt)$/.test(d.sig) && Number(d.t) > 0 && Number(d.t) < now + 60 * DAY && Number(d.at) > 0) at(monthOf(Number(d.t))).del.push({ ...d, at: Math.min(Number(d.at), now) /* a phone whose clock is ahead */ }); else refused++; }
+  for (const p of add) { const c = cleanPick(p, now); if (c) at(monthOf(c.t)).add.push(c); else refused++; } for (const d of del) { if (d && /^\d{1,12}\|(ou|btts|dc|ah|tt|draw|score)$/.test(d.sig) && Number(d.t) > 0 && Number(d.t) < now + 60 * DAY && Number(d.at) > 0) at(monthOf(Number(d.t))).del.push({ ...d, at: Math.min(Number(d.at), now) /* a phone whose clock is ahead */ }); else refused++; }
   for (const [m, w] of by) { const was = [added, changed, kept, deleted]; await update(env, key(user, m), { v: 1, rows: {} }, (doc) => {
     [added, changed, kept, deleted] = was; const R = doc.rows || (doc.rows = {}); let touched = false;
     for (const c of w.add) { const ex = R[c.sig], back = c.back; delete c.back;
@@ -38,7 +38,7 @@ export async function picksGet(request, env, now = Date.now()) {
   /* LOCKED NOTE #73: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const user = await userOf(request), months = [...new Set([monthOf(now - 60 * DAY), /* as long as a phone keeps its picks: an old one that was deleted is told too */ monthOf(now - 35 * DAY), monthOf(now), monthOf(now + 5 * DAY)])], rows = [], deleted = [], one = new Map(); for (const doc of await Promise.all(months.map((m) => getJson(env, key(user, m), null)))) { if (doc.unreadable) return { status: 503, body: { ok: false, error: "store_corrupt" } }; for (const r of Object.values((doc.value && doc.value.rows) || {})) { const ex = one.get(r.sig); if (!ex || newer(r, ex)) one.set(r.sig, r); } }
   for (const r of one.values()) (r.del ? deleted : rows).push(r);
-  return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => r.t > now - 35 * DAY), deleted } };
+  return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => ["ou","btts","dc","ah","tt"].includes(r.m) && r.t > now - 35 * DAY), deleted } };
 }
 /* tells the phones what was settled: only when the hourly job wrote new results. told keeps what was said once */
 export async function settleTick(env, now) {

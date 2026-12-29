@@ -52,15 +52,15 @@ Now: The fair price is the one ESPN shows (DraftKings). Cloudbet's counts only w
 Where: `tools/value-core.mjs`  
 Behaviour test: `tests/value.test.mjs`
 
-**#9 SportyBet's score table is read the right way round**  
-Before: Read the other way round, 2-1 would be priced and settled as 1-2.  
-Now: Cell number = home goals + 5 x away goals, the last cell is every other score. The same rule prices, predicts, settles and books.  
+**#9 Five markets settle on the ninety-minute score; no score table**  
+Before: Correct-score cells could be read the other way round, and the deleted market's table stayed in the formula.  
+Now: Draw and correct score are deleted (Diana 29 Dec 2026): no score table, no score chances. The five markets settle on the ninety-minute score only.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/engine.test.mjs`
 
 **#10 Every game is predicted, but only a price held against a second bookmaker can be a pick**  
 Before: SportyBet's price held against SportyBet's own opinion, or against our weaker ratings, looks good exactly when it is wrong.  
-Now: Every game gets a draw chance and a likeliest score. A pick needs ESPN's or Cloudbet's fair price.  
+Now: Every game gets five-market chances. A pick needs ESPN's or Cloudbet's fair price held against SportyBet's price, with edge.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/engine.test.mjs`
 
@@ -72,7 +72,7 @@ Behaviour test: `tests/engine.test.mjs`
 
 **#12 A market opens only after it has proven itself**  
 Before: A new engine that plays at once risks money on hope.  
-Now: Draw and correct score run in shadow until 300 settled picks beat the last fair price clearly and did not clearly lose money. They open and close by themselves.  
+Now: The five markets run in shadow until 300 settled picks beat the last fair price clearly and did not clearly lose money. They open and close by themselves.  
 Where: `tools/trust-core.mjs`  
 Behaviour test: `tests/engine.test.mjs`
 

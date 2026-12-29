@@ -11,15 +11,14 @@ const bucket = () => { const m = new Map(); return { m, puts: 0, get: async (k) 
 const raw = (b, src) => [...b.m.keys()].filter((k) => k.startsWith(S.PREFIX + "raw/" + src + "-")).sort();
 
 /* made-up answers in the shape both bookmakers and Sportradar really have */
-const scorePrice = (i) => 6 + (i % 5) * 3 + Math.floor(i / 5) * 4;
 const sbGame = (id, h, a, o = {}) => ({ eventId: "sr:match:" + id, estimateStartTime: o.t || START, status: 0, homeTeamId: "sr:competitor:1", homeTeamName: h, awayTeamId: "sr:competitor:2", awayTeamName: a, sport: { category: { name: o.c || "England", tournament: { id: "sr:tournament:17", name: o.l || "Premier League" } } }, markets: [
   { id: "1", status: 0, outcomes: [["1", "2.50"], ["2", o.draw || "3.60"], ["3", "2.90"]].map(([i, odds]) => ({ id: i, odds, probability: "0.3300", isActive: o.shut ? 0 : 1 })) },
   { id: "18", specifier: "total=2.5", status: 0, outcomes: [{ id: "12", odds: "1.90", probability: "0.5", isActive: 1 }, { id: "13", odds: "1.95", probability: "0.5", isActive: 1 }] }, { id: "18", specifier: "total=1", status: 0, outcomes: [{ id: "12", odds: "1.10", isActive: 1 }, { id: "13", odds: "7.0", isActive: 1 }] },
-  { id: "45", status: 0, outcomes: L.SCORES.map((d, i) => ({ id: String(274 + 2 * i), odds: String(scorePrice(i)), desc: d, isActive: 1 })).concat({ id: "324", odds: "15", desc: "Other", isActive: 1 }) }, { id: "29", status: 0, outcomes: [] }] });
+  { id: "29", status: 0, outcomes: [{ id: "74", odds: "1.90", desc: "Yes", isActive: 1 }, { id: "76", odds: "1.90", desc: "No", isActive: 1 }] }] });
 const sb = (...ev) => ({ bizCode: 10000, data: { totalNum: 795, tournaments: [{ id: "sr:tournament:17", name: "Premier League", categoryName: "England", events: ev }] } });
 const sel = (outcome, params, price, on = true) => ({ outcome, params, price, probability: 0.3, status: on ? "SELECTION_ENABLED" : "SELECTION_DISABLED", side: "BACK" }), M = (selections, sub = "period=ft") => ({ submarkets: { [sub]: { selections } } });
 const cbGame = (id, h, a, o = {}) => ({ id, cutoffTime: new Date(o.t || START).toISOString(), home: { name: h, key: "x" }, away: { name: a, key: "y" }, markets: { "soccer.match_odds": M([sel("home", "", o.home || 2.55), sel("draw", "", o.draw || 3.4), sel("away", "", 2.95)]), "soccer.total_goals": M([sel("over", "total=2.5", 1.93), sel("under", "total=2.5", 1.97), sel("over", "total=3.5", 3.1, false), sel("under", "total=3.5", 1.4, false)]),
-  "soccer.correct_score": M(L.SCORES.map((d, i) => sel("score=" + d, "", scorePrice(i))).concat(sel("score=5:0", "", 81))) } });
+  "soccer.both_teams_to_score": M([sel("yes", "", 1.9), sel("no", "", 1.9)]) } });
 const cb = (events, name = "Premier League", key = "soccer-england-premier-league") => ({ competitions: [{ name, key, events }] });
 const srGame = (id, h, a, s, periods, result, t = START) => ({ _id: id, _seasonid: 9, _dt: { uts: t / 1000 }, teams: { home: { uid: 1, name: h, mediumname: h, abbr: h.slice(0, 3).toUpperCase() }, away: { uid: 2, name: a, mediumname: a, abbr: a.slice(0, 3).toUpperCase() } }, status: { _id: s }, periods, result: result || { home: null, away: null } });
 const sr = (...matches) => ({ doc: [{ data: { sport: { realcategories: [{ name: "England", tournaments: [{ _utid: 17, name: "Premier League", matches }] }] } } }] });
@@ -64,7 +63,6 @@ const es = (...events) => ({ leagues: [], events });
 const P = L.packSporty(sb(sbGame(1, "Arsenal", "Chelsea"), sbGame(2, "A SRL", "B SRL", { c: "Simulated Reality League" }), sbGame(3, "Old", "Game", { t: T0 - 1 })), 1, T0), C = L.packCloudbet(cb([cbGame(77, "Arsenal FC", "Chelsea FC")]), T0);
 ok(P.g.length === 1 && C.g.length === 1, "simulated and started games are left out"); eq(P.g[0].m.w, [2500, 3600, 2900, 3300, 3300, 3300], "SportyBet's 1X2"); eq(P.g[0].m.o, [1900, 1950, 5000], "SportyBet's over 2.5"); eq(P.g[0].m.ol, [[1, 1100, 7000], [2.5, 1900, 1950]], "all its lines"); ok(!P.g[0].m.c && !Object.keys(P.odd).length, "correct score deleted, not recorded");
 eq([C.g[0].m.w.slice(0, 3), C.g[0].m.o, C.g[0].m.ol], [[2550, 3400, 2950], [1930, 1970, 3000], [[2.5, 1930, 1970], [3.5, 0, 0]]], "Cloudbet's prices; a closed one counts as none"); ok(!C.g[0].m.c, "cloudbet correct score deleted");
-eq(["score=1:0", "1:0", "home=2&away=1", "other"].map((x) => L.cloudScore({ outcome: x })), ["1:0", "1:0", "2:1", "other"], "score names"); ok(L.cloudScore({ outcome: "yes" }) === null, "a stranger is no score");
 eq(L.packSporty(sb(sbGame(1, "Arsenal", "Chelsea", { shut: true })), 1, T0).g[0].m.w.slice(0, 3), [0, 0, 0], "a suspended price is no price");
 { const x = cb([cbGame(77, "Arsenal FC", "Chelsea FC")]); x.competitions[0].events[0].markets["soccer.match_odds"] = M([sel("1", "", 2), sel("x", "", 3), sel("2", "", 4)]); ok(!L.readable(L.packCloudbet(x, T0)) && L.readable(C), "an answer in another shape is not folded"); const e = cb([cbGame(77, "A", "B")]); e.competitions[0].events[0].markets["soccer.match_odds"] = M([sel("home", "", 2)], "period=ot&period=ft"); ok(!L.packCloudbet(e, T0).g[0].m.w, "a market with extra time is not taken for the ninety minutes"); }
 

@@ -209,3 +209,8 @@ export const LEAGUES = new Map(`
 11090|zam.1|zambia|Zambian Super League
 11067|zim.1|zimbabwe|Zimbabwean Premier Soccer League
 `.trim().split("\n").map((x) => { const [id, key, land, name, kind] = x.split("|"); return [Number(id), { key, land, name, women: kind === "w", youth: kind === "y" }]; }));
+
+/* senior competitive only (Diana 29 Dec): league, domestic cup, league cup, super cup, continental.
+   Friendlies (incl. International Champions Cup, Emirates Cup, Gamper, World Challenge), women and youth never count. */
+export const badLeague = (L) => !L || L.women || L.youth || /friendly|emirates_cup|champs_cup|gamper|world_challenge/.test(L.key);
+export const badTeamName = (n) => /\b(jong|castilla|atletic|amateurs?|reserves?|academy|women|ladies)\b|\su-?\d{1,2}\b|\s(b|ii|2)(\s+(fc|cf|sc|ac|afc))?$/i.test(String(n || ""));

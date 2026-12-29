@@ -1,16 +1,19 @@
-/* Design: From the day files to predictions. Every game of the coming two weeks gets a prediction for both markets, also without any price: then from the ratings.
+/* Design: From the day files to predictions. Every game of the coming two weeks gets a prediction for the five markets, also without any price: then from the ratings.
    A pick is a prediction whose price rule holds. It is stored the first time that happens on the last day before the start, with both prices, the chance, the formula and the
    time, and never changes afterwards: in shadow until its market has proven itself. What the prediction said at the last look before the start is kept too, for every game. */
-import F from "../shared/fb-formula.js"; import { draws } from "./value-core.mjs"; import { expect } from "./ratings-core.mjs"; import { findSame } from "./team-names.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+import F from "../shared/fb-formula.js"; import { expect } from "./ratings-core.mjs"; import { mkList } from "./lines-core.mjs"; import { findSame } from "./team-names.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 export const AHEAD = 15 * DAY; const r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4), minuteAt = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
 const looks = (b) => { let t = 0; return ((b && b.s) || []).map((d) => (t += d)); }, lastLook = (b, min) => { let x = null; for (const m of looks(b)) { if (m > min) break; x = m; } return x; };
 /* what was known about a game at a moment, in the shape the formula reads. books: which fair prices may be used */
 export function snapshot(id, g, at, extra = {}) {
   const min = Math.floor(at / MIN), take = (b) => { const m = b ? lastLook(b, min) : null; return m === null ? null : { b, m }; }, sb = take(g.sb), o = { id, t: g.t, c: g.c || "", l: g.l || "", li: String(g.li ?? ""), h: g.h || "", a: g.a || "" }; if (g.w) o.wm = 1; const ff = extra.forms && extra.forms(g, id); o.fn = extra.fn || (ff && ff.fo ? ff.fo.map((x) => x.length) : [0, 0]); if (ff) { o.fo = ff.fo; o.ve = ff.ve; o.me = ff.me; } if (g.void) o.void = 1;
-  if (sb) { const w = minuteAt(g.sb.w, sb.m), c = minuteAt(g.sb.c, sb.m), t = minuteAt(g.sb.o, sb.m); o.sb = { at: sb.m * MIN, w: w ? w.slice(1, 4) : [0, 0, 0] }; const mk = g.sb.mk && g.sb.mk[0] <= sb.m ? g.sb.mk[1] : null; if (mk) o.sb.mk = mk; if (t && t[1] > 1000 && t[2] > 1000) o.sb.t = [2.5, t[1], t[2]]; }
+  if (sb) { const w = minuteAt(g.sb.w, sb.m), t = minuteAt(g.sb.o, sb.m); o.sb = { at: sb.m * MIN, w: w ? w.slice(1, 4) : [0, 0, 0] };
+    /* five-market prices only from a look within the fresh hour of this snapshot, never a stale leftover */
+    const mkE = minuteAt(mkList(g.sb), sb.m), mk = mkE && sb.m - mkE[0] <= F.RULE.fresh && mkE[1] && Object.keys(mkE[1]).length ? mkE[1] : null; if (mk) o.sb.mk = mk;
+    if (t && t[1] > 1000 && t[2] > 1000) o.sb.t = [2.5, t[1], t[2]]; }
   /* ESPN first, then Cloudbet: the first that shows an open price now, not older than an hour beside SportyBet's look when there is one */
   for (const k of ["es", "cb"]) { const x = take(g[k]), w = x && minuteAt(g[k].w, x.m); if (!w || !F.fair(w.slice(1, 4))) continue; const f = { k, at: x.m * MIN, w: w.slice(1, 4) }; if (sb && o.sb.at - f.at > F.RULE.fresh * MIN && !o.fair) { o.late = f; continue; }
-    if (k === "es") { const t = minuteAt(g.es.t, x.m); if (t && t[2] > 1000) f.t = t.slice(1, 4); } else { const c = minuteAt(g.cb.c, x.m), t = minuteAt(g.cb.o, x.m); if (c) { f.c = c[1]; if (c[2]) f.cx = c[2]; } if (t && t[1] > 1000 && t[2] > 1000) f.t = [2.5, t[1], t[2]]; } o.fair = f; break; }
+    if (k === "es") { const t = minuteAt(g.es.t, x.m); if (t && t[2] > 1000) f.t = t.slice(1, 4); } else { const t = minuteAt(g.cb.o, x.m); if (t && t[1] > 1000 && t[2] > 1000) f.t = [2.5, t[1], t[2]]; } o.fair = f; break; }
   if (!o.fair && o.late) o.fair = o.late; delete o.late; const rt = extra.rate && extra.rate(g); if (rt) { o.rt = rt.slice(0, 2).map(r4); if (rt[2]) o.few = 1; } return o;
 }
 /* the expected goals of a game by our ratings: ids gives ESPN's team number for Sportradar's. A team ESPN does not know is rated from its season (S, Sportradar's own numbers).
@@ -40,14 +43,17 @@ export function slate(days, now, rate, forms) {
     const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m) o.sb.was = m; const f = forms && forms(g, id); if (f) Object.assign(o, f); o.fn = f && f.fo ? f.fo.map((x) => x.length) : [0, 0]; out.push(o);
   } return out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
-const small = (p, m) => ({ p: r4(m.chance), x: r4(m.price), k: p.src, e: r4(m.edge) });
-/* one game of the record: d and s are the picks (or missing), p what the prediction said at the last look before the start */
+const small = (p, m) => ({ p: r4(m.chance), pc: m.voidP ? r4(m.chance / (1 - m.voidP)) : undefined, x: r4(m.price), k: p.src, e: r4(m.edge) });
+/* one game of the record: ou/btts/dc/ah/tt are the picks (or missing), p what the prediction said at the last look before the start */
 export function record(row, id, g, now, ctx) {
   const o = row || { t: g.t, h: g.h, a: g.a, l: g.l || "", c: g.c || "", li: String(g.li ?? "") }, started = now >= g.t, at = Math.min(now, g.t - 1), say = (when) => F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when);
   o.h = g.h || o.h; o.a = g.a || o.a; if (!started || !o.end) o.t = g.t;
+  delete o.d; delete o.s; delete o.bd; delete o.bs; /* draw and correct score are deleted, also from old rows */
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
-    delete o.d; delete o.s; delete o.bd; delete o.bs; if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), mk: Object.fromEntries(p.list.map((m) => [m.market, { pick: m.pick, p: r4(m.chance), x: r4(m.price), e: r4(m.edge), why: m.why && m.why[0] }])), few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null };
+    /* a pick made before the inputs were corrected (little-known, friendly/women/youth/reserve) does not survive */
+    if (p.ok && p.list.length && p.list.every((m) => m.why && (m.why[0] === "few_form" || m.why[0] === "kind"))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; }
+    if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), mk: Object.fromEntries(p.list.map((m) => [m.market, { pick: m.pick, p: r4(m.chance), x: r4(m.price), e: r4(m.edge), why: m.why && m.why[0] }])), few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null, fo: s.fo || null, ve: s.ve || null, me: s.me || null, fn: s.fn || null };
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     /* LOCKED NOTE #11: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m]));
@@ -59,10 +65,11 @@ export function record(row, id, g, now, ctx) {
   /* LOCKED NOTE #1: the score after ninety minutes only (tools/ninety.mjs) */
   if (g.void) { o.r = "void"; } else if (g.r && g.r.ft) o.r = g.r.ft.slice(0, 2); else if (o.r) delete o.r; return o;
 }
-/* the last fair price before the start: the chance of a draw and of every score, and whose it was. Only a price of the last two hours counts */
-export function closing(g, ctx) { for (const k of ["es", "cb"]) { const b = g[k], m = b && lastLook(b, Math.floor(g.t / MIN)); if (m === null || !b || g.t - m * MIN > 2 * HOUR) continue; const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (!f) continue; const x = F.chances(snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "cb" : "es"]: null }), g.t - 1), ctx && ctx.settings); if (x) return { k, d: r4(x.w[1]), c: x.full ? x.c.map(r4) : null }; } return null; }
+/* the last fair price before the start: the fair chance of every five-market pick, and whose it was. Only a price of the last two hours counts.
+   DNB fair chance is win/(1-draw), so price x fairChance - 1 is the true edge against the closing price. */
+export function closing(g, ctx) { for (const k of ["es", "cb"]) { const b = g[k], m = b && lastLook(b, Math.floor(g.t / MIN)); if (m === null || !b || g.t - m * MIN > 2 * HOUR) continue; const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (!f) continue;
+  const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "cb" : "es"]: null }), g.t - 1, { fn: [10, 10] }), p = F.predict(snap, ctx && ctx.settings, null, g.t - 1);
+  if (p.ok) return { k, mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; } return null; }
 /* how a pick did against the last fair price: + is better than the price the market ended at */
 export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = m.startsWith("b") && m.length > 2 ? m.slice(1) : m, p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4(x.x * p - 1) : null; }
 export const outcome = (row, m) => { const key = m.startsWith("b") && m.length > 2 ? m.slice(1) : m; return F.settle(key, row[m] && row[m].pick, row.r); };
-/* how often the hourly rule and the weekly report agree is tested, so both read the same history */
-export { draws };

@@ -509,7 +509,7 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
   function lockOf(r) { return r.isLock === true ? 1 : 0; }
   function edgeOf(r) { var e = Number(r.edge); return r.edge != null && r.edge !== "" && Number.isFinite(e) ? Math.abs(e) : 0; }
   function cmpPick(a, b) { return lockOf(b) - lockOf(a) || winOf(b) - winOf(a) || gradeScore(b.grade) - gradeScore(a.grade) || edgeOf(b) - edgeOf(a) || String(a.pick).localeCompare(String(b.pick)); }
-  /* Football has no push: draw and correct score after ninety minutes win, lose or are void. A legacy
+  /* Football five markets after ninety minutes win, lose or are void (Draw No Bet draw refunds). A legacy
      push row is shown as void, never with a PUSH badge. */
   function statusOf(r) { var s = String((r && r.status) || "pending").toLowerCase(); return s === "push" ? "void" : /^(win|loss|void|live|pending)$/.test(s) ? s : "pending"; }
   function dayKey(t) { var d = new Date(Number(t) || 0); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
@@ -931,7 +931,7 @@ window.AFDB = AFDB;
         if (e) { e.preventDefault(); e.stopPropagation(); }
         show(title + " — information",
           (desc || "This box presents learning information for “" + title + "”.") + "\n" +
-          "Use the displayed counts and state together. These diagnostics are descriptive; they do not guarantee future prediction outcomes. Opening this help does not change engine settings or stored results. Draw and correct score only.",
+          "Use the displayed counts and state together. These diagnostics are descriptive; they do not guarantee future prediction outcomes. Opening this help does not change engine settings or stored results. Five markets only: Over/Under goals, Both Teams To Score, Double Chance / Draw No Bet, Asian Handicap, Team total goals.",
           btn);
       });
       box.__fbInfoBtn = btn;

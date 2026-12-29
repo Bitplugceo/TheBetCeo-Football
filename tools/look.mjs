@@ -7,7 +7,7 @@ async function get(url, headers = {}) { const r = await fetch(url, { headers: Ob
 
 /* one page of SportyBet's coming football games, a single request */
 async function sporty() {
-  const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,45,10,29,11&pageSize=100&pageNum=1", { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" });
+  const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,11,16,19,20,29&pageSize=100&pageNum=1", { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" });
   console.log("status " + r.status + ", " + r.size + " characters, bizCode " + (r.js && r.js.bizCode)); const d = r.js && r.js.data, tours = Array.isArray(d) ? d : (d && d.tournaments) || []; if (!tours.length) { console.log(r.head); return; }
   const evs = tours.flatMap((t) => (t.events || []).map((e) => [t, e])), M = {}, seen = {}, starts = evs.map(([, e]) => Number(e.estimateStartTime)).filter((x) => x > 0);
   console.log("totalNum " + d.totalNum + ", games on the page " + evs.length + ", tournaments " + tours.length + "; starts " + new Date(Math.min(...starts)).toISOString() + " to " + new Date(Math.max(...starts)).toISOString() + ", in time order " + starts.every((x, i) => !i || x >= starts[i - 1]));
@@ -21,7 +21,7 @@ async function sporty() {
 /* can SportyBet be asked for the games of the next hours only? One single request */
 async function soon() {
   for (const more of ["&todayGames=true&timeline=12"]) {
-    const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,45&pageSize=100&pageNum=1" + more, { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" }), d = r.js && r.js.data, tours = (d && d.tournaments) || [], t = tours.flatMap((x) => (x.events || []).map((e) => Number(e.estimateStartTime)));
+    const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,11,16,19,20,29&pageSize=100&pageNum=1" + more, { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" }), d = r.js && r.js.data, tours = (d && d.tournaments) || [], t = tours.flatMap((x) => (x.events || []).map((e) => Number(e.estimateStartTime)));
     console.log(more + ": status " + r.status + ", bizCode " + (r.js && r.js.bizCode) + ", " + r.size + " characters, totalNum " + (d && d.totalNum) + ", games " + t.length + ", tournaments " + tours.length + (t.length ? ", starts " + new Date(Math.min(...t)).toISOString() + " to " + new Date(Math.max(...t)).toISOString() + ", asked at " + new Date().toISOString() : "; " + r.head));
   }
 }
@@ -32,7 +32,7 @@ async function cloudbet() {
   const B = "https://sports-api.cloudbet.com/pub/v2/odds", ask = async (p) => { await rest(700); const r = await get(B + p, { "X-API-Key": key }); if (r.status !== 200) console.log("Cloudbet answered " + r.status + " to " + p.split("?")[0]); return r; };
   const S = await ask("/sports/soccer"), comps = ((S.js && S.js.categories) || []).flatMap((c) => (c.competitions || []).map((x) => ({ k: x.key, n: c.name + " - " + x.name, c: Number(x.eventCount) || 0 }))).filter((x) => x.c > 0).sort((a, b) => b.c - a.c);
   console.log(comps.length + " competitions with games, " + comps.reduce((s, x) => s + x.c, 0) + " entries"); if (what.includes("leagues")) comps.forEach((x) => console.log("  " + x.k + " | " + x.n + " | " + x.c)); if (!comps.length) return;
-  const now = Math.floor(Date.now() / 1000), names = ["match_odds", "total_goals", "correct_score", "draw_no_bet", "asian_handicap", "both_teams_to_score"];
+  const now = Math.floor(Date.now() / 1000), names = ["match_odds", "total_goals", "both_teams_to_score", "draw_no_bet", "asian_handicap", "double_chance"];
   /* the same game asked in three ways */
   if (what.includes("ways")) {
     const state = (e) => Object.entries((e && e.markets) || {}).filter(([k]) => /match_odds$|total_goals$/.test(k)).map(([k, m]) => { const x = Object.values(m.submarkets || {}).flatMap((y) => y.selections || []); return k + " " + x.filter((y) => y.status === "SELECTION_ENABLED" && Number(y.price) > 1).length + " of " + x.length + " open"; }).join(", ") || "no markets";

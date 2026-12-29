@@ -86,7 +86,7 @@ has(/Rank: Strongest|Rank.*Strongest/, "Rank Strongest is labelled");
 has(/Rank: Kickoff|Rank.*Kickoff/, "Rank Kickoff is labelled");
 has(/data-rank/, "rank control is a real segmented control");
 has(/gradeAtLeast\(d\.grade, S\.minGrade\)/, "min-grade filters the AP rows themselves, not only games");
-has(/slipLegs\(list\)\.filter/, "min-grade also filters slip legs");
+has(/slipLegs\(list, S\.minGrade\)/, "min-grade filters slip legs before choosing");
 has(/Slip: /, "Slip N legs summary exists");
 has(/data-slipcopy|Copy slip/, "copy-slip exists");
 has(/shadow[^\n]{0,80}no code|no code[^\n]{0,80}shadow/i, "shadow slip says no code");
@@ -105,7 +105,7 @@ if (chooseLeg) {
   ok(/strongest/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09, false)]).why), "single playable market is said");
 }
 ok(!/at " \+ two\(x\.d\.price\)/.test(src), "book sheet shows no odds price (#29)");
-has(/chooseLeg\(p\.list\)/, "book/AP slip uses strongest-edge choice");
+has(/chooseLeg\(p\.list, minGrade\)/, "book/AP slip uses strongest-edge choice");
 
 /* 7 share backup with download fallback */
 has(/navigator\.share/, "backup uses navigator.share when available");

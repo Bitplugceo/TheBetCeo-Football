@@ -15,7 +15,7 @@ There are six engines, and they are one product:
 | Baseball | `Bitplugceo/TheBetCeo-Baseball` |
 | Football | `Bitplugceo/TheBetCeo-Football` |
 
-This repository is **football** (soccer). It has two markets and never more: **draw** and **correct score**, both after ninety minutes. It has no Auto Parlay, and no meetings or last-ten rule that decides a pick. Every game is predicted; picks run in shadow (NO PLAY, no codes) until their market has proven itself, then they open by themselves.
+This repository is **football** (soccer). It has five markets and never more: **Over/Under goals, Both Teams To Score, Double Chance / Draw No Bet, Asian Handicap, Team total goals**, all after ninety minutes. Draw and correct score are deleted permanently (Diana, 29 Dec 2026). Auto Parlay is basketball-style, adapted to the five markets. Input rules: form last 10 newest-first, all senior competitive only (league, domestic cup, league cup, super cup, continental; no friendlies/youth/reserve/women); venue last 5 home A / away B same scope; H2H last 10, no year limit, recent weighted more, over 3 years less weight, 90-minute score only; fewer than 5 form games = NO PLAY, never padded. Price and edge are shown; PLAY only when there is edge. Every game is predicted; picks run in shadow (NO PLAY, no codes) until their market has proven itself, then they open by themselves.
 
 - Whatever you fix, change or add in one engine, you do in the other five too, as far as they have that part, in the same piece of work. The owner must never have to ask for it.
 - Before you say that something is done, look in all six. The same feature has the same name, the same look, the same place and the same behaviour in each.
