@@ -3148,5 +3148,16 @@
    "  /* a corrupt setting never arms a pick: non-finite falls back, every number clamped to its sane range */"
   ],
   "test": "tests/attackfix.test.mjs"
+ },
+ {
+  "n": 286,
+  "title": "Auto Parlay selects legs, grades always shown",
+  "was": "101 games predicted, 0 playable, every pick NO PLAY, Grade NaN: grade only existed when edge rule passed and Auto Parlay only chose play=true, so shadow blocked every leg.",
+  "now": "Every prediction carries grade A/B/C from edge or win chance. Auto Parlay chooses strongest priced leg per game (chance>=55%, form>=5, senior, not started) with honest SHADOW label and combined chance/price; SportyBet code only where proven/open. Football only; other engines already select legs.",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "  function grade(edge, chance) { for (var i = 0; i < GRADES.length; i++) if (edge >= GRADES[i][1] - 1e-9) return GRADES[i][0]; return chance >= 0.75 ? \"A\" : chance >= 0.65 ? \"B\" : \"C\"; }"
+  ],
+  "test": "tests/apfix.test.mjs"
  }
 ]

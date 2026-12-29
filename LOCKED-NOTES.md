@@ -1713,3 +1713,9 @@ Before: Attack helpers proved: DNB edge inflated, NaN settings played, handicap 
 Now: Attack fixes hold: DNB edge counts the draw refund, corrupt settings never PLAY, a too-good price never blocks the valid opposite side, fewer than 5 form games is NO PLAY in formula/record/Auto Parlay, SportyBet five-market prices are read by market number with opposite handicap signs and team totals by market, stale market prices expire and flip when teams swap, closing fair chances cover all five markets so shadow can open, voids are not losses, form/venue/H2H merge newest-first senior-competitive only, Auto Parlay legs count never collides with the code sheet and non-Over/Under legs are never silently swapped, draw/correct-score remnants deleted from learner/backtest/report. Football only; other engines do not have these markets.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/attackfix.test.mjs`
+
+**#286 Auto Parlay selects legs, grades always shown**  
+Before: 101 games predicted, 0 playable, every pick NO PLAY, Grade NaN: grade only existed when edge rule passed and Auto Parlay only chose play=true, so shadow blocked every leg.  
+Now: Every prediction carries grade A/B/C from edge or win chance. Auto Parlay chooses strongest priced leg per game (chance>=55%, form>=5, senior, not started) with honest SHADOW label and combined chance/price; SportyBet code only where proven/open. Football only; other engines already select legs.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/apfix.test.mjs`
