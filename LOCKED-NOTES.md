@@ -1898,3 +1898,9 @@ Before: A small line said what one, two and three taps on the siren do.
 Now: The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.  
 Where: `app/page.html`  
 Behaviour test: `tests/order2.test.mjs`
+
+**#322 The recent form counts games of this season and the last one, nothing older**  
+Before: The last ten games, and the last five at home and away, could be of any season.  
+Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.  
+Where: `tools/ratings-core.mjs`  
+Behaviour test: `tests/order2.test.mjs`
