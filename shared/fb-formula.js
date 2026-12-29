@@ -7,13 +7,13 @@
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
   var VERSION = "", MIN = 6e4, HOUR = 36e5;
-  var RULE = { chance: 0.27, value: 1.02, top: 1.25, hours: 24, fresh: 60, }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
+  var RULE = { value: 1.02, top: 1.25, hours: 24, fresh: 60, }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, table strength, ratings mix, draw-probability calibration, and form/venue/H2H weight (0 until proven) */
   var SETTINGS = { v: 1, rho: -0.06, table: 1, mix: 0, draw: 0, form: 0 };
   /* LOCKED NOTE #285: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a corrupt setting never arms a pick: non-finite falls back, every number clamped to its sane range */
-  function cleanSettings(s) { var o = Object.assign({}, SETTINGS, s), num = function (k, a, b) { o[k] = typeof o[k] === "number" && isFinite(o[k]) ? clamp(o[k], a, b) : SETTINGS[k]; }; num("rho", -0.3, 0.3); num("table", 0, 2); num("mix", 0, 0.6); num("draw", -0.3, 0.3); num("form", 0, 0.5); o.v = typeof o.v === "number" && isFinite(o.v) ? o.v : 1; return o; }
+  function cleanSettings(s) { var o = Object.assign({}, SETTINGS, s), num = function (k, a, b) { o[k] = typeof o[k] === "number" && isFinite(o[k]) ? clamp(o[k], a, b) : SETTINGS[k]; }; num("rho", -0.12, 0); num("table", 0, 1.5); num("mix", 0, 0.3); num("draw", -0.06, 0.06); num("form", 0, 0.2); o.v = typeof o.v === "number" && isFinite(o.v) ? o.v : 1; return o; }
   var SOURCE = { es: "ESPN (DraftKings)", cb: "Cloudbet", rt: "our team ratings", sb: "SportyBet's own price" };
   var N = 11, FACT = [1]; for (var q = 1; q < N; q++) FACT[q] = FACT[q - 1] * q;
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); }, sum = function (l) { return l.reduce(function (a, b) { return a + b; }, 0); };
@@ -35,7 +35,7 @@
   function sums(g, line) { var d = 0, h = 0, o = 0; for (var i = 0; i < N; i++) for (var j = 0; j < N; j++) { var x = g[i][j]; if (i === j) d += x; else if (i > j) h += x; if (i + j > line) o += x; } return [d, h, o]; }
   /* the two goal numbers that give the bookmaker's own home and over chance. w: fair [home, draw, away]; over: fair chance of more goals than line, or null. The draw counts a quarter as much, or fully without a goal line */
   function goals(w, line, over, rho) {
-    var has = over !== null && over !== undefined && line !== null && line !== undefined, want = [w[1], w[0], has ? over : 0], W = [has ? 0.25 : 1, 1, has ? 1 : 0], T = 2.6, D = 0.3;
+    var has = over !== null && over !== undefined && line !== null && line !== undefined, want = [w[1], w[0], has ? over : 0], W = [1, 1, has ? 1 : 0], T = 2.6, D = 0.3;
     var f = function (t, d) { return sums(grid(Math.max((t + d) / 2, 0.08), Math.max((t - d) / 2, 0.08), null, rho), has ? line : 2.5); }, S = function (x, y) { return W.reduce(function (s, v, i) { return s + v * x[i] * y[i]; }, 0); };
     for (var k = 0; k < 14; k++) {
       var z = f(T, D), a = f(T + 0.02, D).map(function (x, i) { return (x - z[i]) / 0.02; }), b = f(T, D + 0.02).map(function (x, i) { return (x - z[i]) / 0.02; }), e = want.map(function (x, i) { return x - z[i]; });
@@ -58,11 +58,11 @@
   function chances(g, s) {
     s = cleanSettings(s); var rt = g.rt ? threeOf(g.rt, s) : null, f = g.fair && fair((g.fair.w || []).slice(0, 3)), src = f ? g.fair.k : null, line = f ? g.fair.t : null, w = f;
     if (!w && rt) { w = rt; src = "rt"; } if (!w && g.sb && (w = fair((g.sb.w || []).slice(0, 3)))) { src = "sb"; line = g.sb.t; } if (!w) return null;
-    var o = src === "rt" ? null : halfLine(line), use = src === "rt" ? w : learned(w, rt, s), z = src === "rt" ? g.rt : goals(use, o ? line[0] : null, o ? o[0] : null, s.rho);
+    var o = src === "rt" ? null : halfLine(line), use = src === "rt" ? w : learned(w, g.few ? null : rt, s), z = src === "rt" ? g.rt : goals(use, o ? line[0] : null, o ? o[0] : null, s.rho);
     return { src: src, w: use, goals: z, line: o ? line[0] : null, rt: rt, solid: src === "es" || src === "cb", full: src === "rt" || !!o };
   }
   /* friendlies, youth and reserve teams: predicted, never played */
-  var ODD = /friendl|emirates cup|joan gamper|gamper trophy|world challenge|international champions cup|champs cup|audi cup|asia trophy|teresa herrera|pre-?season|women|womens|ladies|femminile|liga f\b|premiere ligue|usl super league|kvindeligaen|\bwfc\b|\bwsl\b|\bnwsl\b|frauen|femenin|feminin|féminine|vrouwen|damallsvenskan|toppserien|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|juvenil|reserve|primavera|academy|amateurs?|\bjong\b|\bcastilla\b|\bmestalla\b|\bfortuna\b|\bpromesas\b|\bfabril\b|\bcolts\b|\btest\b|exhibition|legends|bilbao athletic/i;
+  var ODD = /friendl|emirates cup|joan gamper|gamper trophy|world challenge|international champions cup|champs cup|audi cup|asia trophy|teresa herrera|pre-?season|women|womens|ladies|femminile|liga f\b|premiere ligue|usl super league|kvindeligaen|\bwfc\b|\bwsl\b|\bnwsl\b|frauen|femenin|feminin|féminine|vrouwen|damallsvenskan|toppserien|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|juvenil|reserve|primavera|amateurs?|\bjong\b|\bcastilla\b|\bmestalla\b|celta fortuna|\bpromesas\b|\bfabril\b|femenil|sub-?\d{1,2}\b|damen|futsal|beach soccer|esoccer|\btest\b|exhibition|legends|bilbao athletic/i;
   /* a second team by its name alone: trailing B, II or 2, also before FC */
   var SECOND = /(\s(b|ii|iii|2|c)(\s+(fc|cf|sc|ac|afc))?|\s(atletico|atletic))\s*$/i;
   function odd(g) { return !!(g.wm || g.women || g.youth) || ODD.test([g.c, g.l, g.li, g.h, g.a].join(" ")) || SECOND.test(String(g.h || "")) || SECOND.test(String(g.a || "")); }
@@ -74,9 +74,9 @@
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
     if (!Array.isArray(g.fn) || g.fn.length < 2 || !g.fn.slice(0, 2).every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; })) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
-    if (!isFinite(g.sb.at) || at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
+    if (!isFinite(g.sb.at) || g.sb.at > at + MIN || at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
     /* LOCKED NOTE #10: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    if (!x || !x.solid || !x.full || !isFinite(g.fair && g.fair.at)) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
+    if (!x || !x.solid || !x.full || !isFinite(g.fair && g.fair.at) || g.fair.at > at + MIN) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
     if (Math.abs(g.fair.at - g.sb.at) > RULE.fresh * MIN) return ["apart", "the two prices are more than an hour apart"];
     if (g.t - at > RULE.hours * HOUR) return ["early", "more than " + RULE.hours + " hours to the start: picks are made on the last day"];
     return null;

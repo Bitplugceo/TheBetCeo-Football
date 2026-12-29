@@ -65,7 +65,7 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
   const p=G.packGames({events:[ev(1,8307),ev(2,700)]});
   ok(p.rows.length===1&&p.rows[0][2]===700,"International Champions Cup excluded "+JSON.stringify(p.rows));
   ok(typeof P.mergeForm==="function","mergeForm exported");
-  if(P.mergeForm){ const old=Array.from({length:10},(_,i)=>[1000-i,1,1,0,"Old"+i]), fresh=Array.from({length:6},(_,i)=>[9000-i,1,2,0,"New"+i]);
+  if(P.mergeForm){ const old=Array.from({length:10},(_,i)=>[1000-i*10080,1,1,0,"Old"+i]), fresh=Array.from({length:6},(_,i)=>[9000-i*10080,1,2,0,"New"+i]);
     const m=P.mergeForm(old,fresh,10); ok(m.length===10&&m[0][0]===9000&&m.some(x=>x[0]===1000),"merge newest-first union "+JSON.stringify(m.map(x=>x[0]))); }
   const form2=new Map([[1,[[9000,2,1,0]]],[2,[[9000,1,0,1]]]]), venue2=new Map([[1,[[[9000,2,1,0]],[]]],[2,[[],[[9000,1,0,1]]]]]);
   const by=P.formByName([["x",{h:"Alpha",a:"Beta"}]],form2,{1:"Alpha",2:"Beta"},null,venue2);

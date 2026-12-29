@@ -20,14 +20,16 @@ export function idsOf(votes) { const best = Object.entries(votes || {}).map(([s,
    its teams are matched by name to the season teams, surely and alone, or not at all.
    soon: [[id, game]], form2: season forms by team number, names: number -> name, met: meetings(a, b) */
 /* two sources of form/venue/H2H merged by recency, never longer-list-wins: union, deduped, newest first, cut to n */
-export function mergeForm(a, b, n = 10) { const seen = new Set(), out = [];
-  for (const x of [...(a || []), ...(b || [])]) { if (!x || !isFinite(x[0])) continue; const k = x[0] + "|" + x[1] + "|" + x[2] + "|" + x[3]; /* identity is start+side+score, never the opponent spelling */ if (seen.has(k)) continue; seen.add(k); out.push(x); }
+export function mergeForm(a, b, n = 10) { const out = [];
+  for (const x of [...(a || []), ...(b || [])]) { if (!x || !isFinite(x[0]) || !(x[1] === 0 || x[1] === 1) || !Number.isInteger(x[2]) || !Number.isInteger(x[3]) || x[2] < 0 || x[3] < 0 || x[2] > 30 || x[3] > 30) continue;
+    const dup = out.some((y) => (Math.abs(y[0] - x[0]) <= 30 && y[1] === x[1] && y[2] === x[2] && y[3] === x[3]) || (y[0] === x[0] && y[1] !== x[1] && y[2] === x[3] && y[3] === x[2]) || (y[0] === x[0] && y[1] === x[1] && x[4] && y[4] === x[4]));
+    if (!dup) out.push(x); }
   return out.sort((x, y) => y[0] - x[0]).slice(0, n); }
 export function formByName(soon, form2, names, met, venue2) {
   const teams = Object.entries(names || {}).map(([id, name]) => [Number(id), name]).filter(([id, name]) => id > 0 && name && !badTeamName(name) && form2 && form2.get(id) && form2.get(id).length);
-  const one = (name) => { const scored = teams.map(([id, n]) => [nameScore(name, n), id]).filter(([x]) => x >= 0.95).sort((a, b) => b[0] - a[0]); return scored.length && (scored.length === 1 || scored[0][0] - scored[1][0] >= 0.1) ? scored[0][1] : null; };
+  const one = (name) => { const scored = teams.map(([id, n]) => [nameScore(name, n), id]).filter(([x]) => x >= 1).sort((a, b) => b[0] - a[0]); return scored.length && (scored.length === 1 || scored[0][0] - scored[1][0] >= 0.1) ? scored[0][1] : null; };
   const short = (l) => (l || []).map((x) => [x[0], x[2], x[3], x[4], ...(names[x[1]] ? [String(names[x[1]]).slice(0, 40)] : [])]), out = {};
-  for (const [id, g] of soon || []) { const h = g.hi > 0 && form2.get(g.hi) ? g.hi : one(g.h), a = g.ai > 0 && form2.get(g.ai) ? g.ai : one(g.a); if (!h || !a || h === a) continue; const fo = [short(form2.get(h)), short(form2.get(a))];
+  for (const [id, g] of soon || []) { const byId = (id, name) => id > 0 && form2.get(id) && names[id] && !badTeamName(names[id]) && nameScore(name, names[id]) >= 1 ? id : one(name); const h = byId(g.hi, g.h), a = byId(g.ai, g.a); if (!h || !a || h === a) continue; const fo = [short(form2.get(h)), short(form2.get(a))];
     const ve = venue2 ? [short((venue2.get(h) || [[], []])[0]), short((venue2.get(a) || [[], []])[1])] : [[], []];
     if (fo[0].length && fo[1].length) out[id] = { fo, ve, me: met ? met(h, a) : [], h, a }; }
   return out;
@@ -58,7 +60,7 @@ export async function main(store = openStore(), WRITE = process.argv.includes("-
     const test = ownTest(rows, now), P = T.pack(R), S = all.length ? T.fit(all, now / 6e4) : null, seasons = S ? { games: S.games, teams: S.teams.size, leagues: S.leagues.size, test: ownTest(all, now, 6) } : null; if (WRITE) await store.save(K.ratings, Object.assign({ v: 1, at: now, ids, more, test, seasons, S: S ? T.pack(S) : null, days: [...files.values()].reduce((n, f) => n + Object.keys(f.days).length, 0) }, P));
     const l = [...R.teams].filter(([, x]) => x[2] > 20).sort((x, y) => y[1][0] / y[1][1] - x[1][0] / x[1][1]).slice(0, 8).map(([k]) => names[k]); tell("Ratings: " + R.games + " games, " + R.teams.size + " teams; strongest: " + l.join(", ") + ". Unseen weeks: " + JSON.stringify(test) + ". From the seasons: " + JSON.stringify(seasons) + ". Coming games with form: " + Object.keys(more).length + " of " + soon.length + ".");
   });
-  await part("learner", async () => { const all = []; for (const k of (await store.list("fb/v1/record/")).sort().slice(-13)) { const f = await store.json(k); if (f) all.push(...Object.values(f.rows)); } const s = learn(all.sort((a, b) => a.t - b.t), await store.json(K.learn), now); if (WRITE) await store.save(K.learn, s); tell("Learner: " + s.say + "."); });
+  await part("learner", async () => { const all = []; for (const k of (await store.list("fb/v1/record/")).sort().slice(-13)) { const f = await store.json(k); if (f) all.push(...Object.values(f.rows)); } const s = learn([...new Map(all.map((r) => [r.t + "|" + r.h + "|" + r.a, r])).values()].sort((a, b) => a.t - b.t), await store.json(K.learn), now); if (WRITE) await store.save(K.learn, s); tell("Learner: " + s.say + "."); });
   await part("past seasons", async () => { const old = await store.json(K.past); if (old && now - old.at < 7 * DAY && old.f === F.VERSION) { tell("Past seasons: tested " + Math.round((now - old.at) / DAY) + " days ago."); return; } const { rows: past, files: n } = await readSeasons(now); if (past.length < 5000) throw new Error("only " + past.length + " games in " + n + " files"); const b = backtest(past, now); b.files = n; if (WRITE) await store.save(K.past, b); tell("Past seasons: " + JSON.stringify(b)); });
   return bad;
 }

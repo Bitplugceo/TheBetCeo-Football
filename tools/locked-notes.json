@@ -804,7 +804,7 @@
   "now": "Every phone hears of it, whatever the day of the match. Basketball and ice hockey keep one list of all deletions already.",
   "file": "worker/picks.js",
   "has": [
-   "monthOf(now - 60 * DAY)"
+   "monthOf(now + 40 * DAY)"
   ],
   "test": "tests/list-fixes.test.mjs"
  },

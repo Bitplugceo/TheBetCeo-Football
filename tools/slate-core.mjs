@@ -6,15 +6,20 @@ export const AHEAD = 15 * DAY; const r4 = (x) => (x === null || x === undefined 
 const looks = (b) => { let t = 0; return ((b && b.s) || []).map((d) => (t += d)); }, lastLook = (b, min) => { let x = null; for (const m of looks(b)) { if (m > min) break; x = m; } return x; };
 /* what was known about a game at a moment, in the shape the formula reads. books: which fair prices may be used */
 export function snapshot(id, g, at, extra = {}) {
-  const min = extra.min ?? Math.floor(at / MIN), take = (b) => { const m = b ? lastLook(b, min) : null; return m === null ? null : { b, m }; }, sb = take(g.sb), o = { id, t: g.t, c: g.c || "", l: g.l || "", li: String(g.li ?? ""), h: g.h || "", a: g.a || "" }; if (g.w) o.wm = 1; const ff = extra.forms && extra.forms(g, id); o.fn = extra.fn || (ff && ff.fo ? ff.fo.map((x) => x.length) : [0, 0]); o.fnKnown = !!(extra.fn || (ff && ff.fo)); if (ff) { o.fo = ff.fo; o.ve = ff.ve; o.me = ff.me; } if (g.void) o.void = 1;
+  const min = extra.min ?? Math.floor(at / MIN), take = (b) => { const m = b ? lastLook(b, min) : null; return m === null ? null : { b, m }; }, sb = take(g.sb), o = { id, t: g.t, c: g.c || "", l: g.l || "", li: String(g.li ?? ""), h: g.h || "", a: g.a || "" }; if (g.w) o.wm = 1; const ff = extra.forms && extra.forms(g, id); o.fn = extra.fn || (ff && ff.fo ? ff.fo.map((x) => x.length) : [0, 0]); o.fnKnown = !!(extra.fn || (ff && ff.fo && ff.fo[0] && ff.fo[0].length && ff.fo[1] && ff.fo[1].length)); /* empty side is unknown, not proven few */ if (ff) { o.fo = ff.fo; o.ve = ff.ve; o.me = ff.me; } if (g.void) o.void = 1;
   if (sb) { const w = minuteAt(g.sb.w, sb.m), t = minuteAt(g.sb.o, sb.m); o.sb = { at: sb.m * MIN, w: w ? w.slice(1, 4) : [0, 0, 0] };
     /* five-market prices only from a look within the fresh hour of this snapshot, never a stale leftover */
     const mkE = minuteAt(mkList(g.sb), sb.m), mk = mkE && sb.m - mkE[0] <= F.RULE.fresh && mkE[1] && Object.keys(mkE[1]).length ? mkE[1] : null; if (mk) o.sb.mk = mk;
     if (t && t[1] > 1000 && t[2] > 1000) o.sb.t = [2.5, t[1], t[2]]; }
-  /* ESPN first, then Cloudbet: the first that shows an open price now, not older than an hour beside SportyBet's look when there is one */
-  for (const k of ["es", "cb"]) { const x = take(g[k]), w = x && minuteAt(g[k].w, x.m); if (!w || !F.fair(w.slice(1, 4))) continue; const f = { k, at: x.m * MIN, w: w.slice(1, 4) }; if (sb && o.sb.at - f.at > F.RULE.fresh * MIN && !o.fair) { if (!o.late || f.at > o.late.at) o.late = f; continue; }
-    if (k === "es") { const t = minuteAt(g.es.t, x.m); if (t && t[2] > 1000) f.t = t.slice(1, 4); } else { const t = minuteAt(g.cb.o, x.m); if (t && t[1] > 1000 && t[2] > 1000) f.t = [2.5, t[1], t[2]]; } o.fair = f; break; }
-  if (!o.fair && o.late) o.fair = o.late; delete o.late; const rt = extra.rate && extra.rate(g); if (rt) { o.rt = rt.slice(0, 2).map(r4); if (rt[2]) o.few = 1; } return o;
+  /* ESPN first, then Cloudbet, but a fair price without a usable goal line never blocks a complete one */
+  const cands = [];
+  for (const k of ["es", "cb"]) { const x = take(g[k]), w = x && minuteAt(g[k].w, x.m); if (!w || !F.fair(w.slice(1, 4))) continue; const f = { k, at: x.m * MIN, w: w.slice(1, 4) };
+    if (k === "es") { const t = minuteAt(g.es.t, x.m); if (t && t[2] > 1000 && t[3] > 1000) f.t = t.slice(1, 4); } else { const t = minuteAt(g.cb.o, x.m); if (t && t[1] > 1000 && t[2] > 1000) f.t = [2.5, t[1], t[2]]; }
+    f.full = !!(f.t && f.t[0] % 1 === 0.5); cands.push(f); }
+  const fresh = cands.filter((f) => !sb || o.sb.at - f.at <= F.RULE.fresh * MIN);
+  o.fair = fresh.find((f) => f.k === "es" && f.full) || fresh.find((f) => f.full) || fresh[0] || cands.sort((a, b) => b.at - a.at)[0] || null;
+  if (o.fair) delete o.fair.full;
+const rt = extra.rate && extra.rate(g); if (rt) { o.rt = rt.slice(0, 2).map(r4); if (rt[2]) o.few = 1; } return o;
 }
 /* the expected goals of a game by our ratings: ids gives ESPN's team number for Sportradar's. A team ESPN does not know is rated from its season (S, Sportradar's own numbers).
    Third number 1: too little is known of one of them, so it is little more than the league's average.
@@ -48,11 +53,12 @@ const small = (p, m) => ({ p: r4(m.chance), pc: m.voidP ? r4(m.chance / (1 - m.v
 export function record(row, id, g, now, ctx) {
   const o = row || { t: g.t, h: g.h, a: g.a, l: g.l || "", c: g.c || "", li: String(g.li ?? "") }, started = now >= g.t, at = Math.min(now, g.t - 1), say = (when) => F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when);
   o.h = g.h || o.h; o.a = g.a || o.a; if (!started || !o.end) o.t = g.t;
-  delete o.d; delete o.s; delete o.bd; delete o.bs; /* draw and correct score are deleted, also from old rows */
+  delete o.d; delete o.s; delete o.bd; delete o.bs; if (o.end && g.t > now) { delete o.end; delete o.last; } /* postponed: judged again at the new start */
+  const PICKS = { ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12", "DNB Home", "DNB Away"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] }; for (const m of F.MARKETS) for (const k of [m, "b" + m]) if (o[k] && !(PICKS[m].includes(o[k].pick) && o[k].x > 1 && o[k].p > 0 && o[k].p < 1)) delete o[k]; /* draw and correct score are deleted, also from old rows */
   { const s0 = snapshot(id, g, at, ctx);
     /* a pick made before the inputs were corrected does not survive: proven kind, or proven fewer than 5 form games.
        Unknown form (source missing) never deletes; missing prices never mask it; ended rows too. */
-    if (F.odd(s0) || (s0.fnKnown && s0.fn.some((n) => !(n >= 5)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; } }
+    if (F.odd(s0) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n >= 5 && n <= 10)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; } }
   if (started && (!o.last || !o.last.mk)) { const last = closing(g, ctx); if (last) o.last = last; }
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
@@ -70,11 +76,15 @@ export function record(row, id, g, now, ctx) {
 }
 /* the last fair price before the start: the fair chance of every five-market pick, and whose it was. Only a price of the last two hours counts.
    DNB fair chance is win/(1-draw), so price x fairChance - 1 is the true edge against the closing price. */
-export function closing(g, ctx) { for (const k of ["es", "cb"]) { const b = g[k]; if (!b) continue;
-  for (const m of looks(b).filter((x) => x * MIN <= g.t && g.t - x * MIN <= 2 * HOUR).reverse()) { const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (!f) continue;
-    const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "cb" : "es"]: null }), g.t - 1, Object.assign({}, ctx, { min: m })), p = F.predict(snap, ctx && ctx.settings, null, g.t - 1);
-    if (p.ok) return { k, mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; } } return null; }
+export function closing(g, ctx) { const cands = [];
+  for (const k of ["es", "cb"]) { const b = g[k]; if (!b) continue;
+    for (const m of looks(b).filter((x) => x * MIN <= g.t && g.t - x * MIN <= 2 * HOUR)) { const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (f) cands.push({ k, m }); } }
+  cands.sort((a, b) => b.m - a.m || (a.k === "es" ? -1 : 1)); /* the last fair price, whichever book showed it */
+  for (const { k, m } of cands) { const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "cb" : "es"]: null }), g.t - 1, { min: m, fn: [10, 10] }),
+      p = F.predict(snap, Object.assign({}, ctx && ctx.settings, { mix: 0, form: 0 }), null, g.t - 1); /* closing is the bookmaker's price, not our model */
+    if (p.ok && snap.fair && snap.fair.t && snap.fair.t[0] % 1 === 0.5) return { k, void: r4(p.w[1]), mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; }
+  return null; }
 /* how a pick did against the last fair price: + is better than the price the market ended at */
 const marketOf = (m) => (F.MARKETS.includes(m) ? m : m.slice(1)); /* brain legs are bou/bbtts/...; plain btts is a market */
-export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = marketOf(m), p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4((1 - (x.voidP || 0)) * (x.x * p - 1)) : null; }
+export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = marketOf(m), p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4((1 - (L.void ?? x.voidP ?? 0)) * (x.x * p - 1)) : null; }
 export const outcome = (row, m) => F.settle(marketOf(m), row[m] && row[m].pick, row.r);

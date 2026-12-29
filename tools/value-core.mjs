@@ -16,11 +16,12 @@ export function moments(g, settings) {
   if (!g.sb) return []; const own = ownLooks(g), out = [];
   for (const min of looks(g.sb)) {
     const w = at(g.sb.w, min); if (!w) continue;
-    let fairBook = null;
+    const cands = [];
     for (const k of FAIR) { if (!g[k]) continue; const m = beside(own[k] || [], min); if (m === null) continue;
       const fw = at(g[k].w, m); if (!fw || !fair(fw.slice(1, 4))) continue;
-      const t = k === "es" ? at(g[k].t, m) : at(g[k].o, m);
-      fairBook = { k, at: m * 6e4, w: fw.slice(1, 4), t: t ? (k === "es" ? t.slice(1, 4) : [2.5, t[1], t[2]]) : null }; break; }
+      const t = k === "es" ? at(g[k].t, m) : at(g[k].o, m), tt = t && t[1] > 0 && (k === "es" ? t[2] > 1000 && t[3] > 1000 : t[1] > 1000 && t[2] > 1000) ? (k === "es" ? t.slice(1, 4) : [2.5, t[1], t[2]]) : null;
+      cands.push({ k, at: m * 6e4, w: fw.slice(1, 4), t: tt }); }
+    const fairBook = cands.find((f) => f.t && f.t[0] % 1 === 0.5) || cands[0] || null;
     if (!fairBook) continue;
     const o = at(g.sb.o, min), mkE = at(mkList(g.sb), min);
     const snap = { t: g.t, h: g.h, a: g.a, l: g.l, c: g.c, li: String(g.li ?? ""), fn: [10, 10],
@@ -32,7 +33,7 @@ export function moments(g, settings) {
 }
 const mid = (l) => (l.length ? l.slice().sort((a, b) => a - b)[l.length >> 1] : null), mean = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null), r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4);
 const err = (l) => { if (l.length < 2) return null; const m = mean(l); return Math.sqrt(l.reduce((a, x) => a + (x - m) ** 2, 0) / (l.length - 1) / l.length); };
-export function report(games, now, settings) {
+export function report(games0, now, settings) { const seen = new Set(), games = (games0 || []).filter((g) => { if (!g.id) return true; if (seen.has(g.id)) return false; seen.add(g.id); return true; });
   const all = games.filter((g) => g.t < now && !g.void && g.sb && (g.es || g.cb));
   const R = { games: all.length, compared: 0, from: { es: 0, cb: 0 }, results: 0, good: { "0%": 0, "2%": 0, "5%": 0 }, tooGood: 0, margin: {}, leagues: {}, markets: {} };
   const M = { sb: [], es: [], cb: [], apart: [], value: [] }, bets = [], close = [];
@@ -78,7 +79,7 @@ export function text(R, days) {
   return ["## Price report, " + days + " days", "", "Finished games with SportyBet and ESPN or Cloudbet: **" + R.games + "**, with prices close enough in time to compare: **" + R.compared + "** (fair price from ESPN " + R.from.es + ", from Cloudbet " + R.from.cb + "), with a score after 90 minutes: " + R.results, "",
     "| Question | Answer |", "|---|---|", "| Games where SportyBet once paid more than fair in a five market (last 24 hours) | " + share(R.good["0%"]) + " |", "| ... 2% or more above fair | **" + share(R.good["2%"]) + "** |", "| ... 5% or more above fair | " + share(R.good["5%"]) + " |", "| Too good to be true (over 25%), left out | " + R.tooGood + " |",
     "| Margin on home, draw, away: SportyBet / ESPN / Cloudbet | " + pct(R.margin.sportybet) + " / " + pct(R.margin.espn) + " / " + pct(R.margin.cloudbet) + " |",
-    "| Five-market picks by the edge rule (2%+ above fair) | " + R.picks.n + " settled, " + R.picks.won + " won, profit " + pct(R.picks.profit) + " a bet, give or take " + pct(R.picks.error === null ? null : 2 * R.picks.error) + " |", "| Those prices against the last fair price | " + pct(R.picks.close) + " (" + R.picks.closeN + " picks) |",
+    "| Five-market price-rule picks (2%+ above fair; form not in this report) | " + R.picks.n + " settled, " + R.picks.won + " won, profit " + pct(R.picks.profit) + " a bet, give or take " + pct(R.picks.error === null ? null : 2 * R.picks.error) + " |", "| Those prices against the last fair price | " + pct(R.picks.close) + " (" + R.picks.closeN + " picks) |",
     "| How far ESPN's and Cloudbet's fair home chances lie apart | " + pct(R.apart.home) + " (" + R.apart.n + " games) |", "",
     "| Market | Compared | 2%+ above fair | Picks | Won | Profit a bet |", "|---|---|---|---|---|---|",
     ...F.MARKETS.map((m) => "| " + names[m] + " | " + R.markets[m].compared + " | " + R.markets[m].good2 + " | " + R.markets[m].picks + " | " + R.markets[m].won + " | " + pct(R.markets[m].profit) + " |"), "",

@@ -1,6 +1,6 @@
 name: Price report (every week)
 
-# How often does SportyBet pay more than the fair price for a draw, and by how much? The clock starts it every seven days; it can be started by hand too.
+# How often does SportyBet pay more than the fair price for the five markets, and by how much? The clock starts it every seven days; it can be started by hand too.
 on:
   workflow_dispatch:
 

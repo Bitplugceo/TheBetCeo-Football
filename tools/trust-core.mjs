@@ -17,7 +17,7 @@ export function judge(rows, prev, now) {
     const all = done.filter((x) => x[key]).map((x) => x[key]), s = numbers(all), last = numbers(all.slice(-RULES.window)), before = (old.markets && old.markets[m] && old.markets[m].state) || "shadow"; let state = before, why = "";
     /* LOCKED NOTE #12: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (before !== "open" && s.n >= RULES.need && good(last)) { state = "open"; why = "its last " + last.n + " picks beat the last fair price by " + (100 * last.beat).toFixed(1) + "% on average"; }
-    else if (before === "open" && (clearly(last.beat, last.beatErr, 2) || clearly(last.money, last.moneyErr))) { state = "shadow"; why = clearly(last.beat, last.beatErr, 2) ? "its last " + last.n + " picks no longer beat the last fair price" : "its last " + last.n + " picks clearly lost money"; }
+    else if (before === "open" && (s.n < RULES.need || (last.beatN >= Math.max(25, last.n * 0.6) && clearly(last.beat, last.beatErr, 2)) || clearly(last.money, last.moneyErr))) { state = "shadow"; why = clearly(last.beat, last.beatErr, 2) ? "its last " + last.n + " picks no longer beat the last fair price" : "its last " + last.n + " picks clearly lost money"; }
     if (state !== before) tell({ market: m, from: before, to: state, why }); markets[m] = Object.assign({ state, need: RULES.need, since: state !== before ? now : (old.markets && old.markets[m] && old.markets[m].since) || 0, last }, s);
   }
   const by = new Map(); for (const x of use) { if (!by.has(x.li)) by.set(x.li, []); by.get(x.li).push(x); }
@@ -26,13 +26,13 @@ export function judge(rows, prev, now) {
     /* LOCKED NOTE #13: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const p = was(li), list = (by.get(li) || []).filter((x) => x.t > (p.state === "paused" ? 0 : p.from || 0)), over = list.filter((x) => x.r !== "void" && x.t < now - 0.5 * DAY), ok = list.filter((x) => Array.isArray(x.r)), fit = ok.filter((x) => x.k === "es" || x.k === "cb"), picks = (l) => l.flatMap((x) => ["ou","btts","dc","ah","tt"].map((m) => x[m]).filter(Boolean)), z = fitZ(fit.slice(-400)), s = numbers(picks(ok)), recent = over.filter((x) => x.t > now - 30 * DAY), share = recent.length ? recent.filter((x) => Array.isArray(x.r)).length / recent.length : null; let state = p.state || "ok", from = p.from || 0, kind = p.kind || null, why = p.why || "";
     if (state !== "paused") {
-      kind = fit.length >= R.fit && Math.abs(z) > R.z ? "fit" : s.beatN >= R.picks && clearly(s.beat, s.beatErr) ? "price" : s.n >= R.money && clearly(s.money, s.moneyErr, 2) ? "money" : recent.length >= R.seen && share < R.results ? "data" : null;
+      kind = fit.length >= R.fit && Math.abs(z) > R.z ? "fit" : s.beatN >= Math.max(R.picks, s.n * 0.6) && clearly(s.beat, s.beatErr) ? "price" : s.n >= R.money && clearly(s.money, s.moneyErr, 2) ? "money" : recent.length >= R.seen && share < R.results ? "data" : null;
       if (kind) { state = "paused"; why = { fit: "draws come " + (z > 0 ? "more" : "less") + " often than the fair price says, over " + Math.min(400, fit.length) + " games", price: "its picks lose to the last price by " + (100 * -s.beat).toFixed(1) + "% on average", money: "its " + s.n + " picks clearly lost money", data: "only " + Math.round(100 * share) + "% of its last " + recent.length + " games have a result" }[kind]; tell({ li, name: (list[0] || {}).lg || p.name, from: "ok", to: state, why }); }
       else why = "";
     } else {
       /* only what came after the pause can release it */
       const after = ok.filter((x) => x.t > (p.since || 0)), a = numbers(picks(after)), f = after.filter((x) => x.k === "es" || x.k === "cb"), fresh = over.filter((x) => x.t > (p.since || 0));
-      const back = kind === "fit" ? f.length >= R.back && Math.abs(fitZ(f)) < R.backZ : kind === "data" ? fresh.length >= R.seen && fresh.slice(-R.seen).filter((x) => Array.isArray(x.r)).length / R.seen >= 0.95 : a.n >= R.again && a.beat !== null && a.beat > 0 && a.money >= 0;
+      const back = kind === "fit" ? f.length >= R.back && Math.abs(fitZ(f)) < R.backZ : kind === "data" ? fresh.length >= R.seen && fresh.slice(-R.seen).filter((x) => Array.isArray(x.r)).length / R.seen >= 0.95 : a.n >= R.again && a.beatN >= Math.max(10, a.n * 0.6) && a.beat !== null && a.beat > 0 && a.money >= 0;
       if (back) { state = "ok"; from = p.since || 0; tell({ li, name: (list[0] || {}).lg || p.name, from: "paused", to: "ok", why: "doing well again in shadow" }); why = ""; kind = null; }
     }
     leagues[li] = { name: (list[list.length - 1] || {}).lg || p.name || "", state, kind, why, from, since: state !== (p.state || "ok") ? now : p.since || 0, games: ok.length, fair: fit.length, z: r4(z), draws: ok.filter((x) => x.r[0] === x.r[1]).length, due: r4(ok.reduce((n, x) => n + x.w[1], 0)), share: r4(share), picks: s.n, won: s.won, money: s.money, beat: s.beat };
