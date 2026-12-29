@@ -66,7 +66,7 @@
   /* a second team by its name alone: trailing B, II or 2, also before FC */
   var SECOND = /(\s(b|ii|iii|2|c)(\s+(fc|cf|sc|ac|afc))?|\s(atletico|atletic))\s*$/i;
   function odd(g) { return !!(g.wm || g.women || g.youth) || ODD.test([g.c, g.l, g.li, g.h, g.a].join(" ")) || SECOND.test(String(g.h || "")) || SECOND.test(String(g.a || "")); }
-  function grade(edge) { for (var i = 0; i < GRADES.length; i++) if (edge >= GRADES[i][1] - 1e-9) return GRADES[i][0]; return ""; }
+  function grade(edge, chance) { for (var i = 0; i < GRADES.length; i++) if (edge >= GRADES[i][1] - 1e-9) return GRADES[i][0]; return chance >= 0.75 ? "A" : chance >= 0.65 ? "B" : "C"; }
   var pct = function (x, d) { return x == null || !isFinite(x) ? "NaN" : (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }, ago = function (ms) { var m = Math.round(ms / MIN); return m < 120 ? m + " minutes" : Math.round(m / 60) + " hours"; };
   /* the reasons before the price rule, in this order; the first that fails is the answer. null: the prices may be compared. at: the moment that is judged */
   function gate(g, x, at) {
@@ -92,7 +92,7 @@
   /* trust = { markets: { ou: { state }, ... }, leagues: { "li": { state, why } } }. rule true: the price rule holds, so it is a pick; play: it may be played */
   function market(name, g, x, opt, stop, trust) {
     var chance = opt.chance, price = opt.price, T = (trust && trust.markets && trust.markets[name]) || { state: "shadow" }, L = trust && trust.leagues && trust.leagues[g.li], edge = price > 1 && isFinite(opt.edge) ? opt.edge : null, o = { market: name, chance: chance, win: chance, voidP: opt.voidP || 0, price: price > 1 ? price : null, fair: opt.fair > 1 ? opt.fair : null, edge: edge, grade: "", rule: false, play: false, why: null };
-    o.why = stop || rule(name, chance, price, edge); if (o.why) return o; o.rule = true; o.grade = grade(edge);
+    o.grade = grade(edge, chance); o.ap = price > 1 && chance >= 0.55 && !(stop && ["started","kind","few_form","no_price"].includes(stop[0])); o.why = stop || rule(name, chance, price, edge); if (o.why) return o; o.rule = true;
     if (L && L.state === "paused") o.why = ["league", "this league is paused: " + (L.why || "its picks did badly") + ". The pick is kept in shadow"];
     else if (T.state !== "open") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 300) + " settled picks)"]; else o.play = true;
     return o;

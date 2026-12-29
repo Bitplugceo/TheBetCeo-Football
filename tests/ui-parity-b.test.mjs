@@ -93,10 +93,10 @@ has(/shadow[^\n]{0,80}no code|no code[^\n]{0,80}shadow/i, "shadow slip says no c
 const chooseLeg = load("chooseLeg", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };");
 ok(!!chooseLeg, "chooseLeg helper exists");
 if (chooseLeg) {
-  const d = (market, edge, play = true) => ({ market, edge, play, pick: "Over 2.5", grade: "B", chance: 0.3 });
+  const d = (market, edge, play = true) => ({ market, edge, play, ap: play, pick: "Over 2.5", grade: "B", chance: 0.6+edge });
   /* original identity (pre-parity bookSheet: [draw, score], first playable per game; page.test
      expects marketId 1 / outcomeId 2). No Diana rule replaced it with higher-edge. */
-  eq(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).d.market, "btts", "both playable: strongest edge first");
+  eq(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).d.market, "btts", "both playable: strongest first");
   eq(chooseLeg([d("ou", 0.09), d("btts", 0.03)]).d.market, "ou", "both playable: strongest edge wins");
   eq(chooseLeg([d("ou", 0.03, false), d("btts", 0.09)]).d.market, "btts", "ou not playable: btts is the leg");
   ok(/strongest/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).why) && /one leg per game/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).why), "the choice says why");
@@ -148,7 +148,7 @@ if (tickFirst) {
 const slipLegs = load("slipLegs", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };" + (extract("chooseLeg") || ""));
 ok(!!slipLegs, "slipLegs helper exists");
 if (slipLegs) {
-  const g = (id) => ({ g: { id }, p: { ok: true, list: [{ market: "ou", play: true, pick: "Over 2.5", edge: 0.03, chance: 0.5, price: 2 }, { market: "btts", play: true, pick: "Yes", edge: 0.09, chance: 0.5, price: 2 }] } });
+  const g = (id) => ({ g: { id }, p: { ok: true, list: [{ market: "ou", play: true, ap: true, grade: "B", pick: "Over 2.5", edge: 0.03, chance: 0.5, price: 2 }, { market: "btts", play: true, ap: true, grade: "B", pick: "Yes", edge: 0.09, chance: 0.5, price: 2 }] } });
   eq(slipLegs([g(71), g("71"), g(72)]).map((x) => String(x.g.id)), ["71", "72"], "slipLegs dedupes by game id (number and string are one game)");
 }
 const slipText = load("slipText", "var pct = function (x) { return Math.round(100 * x) + '%'; }; var when = function () { return 'today'; }; var MARKET = { ou: 'Over/Under Goals' }; var nb = function (t) { return String(t).replace(/(\d)-(\d)/g, '$1\u2011$2'); };");
