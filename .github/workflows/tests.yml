@@ -93,7 +93,10 @@ jobs:
         run: node tests/inputcheck.test.mjs
       - name: "Five markets, Auto Parlay, input rules; draw and correct score deleted (Diana 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)"
         if: ${{ !cancelled() }}
-        run: node tests/markets.test.mjs && node tests/apfix.test.mjs
+        run: node tests/markets.test.mjs
+      - name: "Auto Parlay selects legs, grades, price freshness"
+        if: ${{ !cancelled() }}
+        run: node tests/apfix.test.mjs
       - name: "Attack fixes: DNB edge, parser signs, closing prices, inputs, Auto Parlay"
         if: ${{ !cancelled() }}
         run: node tests/attackfix.test.mjs
