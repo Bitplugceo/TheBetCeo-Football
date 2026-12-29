@@ -82,6 +82,12 @@ jobs:
       - name: Bigger areas for the finger
         if: ${{ !cancelled() }}
         run: node tests/touch-area-page.test.mjs
+      - name: The look of the page, the PIN keys and the six sports
+        if: ${{ !cancelled() }}
+        run: node tests/look-page.test.mjs
+      - name: The look is the same text in all six engines
+        if: ${{ !cancelled() }}
+        run: node tests/shared-same.test.mjs
       - name: The PIN opens the engine by itself
         if: ${{ !cancelled() }}
         run: node tests/pin-own-page.test.mjs

@@ -28,6 +28,6 @@ await click("#trackerToggleBtn"); await screen("Tracked Picks", [["trackerMilita
 await click("#trackerResultsBtn"); await screen("Results", [["/rv-seg/Main", 38], ["/rv-seg/All", 38]]);
 { const same = await p.evaluate(() => { const s = document.getElementById("touch-area-v1"), q = document.querySelector("#rvOverlay .rv-seg"); return !!q && getComputedStyle(q).overflow === "visible" && parseFloat(getComputedStyle(q.firstElementChild).borderTopLeftRadius) >= 9 && !!s; }); ok(same, "Results: the round corners stay round"); }
 await click("#rvOverlay [data-rv=close]"); await p.waitForTimeout(300); await click("#trackerAutoParlayBtn"); await screen("Auto Parlay", [["apLegsMinus", 37], ["lkDays/", 34], ["apSettingsBtn", 37]]);
-if (await click("#apSettingsBtn")) await screen("Auto Parlay settings", [["apGradeSeg/", 30], ["apRankSeg/", 30]]); if (await click("#apSplitBtn")) await screen("Auto Parlay split", [["apMultiX", 36, 38], ["apMultiGo", 38]]);
+if (await click("#apSettingsBtn")) await screen("Auto Parlay settings", [["apMinGrade", 30], ["/apSeg/Strongest", 30]]); if (await click("#apSplitBtn")) await screen("Auto Parlay split", [["apMultiX", 36, 38], ["apMultiGo", 38]]);
 ok(seen >= 14, "enough buttons were measured: " + seen);
 await b.close(); console.log((fail ? "FAIL" : "PASS") + " touch areas: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);
