@@ -1,7 +1,7 @@
 /* The look of the page is one text in all six engines: shared/look.js and shared/look.css. Whoever changes one of them changes it in all six, and this list too (the five others keep it in their own tests/shared-same.test.mjs). */
 import fs from "node:fs"; import { createHash } from "node:crypto";
 const SAME = {
-  "look.css": "a377520f96eeb9c8",
+  "look.css": "bebf60ffe7ed7282",
   "look.js": "870fe0a33107801d",
 };
 const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); let bad = 0;
