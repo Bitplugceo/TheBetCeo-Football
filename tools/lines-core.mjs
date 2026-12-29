@@ -30,7 +30,7 @@ export function sportyMarkets(markets, odd = {}) {
       /* five-market prices, by market number only (10 double chance, 11 draw no bet, 16 Asian handicap,
          19 home team total, 20 away team total, 29 both teams to score). Any other market is ignored, never guessed by words. */
       const spec = String(m.specifier || ""), line = parseFloat(part(spec, "hcp") ?? part(spec, "handicap") ?? part(spec, "total"));
-      for (const o of by.values()) { const d = String(o.desc || "").trim().toLowerCase().replace(/\s/g, ""), pr = P(o); if (!pr) continue; const mk = out.mk || (out.mk = {});
+      for (const o of by.values()) { const d = String(o.desc || "").trim().toLowerCase().replace(/\([^)]*\)/g, "").replace(/[0-9.+\-\s]/g, ""), pr = P(o); if (!pr) continue; const mk = out.mk || (out.mk = {});
         if (id === "29" && (d === "yes" || d === "no")) (mk.btts = mk.btts || {})[d] = pr;
         else if (id === "10" && ["1x", "x2", "12"].includes(d)) (mk.dc = mk.dc || {})[d.toUpperCase()] = pr;
         else if (id === "11" && (d === "home" || d === "away")) (mk.dnb = mk.dnb || {})[d] = pr;
@@ -69,8 +69,8 @@ export function packCloudbet(answer, at) {
       if (k === "btts" && (oc === "yes" || oc === "no")) (mk.btts = mk.btts || {})[oc] = pr;
       else if (k === "dnb" && (oc === "home" || oc === "away")) (mk.dnb = mk.dnb || {})[oc] = pr;
       else if (k === "dc" && ["home_draw","draw_away","home_away","1x","x2","12"].includes(oc)) (mk.dc = mk.dc || {})[{home_draw:"1X",draw_away:"X2",home_away:"12"}[oc] || oc.toUpperCase()] = pr;
-      else if (k === "ah" && (oc === "home" || oc === "away") && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) (mk.ah = mk.ah || {})[oc + (line > 0 ? "+" : "") + line] = pr; } }
-    if (m.mk && m.mk.ah && ((m.mk.ah["home-0.5"] && m.mk.ah["away-0.5"]) || (m.mk.ah["home+0.5"] && m.mk.ah["away+0.5"]))) { delete m.mk.ah; strange(odd, "cb ah same sign"); }
+      else if (k === "ah" && (oc === "home" || oc === "away") && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = oc === "home" ? line : -line; (mk.ah = mk.ah || {})[oc + (v > 0 ? "+" : "") + v] = pr; } /* handicap= is the home line */ } }
+    
     if (Object.keys(m).length) g.push({ i: Number(e.id), t: start, h, a, l: String(c.name || ""), li: String(c.key || ""), m });
   }
   return { v: 1, src: "cb", at, g, odd };
@@ -99,7 +99,7 @@ export function packScores(js, day, at) {
   for (const c of cats) for (const t of (c && Array.isArray(c.tournaments) ? c.tournaments : [])) for (const m of (t && Array.isArray(t.matches) ? t.matches : [])) {
     if (!m || !m._id || !m.teams || !m.teams.home || !m.teams.away || blocked([c.name, t.name], m.teams.home.name, m.teams.away.name)) continue;
     g.push({ i: Number(m._id), t: Number(m._dt && m._dt.uts) * 1000 || 0, h: team(m.teams.home), a: team(m.teams.away), hi: number(m.teams.home.uid), ai: number(m.teams.away.uid), l: String(t.name || ""), li: t._utid != null ? Number(t._utid) : null, si: m._seasonid != null ? Number(m._seasonid) : null, c: String(c.name || ""),
-      w: /women|femen|femin|frauen|damen|ladies|\bw\b/i.test([c.name, t.name, m.teams.home.name].join(" ")) ? 1 : undefined, s: m.status && m.status._id != null ? Number(m.status._id) : null, n: ninety(m) });
+      w: /women|femen|femin|femminile|frauen|damen|ladies|liga f\b|premiere ligue|kvindeligaen|\bw\b/i.test([c.name, t.name, m.teams.home.name].join(" ")) ? 1 : undefined, s: m.status && m.status._id != null ? Number(m.status._id) : null, n: ninety(m) });
   }
   return { v: 1, src: "sr", at, day, g };
 }
@@ -135,7 +135,7 @@ export function addLook(b, at, m) {
   const min = Math.round(at / MIN), sum = (b.s || (b.s = [])).reduce((x, y) => x + y, 0); b.s.push(min - sum); b.seen = at; b.n = (b.n || 0) + 1;
   for (const k of ["w", "o", "t"]) { const v = m[k] || (b[k] && b[k].length ? { w: [0, 0, 0, null, null, null], o: [0, 0, null], t: [0, 0, 0] }[k] : null); if (!v) continue; const list = b[k] || (b[k] = []), z = newest(list); if (!z || !eq(z.slice(1), v)) list.push([min, ...v]); }
   /* five-market prices as history: a look without them means they are gone, so an empty entry expires the old ones */
-  if (m.w || m.mk) { const v = m.mk || {}, list = mkList(b), z = newest(list); if (!z || !eq(z[1], v)) { list.push([min, v]); b.mk = list; } }
+  if (m.w || m.o || m.t || m.mk) { const v = m.mk || {}, list = mkList(b), z = newest(list); if (!z || z[0] < min) { list.push([min, v]); b.mk = list; } } /* every look confirms or expires mk: seen time, not change time */
   if (m.ol) b.ol = [min, m.ol]; if (m.w && m.w[1]) { b.first = b.first || at; b.last = at; } return true;
 }
 export function foldPiece(st, piece) {
@@ -172,7 +172,7 @@ function joinBook(st, K) {
     if (!hit) { open++; missing.push(Object.assign({ near: candidates(pool, g).slice(0, 1).map((x) => x.g.h + " - " + x.g.a + " (" + x.g.c + ", " + x.g.l + ", " + Math.round(x.dt / MIN) + " min, " + x.lo.toFixed(2) + "/" + x.hi.toFixed(2) + ")") }, g)); continue; }
     const id = hit.g.id, to = st.days.get(st.at.get(id))[id], book = hit.swapped ? turnBook(g[K]) : g[K], look1 = (b) => ((b.s || [])[0] || 0) * MIN;
     if (!to[K]) to[K] = book; else if (look1(book) > (to[K].seen || 0)) to[K] = goOn(to[K], book); else if (book.seen && look1(to[K]) > book.seen) to[K] = goOn(book, to[K]); /* the older half may come second */
-    else { const big = (to[K].n || 0) < (book.n || 0) ? book : to[K], small = big === book ? to[K] : book; for (const k of ["w", "o", "t", "ol"]) if (!(big[k] || []).length && (small[k] || []).length) big[k] = small[k]; /* both at the same time: the fuller one, and what only the other has */ to[K] = big; }
+    else { const big = (to[K].n || 0) < (book.n || 0) ? book : to[K], small = big === book ? to[K] : book; for (const k of ["w", "o", "t", "ol"]) if (!(big[k] || []).length && (small[k] || []).length) big[k] = small[k]; if (!mkList(big).length && mkList(small).length) big.mk = small.mk; /* both at the same time: the fuller one, and what only the other has */ to[K] = big; }
     st.alias.set(own, id); st.changed.add(st.at.get(id)); st.changed.add(day); st.at.delete(own); delete games[own]; joined++;
   }
   return { joined, open, missing };
@@ -188,6 +188,6 @@ export function coverage(games, now) {
   return { games: all.length, of: over.length, both: all.filter((g) => priced(g.sb) && (priced(g.es) || priced(g.cb))).length, sb: book("sb"), cb: book("cb"), es: book("es"), score: pct(over.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, over.length) /* of every finished game, with prices or not */, extra: all.filter((g) => g.r && g.r.extra).length };
 }
 export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), mk: {}, odd: {}, note: {} }); return { sb: c(), cb: c(), es: c(), sr: c() }; }
-export function countPiece(all, p) { const c = all[p.src]; if (!c) return; c.pieces++; for (const g of p.g) { c.looks++; c.ids.add(g.i); if (g.m) for (const k of ["w", "o", "t"]) if (g.m[k]) c.mk[k] = (c.mk[k] || 0) + 1; } for (const [k, n] of Object.entries(p.odd || {})) c.odd[k] = (c.odd[k] || 0) + n; for (const [k, n] of Object.entries(p.note || {})) c.note[k] = Math.max(c.note[k] || 0, n); }
+export function countPiece(all, p) { const c = all[p.src]; if (!c) return; c.pieces++; for (const g of p.g) { c.looks++; c.ids.add(g.i); if (g.m) { for (const k of ["w", "o", "t"]) if (g.m[k]) c.mk[k] = (c.mk[k] || 0) + 1; for (const k of Object.keys(g.m.mk || {})) c.mk[k] = (c.mk[k] || 0) + 1; } } for (const [k, n] of Object.entries(p.odd || {})) c.odd[k] = (c.odd[k] || 0) + n; for (const [k, n] of Object.entries(p.note || {})) c.note[k] = Math.max(c.note[k] || 0, n); }
 /* how many games of each SportyBet page start within the next twelve hours: the Worker reads those pages more often */
 export function pagePlan(pieces, now) { const soon = {}, at = {}; for (const p of pieces) if (p.src === "sb" && !(at[p.page] > p.at)) { at[p.page] = p.at; soon[p.page] = p.g.filter((g) => g.t > now && g.t < now + 12 * HOUR).length; } return soon; }

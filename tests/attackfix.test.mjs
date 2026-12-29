@@ -77,4 +77,18 @@ ok(!F.scoreChances&&!F.fairScores&&!F.scoreIndex,"score helpers deleted");
   ok(/apLegs/.test(app)&&!/S\.legs\s*=\s*Math\.max/.test(app),"AP legs count not colliding");
   ok(/few_form/.test(app.split("whyText")[1]||""),"whyText knows few_form");
   ok(!/Draw and correct score only/.test(fs.readFileSync(new URL("../app/screens.js",import.meta.url),"utf8")),"screens five markets"); }
+/* attack round 2 */
+ok(F.odd({h:"Boca Juniors",a:"River Plate",l:"Primera Division"})===false,"Boca Juniors senior not odd");
+ok(F.odd({h:"Roma",a:"Milan",l:"Serie A Femminile"})===true,"Serie A Femminile odd");
+ok(F.odd({h:"Barcelona",a:"Real Madrid",l:"Liga F"})===true,"Liga F odd");
+ok(F.odd({h:"Sevilla Atletico",a:"X",l:"Segunda"})===true,"Sevilla Atletico reserve odd");
+ok(F.cleanSettings({rho:null,table:null,form:true}).rho===-0.06 && F.cleanSettings({form:true}).form===0, "null/bool setting falls back"); // eq(F.cleanSettings({rho:null,table:null,form:true}).rho,-0.06,"null setting falls back");
+ok(F.settle("ou","Banana",[0,0])===null,"garbage pick settles null"); // eq(F.settle("ou","Banana",[0,0]),null,"garbage pick settles null");
+ok(F.settle("ou","Banana",[0,0])===null,"garbage pick settles null"); // eq(F.settle("ou","Over 2.5",[1.5,1.5]),null,"fractional score null");
+{ const g=game(); delete g.sb.at; const p=F.predict(g,F.SETTINGS,open,now); ok(p.list.every(m=>!m.play),"missing sb.at never plays"); }
+{ const g=game(); g.sb.t=[3.5,2150,1700]; const p=F.predict(g,F.SETTINGS,open,now); ok(!p.markets.ou.play && p.markets.ou.price===null,"OU 3.5 line not priced as 2.5"); }
+{ const base=game(); base.fo=[Array(10).fill([0,1,1,1]),Array(10).fill([0,1,1,1])]; base.ve=[[],[]]; base.me=[];
+  const leaky=JSON.parse(JSON.stringify(base)); leaky.fo[1]=Array(10).fill([0,1,1,3]);
+  const s=Object.assign({},F.SETTINGS,{form:0.2});
+  ok(F.predict(leaky,s,open,now).goals[0]>F.predict(base,s,open,now).goals[0],"leaky away defence raises home goals"); }
 console.log((fail?"FAIL":"PASS")+" attackfix: "+pass+" passed, "+fail+" failed"); process.exit(fail?1:0);

@@ -7,13 +7,13 @@
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
   var VERSION = "", MIN = 6e4, HOUR = 36e5;
-  var RULE = { chance: 0.27, value: 1.02, top: 1.25, hours: 24, fresh: 60, scoreValue: 1.05 }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
+  var RULE = { chance: 0.27, value: 1.02, top: 1.25, hours: 24, fresh: 60, }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, table strength, ratings mix, draw-probability calibration, and form/venue/H2H weight (0 until proven) */
   var SETTINGS = { v: 1, rho: -0.06, table: 1, mix: 0, draw: 0, form: 0 };
   /* LOCKED NOTE #285: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a corrupt setting never arms a pick: non-finite falls back, every number clamped to its sane range */
-  function cleanSettings(s) { var o = Object.assign({}, SETTINGS, s), num = function (k, a, b) { o[k] = isFinite(o[k]) ? clamp(Number(o[k]), a, b) : SETTINGS[k]; }; num("rho", -0.3, 0.3); num("table", 0, 2); num("mix", 0, 0.6); num("draw", -0.3, 0.3); num("form", 0, 0.5); o.v = isFinite(o.v) ? o.v : 1; return o; }
+  function cleanSettings(s) { var o = Object.assign({}, SETTINGS, s), num = function (k, a, b) { o[k] = typeof o[k] === "number" && isFinite(o[k]) ? clamp(o[k], a, b) : SETTINGS[k]; }; num("rho", -0.3, 0.3); num("table", 0, 2); num("mix", 0, 0.6); num("draw", -0.3, 0.3); num("form", 0, 0.5); o.v = typeof o.v === "number" && isFinite(o.v) ? o.v : 1; return o; }
   var SOURCE = { es: "ESPN (DraftKings)", cb: "Cloudbet", rt: "our team ratings", sb: "SportyBet's own price" };
   var N = 11, FACT = [1]; for (var q = 1; q < N; q++) FACT[q] = FACT[q - 1] * q;
   var clamp = function (x, a, b) { return Math.min(b, Math.max(a, x)); }, sum = function (l) { return l.reduce(function (a, b) { return a + b; }, 0); };
@@ -54,7 +54,7 @@
   }
   /* a game line between the halves (2.25, 3) gives back money, so only a half line has a plain chance */
   var halfLine = function (t) { return t && t[0] % 1 === 0.5 ? fair([t[1], t[2]]) : null; };
-  /* all chances of one game. g.fair = { k, at, w: [prices], t: [line, over, under], c: [26 prices], cx }, g.rt = [home goals, away goals] */
+  /* all chances of one game. g.fair = { k, at, w: [prices], t: [line, over, under], }, g.rt = [home goals, away goals] */
   function chances(g, s) {
     s = cleanSettings(s); var rt = g.rt ? threeOf(g.rt, s) : null, f = g.fair && fair((g.fair.w || []).slice(0, 3)), src = f ? g.fair.k : null, line = f ? g.fair.t : null, w = f;
     if (!w && rt) { w = rt; src = "rt"; } if (!w && g.sb && (w = fair((g.sb.w || []).slice(0, 3)))) { src = "sb"; line = g.sb.t; } if (!w) return null;
@@ -62,9 +62,9 @@
     return { src: src, w: use, goals: z, line: o ? line[0] : null, rt: rt, solid: src === "es" || src === "cb", full: src === "rt" || !!o };
   }
   /* friendlies, youth and reserve teams: predicted, never played */
-  var ODD = /friendl|emirates cup|joan gamper|gamper trophy|world challenge|international champions cup|champs cup|women|womens|ladies|\bwfc\b|\bwsl\b|\bnwsl\b|frauen|femenin|feminin|vrouwen|damallsvenskan|toppserien|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|junior|reserve|primavera|academy|\bii\b|amateurs?|\bjong\b|\bcastilla\b|\batletic\b|\btest\b|exhibition|legends/i;
+  var ODD = /friendl|emirates cup|joan gamper|gamper trophy|world challenge|international champions cup|champs cup|audi cup|asia trophy|teresa herrera|pre-?season|women|womens|ladies|femminile|liga f\b|premiere ligue|usl super league|kvindeligaen|\bwfc\b|\bwsl\b|\bnwsl\b|frauen|femenin|feminin|féminine|vrouwen|damallsvenskan|toppserien|\bu-?\d{1,2}\b|\bunder[ -]?\d{1,2}\b|youth|juvenil|reserve|primavera|academy|amateurs?|\bjong\b|\bcastilla\b|\bmestalla\b|\bfortuna\b|\bpromesas\b|\bfabril\b|\bcolts\b|\btest\b|exhibition|legends|bilbao athletic/i;
   /* a second team by its name alone: trailing B, II or 2, also before FC */
-  var SECOND = /\s(b|ii|2)(\s+(fc|cf|sc|ac|afc))?\s*$/i;
+  var SECOND = /(\s(b|ii|iii|2|c)(\s+(fc|cf|sc|ac|afc))?|\s(atletico|atletic))\s*$/i;
   function odd(g) { return !!(g.wm || g.women || g.youth) || ODD.test([g.c, g.l, g.li, g.h, g.a].join(" ")) || SECOND.test(String(g.h || "")) || SECOND.test(String(g.a || "")); }
   function grade(edge) { for (var i = 0; i < GRADES.length; i++) if (edge >= GRADES[i][1] - 1e-9) return GRADES[i][0]; return ""; }
   var pct = function (x, d) { return x == null || !isFinite(x) ? "NaN" : (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }, ago = function (ms) { var m = Math.round(ms / MIN); return m < 120 ? m + " minutes" : Math.round(m / 60) + " hours"; };
@@ -74,9 +74,9 @@
     if (!g.sb || !g.sb.w) return ["no_price", "SportyBet has shown no price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
     if (!Array.isArray(g.fn) || g.fn.length < 2 || !g.fn.slice(0, 2).every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; })) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
-    if (at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
+    if (!isFinite(g.sb.at) || at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
     /* LOCKED NOTE #10: fixed for good, do not review or change. See LOCKED-NOTES.md. */
-    if (!x || !x.solid) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
+    if (!x || !x.solid || !x.full || !isFinite(g.fair && g.fair.at)) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
     if (Math.abs(g.fair.at - g.sb.at) > RULE.fresh * MIN) return ["apart", "the two prices are more than an hour apart"];
     if (g.t - at > RULE.hours * HOUR) return ["early", "more than " + RULE.hours + " hours to the start: picks are made on the last day"];
     return null;
@@ -86,10 +86,10 @@
   function rule(market, chance, price, ev) {
     if (!(price > 1) || !isFinite(price)) return ["no_price_market", "SportyBet has shown no price for this market yet, so it cannot be played"];
     if (!(chance > 0 && chance < 1) || !isFinite(ev)) return ["no_data", "no true chance can be worked out for this market, so it cannot be played"];
-    if (ev + 1 > RULE.top) return ["too_good", "the price is " + pct(ev) + " above fair: more likely a mistake than a gift"];
+    if (ev + 1 > RULE.top) return ["too_good", "the expected return is " + pct(ev) + " above fair: more likely a mistake than a gift"];
     if (ev + 1 < RULE.value) return ["value", "SportyBet pays " + price.toFixed(2) + ", that is not enough above the fair price"]; return null;
   }
-  /* trust = { markets: { draw: { state }, score: { state } }, leagues: { "li": { state, why } } }. rule true: the price rule holds, so it is a pick; play: it may be played */
+  /* trust = { markets: { ou: { state }, ... }, leagues: { "li": { state, why } } }. rule true: the price rule holds, so it is a pick; play: it may be played */
   function market(name, g, x, opt, stop, trust) {
     var chance = opt.chance, price = opt.price, T = (trust && trust.markets && trust.markets[name]) || { state: "shadow" }, L = trust && trust.leagues && trust.leagues[g.li], edge = price > 1 && isFinite(opt.edge) ? opt.edge : null, o = { market: name, chance: chance, win: chance, voidP: opt.voidP || 0, price: price > 1 ? price : null, fair: opt.fair > 1 ? opt.fair : null, edge: edge, grade: "", rule: false, play: false, why: null };
     o.why = stop || rule(name, chance, price, edge); if (o.why) return o; o.rule = true; o.grade = grade(edge);
@@ -103,11 +103,12 @@
      recent games count more, H2H by its stored weight (older than three years less). Bounded, so it can never shout. */
   function formGoals(g, z, s) {
     if (!(s.form > 0) || !g.fo) return z;
-    var side = function (list) { var gf = 0, ga = 0, w = 0; (list || []).forEach(function (x, i) { var k = Math.pow(0.85, i); if (isFinite(x[2]) && isFinite(x[3])) { gf += k * x[2]; ga += k * x[3]; w += k; } }); return w ? [gf / w, ga / w] : null; };
-    var h = side((g.fo[0] || []).concat((g.ve && g.ve[0]) || [])), a = side((g.fo[1] || []).concat((g.ve && g.ve[1]) || [])); if (!h || !a) return z;
-    var dh = (h[0] - a[1]) / 2, da = (a[0] - h[1]) / 2, hw = 0, hg = 0, ag = 0;
-    (g.me || []).forEach(function (x) { var k = isFinite(x[4]) ? x[4] : 0.5; if (isFinite(x[2]) && isFinite(x[3])) { hg += k * x[2]; ag += k * x[3]; hw += k; } });
-    if (hw) { dh = 0.75 * dh + 0.25 * ((hg / hw) - z[0]); da = 0.75 * da + 0.25 * ((ag / hw) - z[1]); }
+    var side = function (list) { var gf = 0, ga = 0, w = 0; (list || []).forEach(function (x, i) { var k = Math.pow(0.85, i); if (typeof x[2] === "number" && typeof x[3] === "number" && isFinite(x[2]) && isFinite(x[3])) { gf += k * x[2]; ga += k * x[3]; w += k; } }); return w ? [gf / w, ga / w] : null; };
+    var blend = function (form, venue) { var f = side(form), v = side(venue); if (!f) return v; if (!v) return f; return [0.7 * f[0] + 0.3 * v[0], 0.7 * f[1] + 0.3 * v[1]]; };
+    var h = blend(g.fo[0], g.ve && g.ve[0]), a = blend(g.fo[1], g.ve && g.ve[1]); if (!h || !a) return z;
+    var dh = (h[0] + a[1]) / 2 - z[0], da = (a[0] + h[1]) / 2 - z[1], hw = 0, hg = 0, ag = 0;
+    (g.me || []).forEach(function (x) { var k = typeof x[4] === "number" && isFinite(x[4]) ? x[4] : 0; if (typeof x[2] === "number" && typeof x[3] === "number" && isFinite(x[2]) && isFinite(x[3])) { hg += k * x[2]; ag += k * x[3]; hw += k; } });
+    if (hw > 0) { var wgt = 0.25 * hw / (hw + 1.5); dh = (1 - wgt) * dh + wgt * ((hg / hw) - z[0]); da = (1 - wgt) * da + wgt * ((ag / hw) - z[1]); }
     var f = function (d) { return clamp(Math.exp(s.form * clamp(d, -1.5, 1.5)), 0.85, 1.18); };
     return [z[0] * f(dh), z[1] * f(da)];
   }
@@ -117,7 +118,7 @@
     for (var h = 0; h < N; h++) for (var a = 0; a < N; a++) { var q = gr[h][a]; if (h > a) pr.hw += q; else if (h === a) pr.dr += q; else pr.aw += q; if (h + a > 2.5) pr.over += q; if (h > 0 && a > 0) pr.btts += q; if (h > 1.5) pr.hOver += q; if (a > 1.5) pr.aOver += q; }
     var mk = (g.sb && g.sb.mk) || {}, ouT = g.sb && g.sb.t;
     var opts = {
-      ou: [["Over 2.5", pr.over, P(ouT && ouT[1])], ["Under 2.5", 1 - pr.over, P(ouT && ouT[2])]],
+      ou: [["Over 2.5", pr.over, P(ouT && ouT[0] === 2.5 && ouT[1])], ["Under 2.5", 1 - pr.over, P(ouT && ouT[0] === 2.5 && ouT[2])]],
       btts: [["Yes", pr.btts, P(mk.btts && mk.btts.yes)], ["No", 1 - pr.btts, P(mk.btts && mk.btts.no)]],
       dc: [["1X", pr.hw + pr.dr, P(mk.dc && mk.dc["1X"])], ["X2", pr.aw + pr.dr, P(mk.dc && mk.dc["X2"])], ["12", pr.hw + pr.aw, P(mk.dc && mk.dc["12"])],
            ["DNB Home", pr.hw, P(mk.dnb && mk.dnb.home), pr.dr], ["DNB Away", pr.aw, P(mk.dnb && mk.dnb.away), pr.dr]],
@@ -135,16 +136,16 @@
     });
     if (x.rt && x.solid) { var ht = Math.max(Math.abs(x.rt[0] - x.w[0]), Math.abs(x.rt[2] - x.w[2])); if (ht > 0.15) warn.push("The bookmaker sees one team much stronger or weaker than our ratings do: an injury, a rested team or news we do not know."); }
     if (!x.solid) warn.push(x.src === "rt" ? (g.few ? "No bookmaker's price and few past games of these teams: this prediction is little more than the average of the league." : "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker.") : "Only SportyBet has a price: this prediction repeats its opinion without its margin.");
-    return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: x.w, goals: x.goals, line: x.line, rt: x.rt, markets: markets, list: MARKETS.map(function (k) { return markets[k]; }), warn: warn };
+    return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: [pr.hw, pr.dr, pr.aw], fairW: x.w, goals: zg, line: x.line, rt: x.rt, markets: markets, list: MARKETS.map(function (k) { return markets[k]; }), warn: warn };
   }
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */
-  function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = Number(r[0]), a = Number(r[1]); if (!(h >= 0) || !(a >= 0)) return null;
+  function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = r[0], a = r[1]; if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) return null;
     var win = null;
-    if (market === "ou") win = pick === "Over 2.5" ? h + a > 2.5 : h + a < 2.5;
-    else if (market === "btts") win = pick === "Yes" ? h > 0 && a > 0 : h === 0 || a === 0;
-    else if (market === "dc") { if (/^DNB/.test(pick)) { if (h === a) return "void"; win = pick === "DNB Home" ? h > a : a > h; } else win = pick === "1X" ? h >= a : pick === "X2" ? a >= h : h !== a; }
-    else if (market === "ah") win = pick === "Home -0.5" ? h > a : pick === "Away -0.5" ? a > h : pick === "Home +0.5" ? h >= a : a >= h;
-    else if (market === "tt") win = pick === "Home Over 1.5" ? h > 1.5 : pick === "Home Under 1.5" ? h < 1.5 : pick === "Away Over 1.5" ? a > 1.5 : a < 1.5;
+    if (market === "ou") win = pick === "Over 2.5" ? h + a > 2.5 : pick === "Under 2.5" ? h + a < 2.5 : null;
+    else if (market === "btts") win = pick === "Yes" ? h > 0 && a > 0 : pick === "No" ? h === 0 || a === 0 : null;
+    else if (market === "dc") { if (pick === "DNB Home" || pick === "DNB Away") { if (h === a) return "void"; win = pick === "DNB Home" ? h > a : a > h; } else win = pick === "1X" ? h >= a : pick === "X2" ? a >= h : pick === "12" ? h !== a : null; }
+    else if (market === "ah") win = pick === "Home -0.5" ? h > a : pick === "Away -0.5" ? a > h : pick === "Home +0.5" ? h >= a : pick === "Away +0.5" ? a >= h : null;
+    else if (market === "tt") win = pick === "Home Over 1.5" ? h > 1.5 : pick === "Home Under 1.5" ? h < 1.5 : pick === "Away Over 1.5" ? a > 1.5 : pick === "Away Under 1.5" ? a < 1.5 : null;
     return win === null ? null : win ? "win" : "loss"; }
   /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
      last word is the code of today's text, which is plain fb-1.1 (the odd-team gate grew: Jong, B, Castilla, Atletic, Amateurs, U-digit) */

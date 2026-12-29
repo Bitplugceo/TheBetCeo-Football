@@ -138,11 +138,11 @@ has(/legs\.length > 50/, "booking itself refuses over 50 ticked legs before Slip
 const tickFirst = load("tickFirst");
 ok(!!tickFirst, "tickFirst helper exists");
 if (tickFirst) {
-  const legs55 = Array.from({ length: 55 }, (_, i) => ({ d: { edge: i / 100 } }));
+  const legs55 = Array.from({ length: 55 }, (_, i) => ({ d: { market: "ou", edge: i / 100 } }));
   const t = tickFirst(legs55);
   ok(t.filter(Boolean).length === 50 && !t[0] && !t[4] && t[5] && t[54], "55 legs: only the strongest 50 by edge are pre-ticked");
   ok(tickFirst(legs55.slice(0, 50)).every(Boolean), "50 legs: all ticked");
-  const mixed = tickFirst([{ d: { edge: null } }, { d: { edge: 0.5 } }].concat(Array.from({ length: 49 }, () => ({ d: { edge: 0.1 } }))));
+  const mixed = tickFirst([{ d: { market: "ou", edge: null } }, { d: { market: "ou", edge: 0.5 } }].concat(Array.from({ length: 49 }, () => ({ d: { market: "ou", edge: 0.1 } }))));
   ok(mixed.filter(Boolean).length === 50 && !mixed[0] && mixed[1], "a leg with no edge is ticked last, not first");
 }
 const slipLegs = load("slipLegs", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };" + (extract("chooseLeg") || ""));

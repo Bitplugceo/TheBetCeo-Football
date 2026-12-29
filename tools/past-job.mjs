@@ -21,13 +21,13 @@ export function idsOf(votes) { const best = Object.entries(votes || {}).map(([s,
    soon: [[id, game]], form2: season forms by team number, names: number -> name, met: meetings(a, b) */
 /* two sources of form/venue/H2H merged by recency, never longer-list-wins: union, deduped, newest first, cut to n */
 export function mergeForm(a, b, n = 10) { const seen = new Set(), out = [];
-  for (const x of [...(a || []), ...(b || [])]) { if (!x || !isFinite(x[0])) continue; const k = x[0] + "|" + x[2] + "|" + x[3] + "|" + (x[4] || ""); if (seen.has(k)) continue; seen.add(k); out.push(x); }
+  for (const x of [...(a || []), ...(b || [])]) { if (!x || !isFinite(x[0])) continue; const k = x[0] + "|" + x[1] + "|" + x[2] + "|" + x[3]; /* identity is start+side+score, never the opponent spelling */ if (seen.has(k)) continue; seen.add(k); out.push(x); }
   return out.sort((x, y) => y[0] - x[0]).slice(0, n); }
 export function formByName(soon, form2, names, met, venue2) {
-  const teams = Object.entries(names || {}).map(([id, name]) => [Number(id), name]).filter(([id, name]) => id > 0 && name && form2 && form2.get(id) && form2.get(id).length);
-  const one = (name) => { const scored = teams.map(([id, n]) => [nameScore(name, n), id]).filter(([x]) => x >= 0.9).sort((a, b) => b[0] - a[0]); return scored.length && (scored.length === 1 || scored[0][0] - scored[1][0] >= 0.1) ? scored[0][1] : null; };
+  const teams = Object.entries(names || {}).map(([id, name]) => [Number(id), name]).filter(([id, name]) => id > 0 && name && !badTeamName(name) && form2 && form2.get(id) && form2.get(id).length);
+  const one = (name) => { const scored = teams.map(([id, n]) => [nameScore(name, n), id]).filter(([x]) => x >= 0.95).sort((a, b) => b[0] - a[0]); return scored.length && (scored.length === 1 || scored[0][0] - scored[1][0] >= 0.1) ? scored[0][1] : null; };
   const short = (l) => (l || []).map((x) => [x[0], x[2], x[3], x[4], ...(names[x[1]] ? [String(names[x[1]]).slice(0, 40)] : [])]), out = {};
-  for (const [id, g] of soon || []) { const h = one(g.h), a = one(g.a); if (!h || !a || h === a) continue; const fo = [short(form2.get(h)), short(form2.get(a))];
+  for (const [id, g] of soon || []) { const h = g.hi > 0 && form2.get(g.hi) ? g.hi : one(g.h), a = g.ai > 0 && form2.get(g.ai) ? g.ai : one(g.a); if (!h || !a || h === a) continue; const fo = [short(form2.get(h)), short(form2.get(a))];
     const ve = venue2 ? [short((venue2.get(h) || [[], []])[0]), short((venue2.get(a) || [[], []])[1])] : [[], []];
     if (fo[0].length && fo[1].length) out[id] = { fo, ve, me: met ? met(h, a) : [], h, a }; }
   return out;

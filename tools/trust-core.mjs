@@ -17,7 +17,7 @@ export function judge(rows, prev, now) {
     const all = done.filter((x) => x[key]).map((x) => x[key]), s = numbers(all), last = numbers(all.slice(-RULES.window)), before = (old.markets && old.markets[m] && old.markets[m].state) || "shadow"; let state = before, why = "";
     /* LOCKED NOTE #12: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (before !== "open" && s.n >= RULES.need && good(last)) { state = "open"; why = "its last " + last.n + " picks beat the last fair price by " + (100 * last.beat).toFixed(1) + "% on average"; }
-    else if (before === "open" && (last.beat === null || last.beat < 0 || clearly(last.money, last.moneyErr))) { state = "shadow"; why = last.beat !== null && last.beat < 0 ? "its last " + last.n + " picks no longer beat the last fair price" : "its last " + last.n + " picks clearly lost money"; }
+    else if (before === "open" && (clearly(last.beat, last.beatErr, 2) || clearly(last.money, last.moneyErr))) { state = "shadow"; why = clearly(last.beat, last.beatErr, 2) ? "its last " + last.n + " picks no longer beat the last fair price" : "its last " + last.n + " picks clearly lost money"; }
     if (state !== before) tell({ market: m, from: before, to: state, why }); markets[m] = Object.assign({ state, need: RULES.need, since: state !== before ? now : (old.markets && old.markets[m] && old.markets[m].since) || 0, last }, s);
   }
   const by = new Map(); for (const x of use) { if (!by.has(x.li)) by.set(x.li, []); by.get(x.li).push(x); }

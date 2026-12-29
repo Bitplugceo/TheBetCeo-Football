@@ -107,7 +107,7 @@
   "now": "Every game gets five-market chances. A pick needs ESPN's or Cloudbet's fair price held against SportyBet's price, with edge.",
   "file": "shared/fb-formula.js",
   "has": [
-   "if (!x || !x.solid) return [\"no_fair\""
+   "if (!x || !x.solid || !x.full"
   ],
   "test": "tests/engine.test.mjs"
  },

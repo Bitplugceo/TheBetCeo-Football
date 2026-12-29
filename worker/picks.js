@@ -6,9 +6,11 @@ const DAY = 864e5, monthOf = (ms) => new Date(ms).toISOString().slice(0, 7), key
 export async function userOf(request) { const k = String(request.headers.get("X-FB-Key") || "").trim(); if (!k) return "default"; const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("fb-picks|" + k)); return [...new Uint8Array(h)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join(""); }
 export function cleanPick(p, now) {
   if (!p || typeof p !== "object" || !/^\d{1,12}$/.test(String(p.id)) || !["ou","btts","dc","ah","tt"].includes(p.m)) return null; const t = Number(p.t), at = Number(p.at); if (!(t > now - 40 * DAY && t < now + 40 * DAY) || !(at > 0 && at < t && at <= now + 6e4)) return null;
-  const pick = /^(Over 2\.5|Under 2\.5|Yes|No|1X|X2|12|DNB Home|DNB Away|Home -0\.5|Away -0\.5|Home \+0\.5|Away \+0\.5|Home Over 1\.5|Home Under 1\.5|Away Over 1\.5|Away Under 1\.5)$/.test(String(p.pick)) ? String(p.pick) : null, x = num(p.x, 1.001, 1000), c = num(p.p, 0.0001, 0.9999); if (!pick || !x || !c) return null;
-  const hand = p.hand && /^(win|loss|void)$/.test(p.hand.st) ? { st: p.hand.st, r: /^\d{1,2}-\d{1,2}$/.test(p.hand.r) ? p.hand.r : null, at: Number(p.hand.at) || now } : null;
-  return { sig: p.id + "|" + p.m, id: String(p.id), t, m: p.m, pick, x, p: c, e: Math.round((x * c + (num(p.voidP, 0, 0.9) || 0) - 1) * 1e4) / 1e4, voidP: num(p.voidP, 0, 0.9) || 0, k: /^(es|cb)$/.test(p.k) ? p.k : "", g: /^[ABC]$/.test(p.g) ? p.g : "", play: p.play === true, h: txt(p.h, 60), a: txt(p.a, 60), l: txt(p.l, 80), c: txt(p.c, 40), li: txt(p.li, 20), f: txt(p.f, 20), at, hand, back: Number(p.back) || 0 };
+  const PICKS = { ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12", "DNB Home", "DNB Away"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] };
+  const pick = PICKS[p.m].includes(String(p.pick)) ? String(p.pick) : null, x = num(p.x, 1.001, 1000), c = num(p.p, 0.0001, 0.9999); if (!pick || !x || !c) return null;
+  const voidP = /^DNB/.test(pick) ? num(p.voidP, 0, 0.9) || 0 : 0; if (c + voidP > 1) return null;
+  const hand = p.hand && /^(win|loss|void)$/.test(p.hand.st) ? { st: p.hand.st, r: /^\d{1,2}-\d{1,2}$/.test(p.hand.r) ? p.hand.r : null, at: Math.min(Number(p.hand.at) || now, now) } : null;
+  return { sig: p.id + "|" + p.m, id: String(p.id), t, m: p.m, pick, x, p: c, e: Math.round((x * c + voidP - 1) * 1e4) / 1e4, voidP, k: /^(es|cb)$/.test(p.k) ? p.k : "", g: /^[ABC]$/.test(p.g) ? p.g : "", play: p.play === true, h: txt(p.h, 60), a: txt(p.a, 60), l: txt(p.l, 80), c: txt(p.c, 40), li: txt(p.li, 20), f: txt(p.f, 20), at, hand, handAt: Math.min(Number(p.handAt) || 0, now), back: Math.min(Number(p.back) || 0, now) };
 }
 export async function picksPost(request, env, now = Date.now()) {
   let body = null; try { const t = await request.text(); if (t.length > 4e5) return { status: 413, body: { ok: false, error: "too_large" } }; body = JSON.parse(t); } catch (_e) { return { status: 400, body: { ok: false, error: "bad_json" } }; }
@@ -22,7 +24,7 @@ export async function picksPost(request, env, now = Date.now()) {
       /* LOCKED NOTE #19: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (ex && ex.del) { if (!(back > ex.del) && !(c.at > ex.del)) { kept++; continue; } R[c.sig] = c; added++; touched = true; }
       else if (!ex) { R[c.sig] = c; added++; touched = true; }
-      else if (JSON.stringify(ex.hand || null) !== JSON.stringify(c.hand || null) && ex.at === c.at) { ex.hand = c.hand; changed++; touched = true; }
+      else if (JSON.stringify(ex.hand || null) !== JSON.stringify(c.hand || null) && ex.at === c.at && (c.hand ? c.hand.at : c.handAt || 0) >= (ex.hand ? ex.hand.at : 0)) { ex.hand = c.hand; changed++; touched = true; }
       /* LOCKED NOTE #67: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       /* a result typed in by hand reaches the stored pick also when that one was made on another phone: the score that was typed decides it */
       else if (c.hand && !(ex.hand && ex.hand.at >= c.hand.at) && (c.hand.st === "void" || c.hand.r || c.pick === ex.pick)) { const st = c.hand.st === "void" || c.pick === ex.pick ? c.hand.st : F.settle(ex.m, ex.pick, c.hand.r.split("-").map(Number)); if (st) { ex.hand = { ...c.hand, st }; changed++; touched = true; } else kept++; } else kept++; }

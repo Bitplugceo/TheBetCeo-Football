@@ -9,7 +9,7 @@ export function packSeason(js, now) {
   /* LOCKED NOTE #22: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const m of Object.values(d.matches)) { const t = Number(m && m.time && m.time.uts) * 1000, ft = m && m.periods && m.periods.ft, h = m && m.teams && m.teams.home, a = m && m.teams && m.teams.away; if (!(t > 0 && t < now - 2.5 * HOUR) || m.canceled || m.walkover || m.postponed || m.dbfa || m.decidedbyfa || m.retired || m.disqualified || !ft || !whole(ft.home) || !whole(ft.away) || !h || !a || !Number.isSafeInteger(Number(h.uid)) || !(h.uid > 0) || !Number.isSafeInteger(Number(a.uid)) || !(a.uid > 0) || Number(h.uid) === Number(a.uid) || !Number.isSafeInteger(Number(m._id)) || !(Number(m._id) > 0) || Number(ft.home) > 30 || Number(ft.away) > 30) continue; call(h); call(a); rows.push([Number(m._id), Math.round(t / 6e4), li, Number(h.uid), Number(a.uid), Number(ft.home), Number(ft.away)]); }
   const by = new Map(); for (const r of rows) by.set(r[0], r);
-  const lname = String(d.name || d.tournamentName || d.leagueName || ""), bad = /friendl|emirates cup|gamper|world challenge|international champions|women|ladies|frauen|femenin|youth|\bu-?\d{1,2}\b|reserve|primavera/i.test(lname) ? 1 : undefined;
+  const lname = String(d.name || d.tournamentName || d.leagueName || ""), bad = /friendl|emirates cup|gamper|world challenge|international champions|audi cup|asia trophy|teresa herrera|pre-?season|women|ladies|frauen|femenin|feminin|femminile|f[ée]minine|liga f\b|premiere ligue|kvindeligaen|damallsvenskan|toppserien|vrouwen|\bwsl\b|\bnwsl\b|youth|juvenil|junioren|premier league 2|professional development|\bu-?\d{1,2}\b|reserve|primavera/i.test(lname) ? 1 : undefined;
   return { li, names, rows: [...by.values()].sort((x, y) => x[1] - y[1]), lname: lname || undefined, bad };
 }
 /* want: season number -> how many coming games. The seasons not read for twenty hours are read again, those nobody asked for in two months go */
@@ -19,5 +19,5 @@ export async function readSeasons(file, want, now, get = fetch, rest = 700, most
   for (const s of want.keys()) if (st.seasons[s]) st.seasons[s].used = now; for (const s of Object.keys(st.seasons)) if (!(now - st.seasons[s].used < KEEP)) delete st.seasons[s]; st.at = now; return { st, done, none, asked: todo.length };
 }
 /* every game once, oldest first */
-export const seasonNames = (st) => Object.assign({}, ...Object.values((st && st.seasons) || {}).map((s) => s.names || {}));
+export const seasonNames = (st) => Object.assign({}, ...Object.values((st && st.seasons) || {}).filter((s) => !s.bad).sort((x, y) => (x.at || 0) - (y.at || 0)).map((s) => s.names || {}));
 export function seasonRows(st) { const seen = new Map(); for (const s of Object.values((st && st.seasons) || {}).sort((x, y) => (x.at || 0) - (y.at || 0))) { if (s.bad) continue; /* friendly/women/youth season never counts */ for (const r of s.rows || []) seen.set(r[0], r); } return [...seen.values()].sort((a, b) => a[1] - b[1] || a[0] - b[0]); }

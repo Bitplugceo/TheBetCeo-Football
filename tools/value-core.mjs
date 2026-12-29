@@ -12,7 +12,7 @@ export const FAIR = ["es", "cb"];
 export const margin = (prices) => (prices.every((x) => x > 1000) ? prices.reduce((a, x) => a + 1000 / x, 0) - 1 : null);
 const ownLooks = (g) => Object.fromEntries(FAIR.filter((k) => g[k]).map((k) => [k, looks(g[k])]));
 /* every moment both prices are known: the five markets' best option by edge at that moment */
-export function moments(g) {
+export function moments(g, settings) {
   if (!g.sb) return []; const own = ownLooks(g), out = [];
   for (const min of looks(g.sb)) {
     const w = at(g.sb.w, min); if (!w) continue;
@@ -25,14 +25,14 @@ export function moments(g) {
     const o = at(g.sb.o, min), mkE = at(mkList(g.sb), min);
     const snap = { t: g.t, h: g.h, a: g.a, l: g.l, c: g.c, li: String(g.li ?? ""), fn: [10, 10],
       sb: { at: min * 6e4, w: w.slice(1, 4), t: o ? [2.5, o[1], o[2]] : null, mk: mkE && min - mkE[0] <= RULE.fresh ? mkE[1] : null }, fair: fairBook };
-    const p = F.predict(snap, F.SETTINGS, null, min * 6e4); if (!p.ok) continue;
-    out.push({ min, left: g.t / 36e5 - min / 60, k: fairBook.k, markets: p.list.map((m) => ({ market: m.market, pick: m.pick, chance: m.chance, price: m.price, edge: m.edge, fairChance: m.options.find((x) => x.pick === m.pick)?.fairChance })) });
+    const p = F.predict(snap, settings || F.SETTINGS, null, min * 6e4); if (!p.ok) continue;
+    out.push({ min, left: g.t / 36e5 - min / 60, k: fairBook.k, markets: p.list.map((m) => ({ market: m.market, pick: m.pick, chance: m.chance, price: m.price, edge: m.edge, rule: m.rule, voidP: m.voidP || 0, fairChance: m.options.find((x) => x.pick === m.pick)?.fairChance })) });
   }
   return out;
 }
 const mid = (l) => (l.length ? l.slice().sort((a, b) => a - b)[l.length >> 1] : null), mean = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null), r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4);
 const err = (l) => { if (l.length < 2) return null; const m = mean(l); return Math.sqrt(l.reduce((a, x) => a + (x - m) ** 2, 0) / (l.length - 1) / l.length); };
-export function report(games, now) {
+export function report(games, now, settings) {
   const all = games.filter((g) => g.t < now && !g.void && g.sb && (g.es || g.cb));
   const R = { games: all.length, compared: 0, from: { es: 0, cb: 0 }, results: 0, good: { "0%": 0, "2%": 0, "5%": 0 }, tooGood: 0, margin: {}, leagues: {}, markets: {} };
   const M = { sb: [], es: [], cb: [], apart: [], value: [] }, bets = [], close = [];
@@ -40,13 +40,13 @@ export function report(games, now) {
   const marketBets = Object.fromEntries(F.MARKETS.map((m) => [m, []]));
   for (const g of all) {
     const L = R.leagues[(g.c || "?") + " - " + (g.l || "?")] || (R.leagues[(g.c || "?") + " - " + (g.l || "?")] = { games: 0, good: 0, id: g.li, cloudbet: (g.cb && g.cb.k) || null });
-    const ms = moments(g).filter((x) => x.left <= RULE.hours && x.left >= 0), ft = g.r && g.r.ft; if (ft) R.results++;
+    const ms = moments(g, settings).filter((x) => x.left <= RULE.hours && x.left >= 0), ft = g.r && g.r.ft; if (ft) R.results++;
     const last = (k) => ((g[k] && g[k].w) || []).filter((x) => margin(x.slice(1, 4)) !== null).pop(), a = last("sb"), end = { es: last("es"), cb: last("cb") };
     if (a) M.sb.push(margin(a.slice(1, 4))); for (const k of FAIR) if (end[k]) M[k].push(margin(end[k].slice(1, 4)));
     if (end.es && end.cb) { const p = fair(end.es.slice(1, 4)), q = fair(end.cb.slice(1, 4)); if (p && q) M.apart.push(Math.abs(p[0] - q[0])); }
     if (!ms.length) continue;
     R.compared++; R.from[ms[ms.length - 1].k]++; L.games++;
-    let gameBest = 0, gameTooGood = false;
+    let gameBest = -1, gameTooGood = false;
     for (const name of F.MARKETS) {
       const opts = ms.flatMap((x) => x.markets.filter((m) => m.market === name && m.edge !== null));
       if (!opts.length) continue; R.markets[name].compared++;
@@ -55,10 +55,10 @@ export function report(games, now) {
       if (best >= 0.02) R.markets[name].good2++;
       gameBest = Math.max(gameBest, best);
       /* the pick the engine would have made in this market: first moment the edge rule holds */
-      const pick = ms.map((x) => x.markets.find((m) => m.market === name)).find((m) => m && m.edge !== null && m.edge >= RULE.value - 1 && m.edge <= RULE.top - 1);
+      const pick = ms.map((x) => x.markets.find((m) => m.market === name)).find((m) => m && m.rule);
       if (pick) { R.markets[name].picks++;
         const lastFair = ms[ms.length - 1].markets.find((m) => m.market === name && m.pick === pick.pick);
-        if (lastFair && lastFair.fairChance) close.push(pick.price * lastFair.fairChance - 1);
+        if (lastFair && lastFair.fairChance) close.push((1 - (pick.voidP || 0)) * (pick.price * lastFair.fairChance - 1));
         if (ft) { const st = F.settle(name, pick.pick, ft); if (st === "win" || st === "loss") { const v = st === "win" ? pick.price - 1 : -1; bets.push(v); marketBets[name].push(v); if (st === "win") R.markets[name].won++; } }
         else R.open = (R.open || 0) + 1; }
     }

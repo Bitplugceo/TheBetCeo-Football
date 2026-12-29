@@ -213,4 +213,4 @@ export const LEAGUES = new Map(`
 /* senior competitive only (Diana 29 Dec): league, domestic cup, league cup, super cup, continental.
    Friendlies (incl. International Champions Cup, Emirates Cup, Gamper, World Challenge), women and youth never count. */
 export const badLeague = (L) => !L || L.women || L.youth || /friendly|emirates_cup|champs_cup|gamper|world_challenge/.test(L.key);
-export const badTeamName = (n) => /\b(jong|castilla|atletic|amateurs?|reserves?|academy|women|ladies)\b|\su-?\d{1,2}\b|\s(b|ii|2)(\s+(fc|cf|sc|ac|afc))?$/i.test(String(n || ""));
+export const badTeamName = (n) => { const x = String(n || "").trim().normalize("NFKD").replace(/[\u0300-\u036f]/g, ""); if (!x) return true; return /\b(jong|castilla|mestalla|fortuna|promesas|fabril|colts|youth|juvenil|amateurs?|reserves?|academy|women|womens|ladies|wfc)\b|\(w\)|\bu-?\d{1,2}s?\b|\bunder[ -]?\d{1,2}\b|bilbao athletic$|\s(atletico|atletic)$|\s(b|ii|iii|2|c)(\s+(fc|cf|sc|ac|afc|team))?$/i.test(x); };
