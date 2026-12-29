@@ -1,3 +1,4 @@
+import "./no-pin-open.mjs";
 /* The server: PIN, ready files, the owner's picks, notifications, booking. A made-up storage, no network. Run: node tests/server.test.mjs */
 import W, { FILES } from "../worker/fb-worker.js"; import { picksPost, picksGet, settleTick, cleanPick } from "../worker/picks.js"; import { bookPost, legs, stop } from "../worker/book.js"; import { STATE } from "../worker/sporty.js"; import F from "../shared/fb-formula.js";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } }, eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ": " + JSON.stringify(a)), MIN = 6e4, HOUR = 36e5, DAY = 864e5, U = "https://server.test";

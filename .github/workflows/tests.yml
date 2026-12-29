@@ -43,6 +43,9 @@ jobs:
         run: node tests/round2.test.mjs
       - name: The counter of wrong PINs
         run: node tests/lock-counter.test.mjs
+      - name: A server without a PIN stays shut
+        if: ${{ !cancelled() }}
+        run: node tests/no-pin-shut.test.mjs
       - name: Every question has a time limit
         run: node tests/time-limits.test.mjs
       - name: The page is the newest build
@@ -72,6 +75,9 @@ jobs:
       - name: Opening the app loads it once, a chosen match stays
         if: ${{ !cancelled() }}
         run: node tests/refresh-open-page.test.mjs
+      - name: The app opens only when the server says the unlock counts
+        if: ${{ !cancelled() }}
+        run: node tests/lock-check-page.test.mjs
 
       - name: Bigger areas for the finger
         if: ${{ !cancelled() }}
