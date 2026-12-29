@@ -1701,3 +1701,9 @@ Before: One malformed ESPN event lost a whole day; a result later postponed stay
 Now: Malformed and badly named events are skipped alone, overturned results are removed on re-read, awarded/retired/disqualified games are not played input, empty or shrunk season answers keep the good copy and failed seasons rotate, a team needs at least two votes, form and meetings are newest first with nothing from the future and same-competition season form comes first, void and wrong-country games never join, and a reversed fixture keeps names, ids and score together. Football only: only football reads ESPN day lists and Sportradar seasons this way.  
 Where: `tools/games-core.mjs`  
 Behaviour test: `tests/inputcheck.test.mjs`
+
+**#284 Five markets, Auto Parlay, input rules; draw and correct score deleted (Diana 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)**  
+Before: Football had draw and correct score only, no Auto Parlay, prices hidden, form/H2H unfiltered, venue filtered from last 10, little-known teams could play.  
+Now: Five markets only: Over/Under goals, Both Teams To Score, Double Chance / Draw No Bet, Asian Handicap, Team total goals. Draw and correct score deleted everywhere. Auto Parlay basketball-style: legs selector default 8, min grade, rank strongest/kickoff, combined chance and combined price, slip copy, one leg per game strongest by edge with backup. Price and edge shown; PLAY only when there is edge, shadow until a market proves itself. Input rules: form last 10 newest-first all senior competitive (league, domestic cup, league cup, super cup, continental), no friendlies/youth/reserve/women; venue last 5 home A / away B same scope looking further back; H2H last 10 no year limit, recent weighted more, over 3 years less weight, 90-minute score only; fewer than 5 form games = NO PLAY, never padded. Football only; other engines unchanged.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/markets.test.mjs`

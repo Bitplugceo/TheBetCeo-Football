@@ -104,6 +104,7 @@
     else if (T.state !== "open") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 300) + " settled picks)"]; else o.play = true;
     return o;
   }
+  /* LOCKED NOTE #284: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   var MARKETS = ["ou", "btts", "dc", "ah", "tt"];
   function predict(g, s, trust, at) {
     at = at || Date.now(); var x = chances(g, s), stop = gate(g, x, at); if (!x) return { ok: false, why: stop && stop[0] !== "started" ? stop : ["no_data", "no price and no past games of these teams"] };
