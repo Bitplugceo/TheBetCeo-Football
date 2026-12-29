@@ -1716,6 +1716,6 @@ Behaviour test: `tests/attackfix.test.mjs`
 
 **#286 Auto Parlay selects legs, grades always shown**  
 Before: 101 games predicted, 0 playable, every pick NO PLAY, Grade NaN: grade only existed when edge rule passed and Auto Parlay only chose play=true, so shadow blocked every leg.  
-Now: Every prediction carries grade A/B/C from edge or win chance. Auto Parlay chooses strongest priced leg per game (chance>=55%, form>=5, senior, not started) with honest SHADOW label and combined chance/price; SportyBet code only where proven/open. Football only; other engines already select legs.  
+Now: Price freshness matches 7-page SportyBet rotation (240min); non-OU prices parsed by market/outcome id and team names; playable rule picks carry monotonic grade A/B/C, NO PLAY grade NaN; Auto Parlay selects rule legs labelled SHADOW until market opens, combined chance/price, code only proven. Football only.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/apfix.test.mjs`

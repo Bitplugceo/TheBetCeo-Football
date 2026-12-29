@@ -2670,6 +2670,7 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
   var VERSION = "", MIN = 6e4, HOUR = 36e5;
+  /* LOCKED NOTE #286: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   var RULE = { value: 1.02, top: 1.25, hours: 24, fresh: 240, }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, table strength, ratings mix, draw-probability calibration, and form/venue/H2H weight (0 until proven) */
@@ -2729,7 +2730,6 @@ td.st-win { background: #3a9c35 !important; color: #fff !important; } td.st-loss
   /* a second team by its name alone: trailing B, II or 2, also before FC */
   var SECOND = /(\s(b|ii|iii|2|c)(\s+(fc|cf|sc|ac|afc))?|\s(atletico|atletic))\s*$/i;
   function odd(g) { return !!(g.wm || g.women || g.youth) || ODD.test([g.c, g.l, g.li, g.h, g.a].join(" ")) || SECOND.test(String(g.h || "")) || SECOND.test(String(g.a || "")); }
-  /* LOCKED NOTE #286: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function grade(edge, chance) { var r = { A: 3, B: 2, C: 1 }, e = edge >= 0.06 ? "A" : edge >= 0.04 ? "B" : edge >= 0.02 ? "C" : "", c = chance >= 0.75 ? "A" : chance >= 0.65 ? "B" : chance >= 0.55 ? "C" : ""; return (r[e] || 0) >= (r[c] || 0) ? e : c; }
   var pct = function (x, d) { return x == null || !isFinite(x) ? "NaN" : (100 * x).toFixed(d === undefined ? 1 : d) + "%"; }, ago = function (ms) { var m = Math.round(ms / MIN); return m < 120 ? m + " minutes" : Math.round(m / 60) + " hours"; };
   /* the reasons before the price rule, in this order; the first that fails is the answer. null: the prices may be compared. at: the moment that is judged */
