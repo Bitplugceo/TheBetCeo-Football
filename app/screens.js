@@ -567,10 +567,19 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       try { rows = cfg.rows() || []; } catch (e) { rows = []; try { console.warn("results view rows", e); } catch (_e) {} }
       return rows.filter(function (r) { return r && r.matchKey && r.pick; }).map(function (r) { var s = statusOf(r); return s === r.status ? r : Object.assign({}, r, { status: s }); });
     }
+    /* Design: a match that two sources spell in two ways stands once: the same league, the same start, and on both sides every word of the shorter name is in the longer one */
+    function oneEach(list) {
+      var words = function (s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3; }); }, twin = function (x, y) { var a = words(x), b = words(y), s = a.length <= b.length ? a : b, l = s === a ? b : a; return s.length > 0 && s.every(function (w) { return l.indexOf(w) >= 0; }); }, out = [];
+      list.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (g) {
+        var n = g.match.split(" vs "), same = null; for (var i = out.length - 1; i >= 0 && g.t - out[i].t <= 9e5; i--) { var m = out[i].match.split(" vs "); if (g.t > 0 && out[i].league === g.league && n.length === 2 && m.length === 2 && twin(n[0], m[0]) && twin(n[1], m[1])) { same = out[i]; break; } }
+        if (same) g.picks.forEach(function (p) { if (!same.picks.some(function (q) { return q.pick === p.pick; })) same.picks.push(p); }); else out.push(g);
+      });
+      return out;
+    }
     function build(rows) {
       var by = new Map();
       rows.forEach(function (r) { var g = by.get(r.matchKey); if (!g) { g = { key: r.matchKey, t: Number(r.t) || 0, league: r.league || "", leagueLabel: r.leagueLabel || r.league || "", match: r.match || "", picks: [] }; by.set(r.matchKey, g); } g.picks.push(r); if ((Number(r.t) || 0) > g.t) g.t = Number(r.t) || 0; });
-      var games = Array.from(by.values());
+      var games = oneEach(Array.from(by.values()));
       games.forEach(function (g) { g.picks.sort(cmpPick); });
       games.sort(function (a, b) { return a.t - b.t || winOf(b.picks[0]) - winOf(a.picks[0]) || String(a.match).localeCompare(String(b.match)); });
       return games;

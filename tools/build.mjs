@@ -12,7 +12,8 @@ export function build() {
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TheBetCeo ⚽"><meta name="theme-color" content="#e41827">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#e41827">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#e41827">
-<meta name="mobile-web-app-capable" content="yes">
+<style id="look-css">
+` + read("shared/look.css") + "\n</style>\n" + js("shared/look.js").replace("<script>", '<script id="look-js" data-engine="fb">') + `<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
 <title>TheBetCeo ⚽</title>
 <script>(function () { try { var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), m = document.querySelector('meta[name="viewport"]'); if (ios && m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"); var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null, applyTheme = function () { var dark = !!(mq && mq.matches); document.documentElement.classList.toggle("dark-mode", dark); if (document.body) document.body.classList.toggle("dark-mode", dark); }; applyTheme(); document.addEventListener("DOMContentLoaded", applyTheme); if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme); else if (mq && mq.addListener) mq.addListener(applyTheme); } catch (_e) {} })();</script>
