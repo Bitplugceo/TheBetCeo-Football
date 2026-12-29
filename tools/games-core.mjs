@@ -13,7 +13,7 @@ export function packGames(answer) {
   for (const e of answer.events) {
     if (!e || typeof e !== "object") continue;
     const c = arr(e.competitions)[0] || {}, type = ((c.status && c.status.type && c.status.type.name) ? c.status.type : ((e.status || {}).type || {})), st = type.name;
-    const eid = Number(e.id); if (idOk(eid)) seen.push(eid);
+    const eid = Number(e.id); if (idOk(eid) && /^STATUS_(POSTPONED|CANCELED|ABANDONED|FORFEIT|SUSPENDED)$/.test(((c.status && c.status.type && c.status.type.name) ? c.status.type : ((e.status || {}).type || {})).name || "")) seen.push(eid);
     const side = (k) => arr(c.competitors).find((t) => t && t.homeAway === k) || {}, h = side("home"), a = side("away"), hi = Number((h.team || {}).id), ai = Number((a.team || {}).id), t = Date.parse(e.date), li = Number((/~l:(\d+)~/.exec(e.uid || "") || [])[1]);
     if (!/^STATUS_(FULL_TIME|FINAL|FINAL_AET|FINAL_PEN)$/.test(st || "")) continue; over++;
     if (type.completed === false || (type.state && type.state !== "post")) { out++; continue; }

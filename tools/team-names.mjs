@@ -40,7 +40,7 @@ const kind = (h, a, league) => ({ age: age(h) || age(a) || age(league), junior: 
 /* the country in Cloudbet's league key ("soccer-england-premier-league") against Sportradar's. Only a surely different country says no */
 const ALIAS = { usa: "united-states", turkiye: "turkey", czechia: "czech-republic", "korea-republic": "south-korea", "ir-iran": "iran" };
 const slug = (s) => { const x = norm(s).replace(/ /g, "-"); return ALIAS[x] || x; }, ANY = /^international|^europe|^world|^asia|^africa|^south-america|^north-america|^club/;
-const country = (key, lands) => { const k = String(key || "").replace(/^soccer-/, ""); let best = ""; for (const l of lands) if ((k + "-").startsWith(l + "-") && l.length > best.length) best = l; if (best) return ALIAS[best] || best; const first = k.split("-")[0]; return first && !ANY.test(first) ? (ALIAS[first] || first) : ""; };
+const country = (key, lands) => { const k = String(key || "").replace(/^soccer-/, ""); let best = ""; for (const l of lands) if ((k + "-").startsWith(l + "-") && l.length > best.length) best = l; if (best) return ALIAS[best] || best; for (const a of Object.keys(ALIAS).sort((x, y) => y.length - x.length)) if ((k + "-").startsWith(a + "-")) return ALIAS[a]; const first = k.split("-")[0]; return first && !ANY.test(first) ? first : ""; };
 /* pool: the other list's games { id, t, h, a, hn, an: [name, middle name, nickname, short], l, w }; g: { t, h, a, l, li }. All games that could be it, the best first */
 export function candidates(pool, g) {
   const lands = new Set(pool.map((x) => slug(x.c)).filter((x) => x && !ANY.test(x))), land = country(g.li, lands);

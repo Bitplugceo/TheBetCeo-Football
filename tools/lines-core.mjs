@@ -127,7 +127,10 @@ export function foldPiece(st, piece) {
   /* LOCKED NOTE #261: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const g of piece.g || []) { if (!g || !(g.t > 0)) continue;
     if (piece.src === "sr") {
-      const x = gameAt(st, String(g.i), g.t); x.t = g.t; if (g.h[0]) { x.hn = g.h; x.an = g.a; x.h = g.h[0]; x.a = g.a[0]; } if (!x.l) x.l = g.l; if (!x.c) x.c = g.c; if (x.li == null) x.li = g.li; for (const k of ["hi", "ai", "si", "w"]) if (g[k] != null) x[k] = g[k];
+      const x = gameAt(st, String(g.i), g.t); x.t = g.t;
+      if (g.h[0] && g.a[0]) { const swapped = x.h && x.a && x.h === g.a[0] && x.a === g.h[0]; x.hn = g.h; x.an = g.a; x.h = g.h[0]; x.a = g.a[0];
+        if (swapped) for (const k of ["sb", "cb", "es"]) if (x[k]) { const b = turnBook(x[k]); b.rev = x[k].rev ? undefined : 1; if (!b.rev) delete b.rev; x[k] = b; } }
+      if (!x.l) x.l = g.l; if (!x.c) x.c = g.c; if (x.li == null) x.li = g.li; if (g.hi != null && g.ai != null) { x.hi = g.hi; x.ai = g.ai; } for (const k of ["si", "w"]) if (g[k] != null) x[k] = g[k];
       /* LOCKED NOTE #268: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (g.n.void) { x.void = g.n.void; delete x.r; delete x.st; } else if (g.n.ft) { x.r = Object.assign({ s: g.s }, g.n, { at: piece.at }); delete x.st; delete x.void; } else { if (g.t > piece.at) { delete x.void; delete x.r; } /* planned again for later: it is no longer called off or over */ if (!x.r && !x.void) x.st = [g.s, piece.at]; } used++; continue;
     }

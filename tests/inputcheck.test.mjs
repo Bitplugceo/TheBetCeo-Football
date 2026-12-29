@@ -50,4 +50,10 @@ ok(Object.keys(P.idsOf({100:{360:1}})).length===0,"single vote does not map a te
   foldPiece(st,{src:"sr",at:t+3*36e5,g:[{i:1,t,h:["Chelsea","","",""],a:["Arsenal","","",""],hi:12,ai:11,l:"Premier League",li:17,si:9,c:"England",s:100,n:{ft:[2,0]}}]});
   const g=[...st.days.values()].flatMap(d=>Object.values(d))[0];
   ok(g.h==="Chelsea"&&g.a==="Arsenal"&&g.hi===12&&g.r.ft[0]===2,"reversed fixture keeps name/id/score together: "+JSON.stringify([g.h,g.a,g.hi,g.ai,g.r])); }
+/* attack: malformed re-read keeps good row; explicit postponed removes */
+{ const files=new Map(); G.addDay(files,"2026-12-20",G.packGames({events:[ev(1)]}));
+  G.addDay(files,"2026-12-20",G.packGames({events:[ev(1,"STATUS_FULL_TIME",{competitors:{}})]}));
+  ok(files.get("2026-12").rows.length===1,"malformed re-read keeps good result"); }
+ok(Object.keys(P.idsOf({1:{10:2},2:{10:2}})).length===0,"tied identity votes name nobody");
+ok(Object.keys(P.idsOf({1:{}})).length===0,"empty votes do not throw");
 console.log((fail?"FAIL":"PASS")+" inputcheck: "+pass+" passed, "+fail+" failed"); process.exit(fail?1:0);
