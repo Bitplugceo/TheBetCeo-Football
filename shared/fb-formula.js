@@ -98,6 +98,7 @@
     o.why = stop || rule(name, chance, price, edge);
     if (o.why) { /* Auto Parlay like basketball: strongest priced prediction is a SHADOW leg with a grade, even when stale/apart/early/no-fair/value stops PLAY. Never invented: price required, kind/few/started/too-good excluded. */
       var blocked = ["started", "kind", "few_form", "no_price", "no_price_market", "too_good", "no_data"];
+      /* LOCKED NOTE #287: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (price > 1 && chance >= 0.55 && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || "C"; o.ap = true; }
       return o; }
     o.rule = true; o.grade = grade(edge, chance); o.ap = true;

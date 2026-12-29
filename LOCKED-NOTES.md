@@ -1719,3 +1719,9 @@ Before: 101 games predicted, 0 playable, every pick NO PLAY, Grade NaN: grade on
 Now: Price freshness matches 7-page SportyBet rotation (240min); non-OU prices parsed by market/outcome id and team names; playable rule picks carry monotonic grade A/B/C, NO PLAY grade NaN; Auto Parlay selects rule legs labelled SHADOW until market opens, combined chance/price, code only proven. Football only.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/apfix.test.mjs`
+
+**#287 Auto Parlay selects priced shadow legs now**  
+Before: 101 games predicted, 0 playable, Grade NaN: apfix only graded rule legs passing every gate and +2% edge, unknown form fn=[0,0] counted proven few, slate prices stale/thin.  
+Now: Strongest priced prediction per game is a graded SHADOW Auto Parlay leg (chance>=55%, price required, started/kind/proven-few/too-good excluded); unknown form is NO PLAY shadow only, proven fewer than 5 still blocked; rule/play/trust unchanged, no fake prices. Football only: five-market price rule is football's own.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/apnow.test.mjs`

@@ -1,3 +1,4 @@
+/* LOCKED NOTE #287 (LOCKED #287): fixed for good, see LOCKED-NOTES.md. */
 import F from "../shared/fb-formula.js"; import fs from "fs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798510000000, shadow={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"shadow",n:0,need:300}])),leagues:{}};

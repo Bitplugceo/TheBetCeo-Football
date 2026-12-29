@@ -3159,5 +3159,16 @@
    "  var RULE = { value: 1.02, top: 1.25, hours: 24, fresh: 240, }, GRADES = [[\"A\", 0.06], [\"B\", 0.04], [\"C\", 0.02]];"
   ],
   "test": "tests/apfix.test.mjs"
+ },
+ {
+  "n": 287,
+  "title": "Auto Parlay selects priced shadow legs now",
+  "was": "101 games predicted, 0 playable, Grade NaN: apfix only graded rule legs passing every gate and +2% edge, unknown form fn=[0,0] counted proven few, slate prices stale/thin.",
+  "now": "Strongest priced prediction per game is a graded SHADOW Auto Parlay leg (chance>=55%, price required, started/kind/proven-few/too-good excluded); unknown form is NO PLAY shadow only, proven fewer than 5 still blocked; rule/play/trust unchanged, no fake prices. Football only: five-market price rule is football's own.",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "      if (price > 1 && chance >= 0.55 && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || \"C\"; o.ap = true; }"
+  ],
+  "test": "tests/apnow.test.mjs"
  }
 ]
