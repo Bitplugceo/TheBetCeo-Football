@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Join the page and the server from their small files
+        run: node tools/build.mjs
       - name: Look at what was recorded
         run: node tools/lines-job.mjs
       - name: Predict, settle and judge without storing

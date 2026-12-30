@@ -47,6 +47,9 @@ jobs:
         if: steps.guard.outputs.skip != '1'
         with:
           node-version: 22
+      - name: Join the page and the server from their small files
+        if: steps.guard.outputs.skip != '1'
+        run: node tools/build.mjs
       - name: Keep the timer switched on (GitHub stops it after 60 days without a change in the repository)
         if: steps.guard.outputs.skip != '1'
         env:

@@ -173,7 +173,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 82 | `tools/audit.mjs` | 70 | files, links, paths, map, front, at, SUBJECTS, PATHS and 4 more | 84 | open |
 | 83 | `tools/backtest-core.mjs` | 26 | parseCsv, backtest, readSeasons, money | 60, 92, 98, 100 | open |
-| 84 | `tools/build.mjs` | 37 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 82 | open |
+| 84 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 82, 109, 110, 111, 112, 113, 114, 115 | open |
 | 85 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 86 | open |
 | 86 | `tools/clock.mjs` | 23 | late, main | 85, 110 | open |
 | 87 | `tools/engine-job.mjs` | 54 | compact, picksOf, learning, main, DAY, KEEP, saidOf | 60, 74, 93, 100, 101, 102, 105, 107, 109, 110 | open |
@@ -203,13 +203,13 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 109 | `.github/workflows/check.yml` | 33 |  | 87, 94 | open |
-| 110 | `.github/workflows/clock.yml` | 88 |  | 86, 87, 90, 94 | open |
-| 111 | `.github/workflows/deploy-fb-worker.yml` | 143 |  |  | open |
-| 112 | `.github/workflows/look.yml` | 40 |  | 97 | open |
-| 113 | `.github/workflows/past.yml` | 32 |  | 100 | open |
-| 114 | `.github/workflows/report.yml` | 30 |  | 103 | open |
-| 115 | `.github/workflows/tests.yml` | 139 |  |  | open |
+| 109 | `.github/workflows/check.yml` | 35 |  | 84, 87, 94 | open |
+| 110 | `.github/workflows/clock.yml` | 91 |  | 84, 86, 87, 90, 94 | open |
+| 111 | `.github/workflows/deploy-fb-worker.yml` | 145 |  | 84 | open |
+| 112 | `.github/workflows/look.yml` | 42 |  | 84, 97 | open |
+| 113 | `.github/workflows/past.yml` | 34 |  | 84, 100 | open |
+| 114 | `.github/workflows/report.yml` | 32 |  | 84, 103 | open |
+| 115 | `.github/workflows/tests.yml` | 143 |  | 84 | open |
 
 ## The paths between the files
 

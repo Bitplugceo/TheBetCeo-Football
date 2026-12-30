@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Join the page and the server from their small files
+        run: node tools/build.mjs
       - name: Read every finished day and count
         run: |
           if [ -z "$CF_TOKEN" ] || [ -z "$CF_ACC" ]; then echo "::notice::the Cloudflare secrets are not saved yet"; exit 0; fi
