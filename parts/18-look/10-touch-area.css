@@ -1,4 +1,5 @@
-<style id="touch-area-v1">/* Owner's choice of 27 Dec 2026: the small buttons keep their look, but a bigger area around them reacts to the finger. Every layer ends before the next button. The lock icon stays as ordered. */
+/* PART of index.html. */
+/* Owner's choice of 27 Dec 2026: the small buttons keep their look, but a bigger area around them reacts to the finger. Every layer ends before the next button. The lock icon stays as ordered. */
 /* LOCKED NOTE #9: chosen by the owner, see LOCKED-NOTES.md. */
 :where(#headerErrorBtn,#trackerToggleBtn,#afdbBtn,#runBtn,#clearBtn,#inputsCopyBtn,[id$=LeaguePickBtn],#trackerHeadTitle,#trackerResultsBtn,#trackerAutoParlayBtn,#trackerMilitaryRaidBtn,#trackerCloseBtn,#bbAutoFilterBar>button,#appNotifyBtn,#apClose,.apMini,#engineMode,.apSeg button,.apLegsBox button,#apMultiX,.apTool,[class*=info-btn]){position:relative}
 #apSortTime,#rvOverlay .rv-head button,#rvOverlay .rv-lgtop button,#rvOverlay .rv-seg button{position:relative}
@@ -24,4 +25,3 @@
 [class*=info-btn]::after{inset:-11px}
 #rvOverlay .rv-head button::after,#rvOverlay .rv-lgtop button::after{inset:-7px -4px}
 #rvOverlay .rv-seg{overflow:visible}#rvOverlay .rv-seg button:first-child{border-radius:9px 0 0 9px}#rvOverlay .rv-seg button:last-child{border-radius:0 9px 9px 0}#rvOverlay .rv-seg button::after{inset:-5px 0}
-</style>

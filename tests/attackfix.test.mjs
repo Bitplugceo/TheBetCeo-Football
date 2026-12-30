@@ -1,4 +1,5 @@
 /* Attack fixes: five markets, inputs, Auto Parlay. Run: node tests/attackfix.test.mjs */
+import { APP, SCREENS } from "./page-text.mjs";
 import fs from "fs";
 import F from "../shared/fb-formula.js";
 import * as L from "../tools/lines-core.mjs";
@@ -72,10 +73,10 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
 /* draw/CS remnants gone from formula exports */
 ok(!F.scoreChances&&!F.fairScores&&!F.scoreIndex,"score helpers deleted");
 /* app static regressions */
-{ const app=fs.readFileSync(new URL("../app/app.js",import.meta.url),"utf8");
+{ const app=APP;
   ok(/apLegs/.test(app)&&!/S\.legs\s*=\s*Math\.max/.test(app),"AP legs count not colliding");
   ok(/few_form/.test(app.split("whyText")[1]||""),"whyText knows few_form");
-  ok(!/Draw and correct score only/.test(fs.readFileSync(new URL("../app/screens.js",import.meta.url),"utf8")),"screens five markets"); }
+  ok(!/Draw and correct score only/.test(SCREENS),"screens five markets"); }
 /* attack round 2 */
 ok(F.odd({h:"Boca Juniors",a:"River Plate",l:"Primera Division"})===false,"Boca Juniors senior not odd");
 ok(F.odd({h:"Roma",a:"Milan",l:"Serie A Femminile"})===true,"Serie A Femminile odd");

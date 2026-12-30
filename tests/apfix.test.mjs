@@ -1,3 +1,4 @@
+import { APP } from "./page-text.mjs";
 import F from "../shared/fb-formula.js"; import fs from "fs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798300000000;
@@ -9,7 +10,7 @@ for(const m of p.list) ok(!m.rule||/^[ABC]$/.test(m.grade),m.market+" playable g
 ok(F.grade(0.02,0.8)==="A"&&F.grade(0.019,0.8)==="A","grade monotonic");
 const stale=JSON.parse(JSON.stringify(game)); stale.sb.at=now-81*6e4; stale.fair.at=now-81*6e4; const ps=F.predict(stale,F.SETTINGS,shadow,now); ok(ps.list.some(m=>m.ap&&m.grade),"81min price (rotation) still AP leg with grade "+JSON.stringify(ps.list.map(m=>[m.market,m.why&&m.why[0],m.grade,m.ap])));
 ok(p.list.some(m=>m.ap), "at least one AP-eligible leg (ap flag) in shadow");
-const app=fs.readFileSync(new URL("../app/app.js",import.meta.url),"utf8");
+const app=APP;
 ok(/d\.ap/.test(app),"AP chooseLeg uses ap-eligible legs");
 ok(/d\.ap/.test(app),"ap in app");
 console.log((fail?"FAIL":"PASS")+" apfix: "+pass+" passed, "+fail+" failed"); process.exit(fail?1:0);

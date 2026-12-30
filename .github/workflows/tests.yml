@@ -47,9 +47,12 @@ jobs:
         run: node tests/no-pin-shut.test.mjs
       - name: Every question has a time limit
         run: node tests/time-limits.test.mjs
-      - name: The page is the newest build
+      - name: The page is joined from its parts, the map is up to date
         if: ${{ !cancelled() }}
-        run: node tools/build.mjs --check
+        run: node tests/parts.test.mjs
+      - name: The owner's rules
+        if: ${{ !cancelled() }}
+        run: node tests/owner-rules.test.mjs
       - name: Locked notes
         if: ${{ !cancelled() }}
         run: node tests/locked-notes.test.mjs
@@ -108,7 +111,7 @@ jobs:
       - name: "Inputs checked against the sources: only played, finished, rightly named games count"
         if: ${{ !cancelled() }}
         run: node tests/inputcheck.test.mjs
-      - name: "Five markets, Auto Parlay, input rules; draw and correct score deleted (Diana 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)"
+      - name: "Five markets, Auto Parlay, input rules; draw and correct score deleted (the owner, 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)"
         if: ${{ !cancelled() }}
         run: node tests/markets.test.mjs
       - name: "Auto Parlay selects legs, grades, price freshness"
@@ -120,7 +123,7 @@ jobs:
       - name: "Auto Parlay selects legs, grades always shown"
         if: ${{ !cancelled() }}
         run: node tests/apfix.test.mjs
-      - name: "Five markets, Auto Parlay, input rules; draw and correct score deleted (Diana 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)"
+      - name: "Five markets, Auto Parlay, input rules; draw and correct score deleted (the owner, 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)"
         if: ${{ !cancelled() }}
         run: node tests/markets.test.mjs
       - name: "Auto Parlay selects priced shadow legs now"

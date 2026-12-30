@@ -25,13 +25,13 @@ Behaviour test: `tests/engine.test.mjs`
 **#4 Today, Tomorrow, All, and only leagues with games on that day**  
 Before: The day was chosen in another way than in basketball, and all leagues stood in the list. Only football, by the owner's own words of 26 December 2026: three day filters, a list with counts behind All, and only leagues with a game on the chosen day.  
 Now: Three filters. All opens a list with All, Today, Tomorrow, the five days after, and Weekend, each with its number of games. The league list holds only leagues with a game on the chosen day.  
-Where: `app/app.js`  
+Where: `index.html`  
 Behaviour test: `tests/page.test.mjs`
 
 **#5 Home-screen name is TheBetCeo ⚽**  
 Before: Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.  
 Now: The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.  
-Where: `tools/build.mjs`  
+Where: `index.html`  
 Behaviour test: `tests/page.test.mjs`
 
 **#6 The app refreshes itself on open**  
@@ -43,7 +43,7 @@ Behaviour test: `tests/refresh-on-open.test.mjs`
 **#7 PIN lock is small, numeric, no zoom, instant**  
 Before: The other five engines got this on 26 December 2026, football not.  
 Now: As in the other five: the page does not zoom on a tap, and a complete PIN opens the engine by itself after a short pause, also the first time.  
-Where: `tools/build.mjs`  
+Where: `index.html`  
 Behaviour test: `tests/pin-own-page.test.mjs`
 
 **#8 The PIN is taken on the Cloudflare address of the engine**  
@@ -55,13 +55,13 @@ Behaviour test: `tests/list-fixes.test.mjs`
 **#9 Small buttons, a bigger area for the finger**  
 Before: Some buttons in Auto Parlay were small for a finger.  
 Now: The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.  
-Where: `app/touch.html`  
+Where: `index.html`  
 Behaviour test: `tests/touch-area-page.test.mjs`
 
 **#10 A tap on the league that is already chosen loads its games once more**  
 Before: A tap on the chosen league did nothing, so a list that had not loaded could not be asked for again. In basketball a load could also be dropped without a word when the page was wiped right after the tap.  
 Now: Owner's order of 27 December 2026: "Yes, fix them all, then relock and push to main". Every tap on a league loads its games. In basketball the load is kept as long as that league is still chosen.  
-Where: `app/screens.js`  
+Where: `index.html`  
 Behaviour test: `tests/page.test.mjs`
 
 **#11 A missing value shows the word "NaN"**  
@@ -73,7 +73,7 @@ Behaviour test: `tests/page.test.mjs`
 **#12 No "Games used" list in football**  
 Before: The list "Games used" stood under the boxes in football, as in the other engines.  
 Now: Owner's order, football only: the list is gone from the football page and is not packed into it. shared/games-used.js stays for the other five engines, which keep the list. This exception fits football alone because the owner ordered it for football alone.  
-Where: `app/app.js`  
+Where: `index.html`  
 Behaviour test: `tests/nanback.test.mjs`
 
 **#13 NaN everywhere a value is missing (design choice)**  
@@ -97,7 +97,7 @@ Behaviour test: `tests/order2.test.mjs`
 **#16 Design choice of the owner: no line about the siren under "Tracked Picks"**  
 Before: A small line said what one, two and three taps on the siren do.  
 Now: The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.  
-Where: `app/page.html`  
+Where: `index.html`  
 Behaviour test: `tests/order2.test.mjs`
 
 **#17 The recent form counts games of this season and the last one, nothing older**  

@@ -37,7 +37,7 @@
   "title": "Today, Tomorrow, All, and only leagues with games on that day",
   "was": "The day was chosen in another way than in basketball, and all leagues stood in the list. Only football, by the owner's own words of 26 December 2026: three day filters, a list with counts behind All, and only leagues with a game on the chosen day.",
   "now": "Three filters. All opens a list with All, Today, Tomorrow, the five days after, and Weekend, each with its number of games. The league list holds only leagues with a game on the chosen day.",
-  "file": "app/app.js",
+  "file": "index.html",
   "has": [
    "l = [[\"all\", \"All\", null], [\"0\", \"Today\", [0]], [\"1\", \"Tomorrow\", [1]]]"
   ],
@@ -48,7 +48,7 @@
   "title": "Home-screen name is TheBetCeo ⚽",
   "was": "Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.",
   "now": "The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.",
-  "file": "tools/build.mjs",
+  "file": "index.html",
   "has": [
    "apple-mobile-web-app-title\" content=\"TheBetCeo ⚽\""
   ],
@@ -71,7 +71,7 @@
   "title": "PIN lock is small, numeric, no zoom, instant",
   "was": "The other five engines got this on 26 December 2026, football not.",
   "now": "As in the other five: the page does not zoom on a tap, and a complete PIN opens the engine by itself after a short pause, also the first time.",
-  "file": "tools/build.mjs",
+  "file": "index.html",
   "has": [
    "maximum-scale=1, user-scalable=no"
   ],
@@ -94,7 +94,7 @@
   "title": "Small buttons, a bigger area for the finger",
   "was": "Some buttons in Auto Parlay were small for a finger.",
   "now": "The look is the same. A bigger area around each button reacts, as far as the next button allows. The lock icon stays as ordered. The owner's choice of 27 December 2026, the same in all six engines.",
-  "file": "app/touch.html",
+  "file": "index.html",
   "has": [
    "#apSortTime::after{inset:"
   ],
@@ -105,7 +105,7 @@
   "title": "A tap on the league that is already chosen loads its games once more",
   "was": "A tap on the chosen league did nothing, so a list that had not loaded could not be asked for again. In basketball a load could also be dropped without a word when the page was wiped right after the tap.",
   "now": "Owner's order of 27 December 2026: \"Yes, fix them all, then relock and push to main\". Every tap on a league loads its games. In basketball the load is kept as long as that league is still chosen.",
-  "file": "app/screens.js",
+  "file": "index.html",
   "has": [
    "if (d.dataset.v || sel.value !== d.dataset.v) {"
   ],
@@ -127,7 +127,7 @@
   "title": "No \"Games used\" list in football",
   "was": "The list \"Games used\" stood under the boxes in football, as in the other engines.",
   "now": "Owner's order, football only: the list is gone from the football page and is not packed into it. shared/games-used.js stays for the other five engines, which keep the list. This exception fits football alone because the owner ordered it for football alone.",
-  "file": "app/app.js",
+  "file": "index.html",
   "has": [
    "No past games are known for"
   ],
@@ -178,7 +178,7 @@
   "title": "Design choice of the owner: no line about the siren under \"Tracked Picks\"",
   "was": "A small line said what one, two and three taps on the siren do.",
   "now": "The line is gone. The siren works as before: one tap the raid, two taps the logs, three taps the report.",
-  "file": "app/page.html",
+  "file": "index.html",
   "gone": [
    "double-tap again: report"
   ],

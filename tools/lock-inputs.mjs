@@ -12,7 +12,8 @@ export function read(file) {
   while ((m = re.exec(s))) { const n = (seen[m[1]] = (seen[m[1]] || 0) + 1); out[m[1] + (n > 1 ? "#" + n : "")] = sha(m[2]); }
   return out;
 }
-const skip = /^(\.git|node_modules|tests)$/, self = /tools\/lock-inputs\.mjs$/;
+/* the joined page and server are looked at, not their parts: one text, one fingerprint */
+const skip = /^(\.git|node_modules|tests|parts)$/, self = /tools\/lock-inputs\.mjs$/;
 export function lockedFiles(dir = "") { return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => { const f = dir ? dir + "/" + e.name : e.name; return e.isDirectory() ? skip.test(e.name) ? [] : lockedFiles(f) : /\.(m?js|html)$/.test(f) && !self.test(f) && /\/\* LOCKED INPUT (FILE\b|[\w$.-]+:)/.test(fs.readFileSync(path.join(root, f), "utf8")) ? [f] : []; }); }
 /* the beginnings of a lock in a file that read() makes nothing of: without its end, or a whole-file note that is not at the top */
 export function unread(file) { let s = ""; try { s = fs.readFileSync(path.join(root, file), "utf8"); } catch (e) { return 0; } const got = Object.keys(read(file)); return got[0] === "whole file" ? 0 : (s.match(/\/\* LOCKED INPUT (?:FILE\b|[\w$.-]+:)/g) || []).length - got.length; }

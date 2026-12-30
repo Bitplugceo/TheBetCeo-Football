@@ -1,5 +1,6 @@
-/* Builder C: football UI parity in app/screens.js only (info overlay, AFDB usage badge,
+/* Builder C: football UI parity in the script of the screens only (info overlay, AFDB usage badge,
    ResultsView lock/edge ordering, no PUSH in football). Made-up data, stub DOM, no network. */
+import { SCREENS } from "./page-text.mjs";
 import fs from "fs";
 import vm from "vm";
 let bad = 0;
@@ -49,7 +50,7 @@ const sandbox = {
 sandbox.window = sandbox; sandbox.self = sandbox;
 sandbox.ENGINE_LOCK_CFG = { base: "https://example.invalid" };
 vm.createContext(sandbox);
-vm.runInContext(fs.readFileSync(new URL("../app/screens.js", import.meta.url), "utf8"), sandbox, { filename: "screens.js" });
+vm.runInContext(SCREENS, sandbox, { filename: "screens.js" });
 
 /* --- ℹ️ info overlay (basketball Learning page parity) --- */
 ok("info overlay API exists", !!(sandbox.fbInfo && sandbox.fbInfo.decorate && sandbox.fbInfo.show && sandbox.fbInfo.close));

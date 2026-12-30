@@ -1,4 +1,4 @@
-<script>
+/* PART of index.html. */
 /* REFRESH-ON-OPEN START */
 /* LOCKED NOTE #6: chosen by the owner, see LOCKED-NOTES.md. */
 /* Design: opening the home-screen app, or coming back to it after a minute
@@ -111,4 +111,3 @@
   setTimeout(function () { check("open"); }, 800);
 })();
 /* REFRESH-ON-OPEN END */
-</script>

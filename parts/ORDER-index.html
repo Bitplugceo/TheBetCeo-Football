@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Joined by tools/build.mjs from parts/ and shared/. Change those files, never this one. -->
+<script id="time-limit-v1">/* phones whose browser does not know AbortSignal.timeout yet */ if (typeof AbortSignal !== "undefined" && typeof AbortController === "function" && !AbortSignal.timeout) AbortSignal.timeout = function (ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; };</script>
+<script>window.PHONE_ROOM_CFG = { name: "FB" };</script>
+<script>
+@@ shared/phone-room.js
+</script>
+<script>window.ENGINE_LOCK_CFG = { base: "https://thebetceo-football.thebetceo-football.workers.dev", key: "FB_LOCK_TOKEN_V3", title: "TheBetCeo Football" };</script>
+<script>
+@@ tools/engine-lock.client.js
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=20261228"><link rel="icon" type="image/png" sizes="192x192" href="icons/app-192.png?v=20261228"><link rel="manifest" href="manifest.json?v=20261228">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="TheBetCeo ⚽"><meta name="theme-color" content="#e41827">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#e41827">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#e41827">
+<style id="look-css">
+@@ shared/look.css
+</style>
+<script id="look-js" data-engine="fb">
+/* LOCKED NOTE #20: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #21: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #22: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #23: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #24: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #25: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #26: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #27: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #28: chosen by the owner, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #29: chosen by the owner, see LOCKED-NOTES.md. */
+@@ shared/look.js
+</script>
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<title>TheBetCeo ⚽</title>
+<script>(function () { try { var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), m = document.querySelector('meta[name="viewport"]'); if (ios && m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"); var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null, applyTheme = function () { var dark = !!(mq && mq.matches); document.documentElement.classList.toggle("dark-mode", dark); if (document.body) document.body.classList.toggle("dark-mode", dark); }; applyTheme(); document.addEventListener("DOMContentLoaded", applyTheme); if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme); else if (mq && mq.addListener) mq.addListener(applyTheme); } catch (_e) {} })();</script>
+<script>(function () { if (!("serviceWorker" in navigator) || !/^https:/.test(location.protocol)) return; window.addEventListener("load", function () { var hadController = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!hadController) { hadController = true; return; } try { var btn = document.getElementById("fbSwReloadBtn"); if (!btn && document.body) { btn = document.createElement("button"); btn.id = "fbSwReloadBtn"; btn.type = "button"; btn.textContent = "Update ready — reload"; btn.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#d4af37;color:#111;border:none;padding:10px 14px;font-weight:900;cursor:pointer;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.4)"; btn.onclick = function () { window.location.reload(); }; document.body.appendChild(btn); } } catch (_e) {} }); navigator.serviceWorker.register("sw-app.js?v=20261228").then(function (reg) { if (!reg) return; var lastCheck = 0; window.__fbSwCheckUpdate = function () { try { var now = Date.now(); if (now - lastCheck < 300000) return Promise.resolve(false); lastCheck = now; return reg.update().then(function () { if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_e) {} } return true; }).catch(function () { return false; }); } catch (_e) { return Promise.resolve(false); } }; window.__fbSwCheckUpdate(); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") window.__fbSwCheckUpdate(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) window.__fbSwCheckUpdate(); }); if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_e) {} } }).catch(function () {}); }); })();</script>
+<style>
+@@ parts/18-look/01-page-1-dark-mode-section.css
+@@ parts/18-look/02-page-2-autocomplete-list-why-pick-details.css
+@@ parts/18-look/03-page-3-dark-mode-engine-alert.css
+@@ parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye.css
+@@ parts/18-look/05-page-5-edge-lab-tracked-picks-table.css
+@@ parts/18-look/06-page-6-bbom-ap-all-tbl.css
+</style>
+</head>
+<body>
+<script>if (window.__engineLock) window.__engineLock.cover();</script>
+<header class="app-header">
+<span class="brand-name">TheBetCeo ⚡️</span>
+<span class="header-center"><button class="header-error-btn" type="button" id="headerErrorBtn" title="Open debug page — engine errors" aria-label="Show fetch and input issues" onclick="if (window.AFDB && AFDB.open) AFDB.open();">⚠️</button></span>
+<span class="brand-right">
+<button class="header-icon-btn" type="button" id="trackerToggleBtn" title="Open tracked picks" aria-label="Open tracked picks">📊</button>
+<button class="header-icon-btn" type="button" id="afdbBtn" title="Auto-Fetch Debugger" aria-label="Open Auto-Fetch Debugger" onclick="if (window.AFDB && AFDB.open) AFDB.open();">🔬</button>
+<button class="header-icon-btn" type="button" id="engineRelockBtn" aria-label="PREDICTIONS, lock the engine now" title="Lock the engine now (PIN needed to open it again)" onclick="if (window.engineRelock) window.engineRelock();">PREDICTIONS</button>
+</span>
+</header>
+<script>window.Look && Look.paint();</script>@@ parts/09-predict/01-page-league-section.html
+<script>
+@@ shared/fb-formula.js
+</script>
+<script>
+@@ shared/table-view.js
+</script>
+<script>
+@@ shared/data-quality.js
+</script>
+<script>
+@@ shared/slip-book.js
+</script>
+<script>
+@@ shared/raid.js
+</script>
+<script>
+@@ parts/03-leagues-and-teams/01-league-picker.js
+@@ parts/18-look/07-viewport-fill.js
+@@ parts/18-look/08-full-screen-windows.js
+@@ parts/15-results-and-reports/01-results-by-match.js
+@@ parts/16-debug/01-debug-panel.js
+@@ parts/12-learner/01-learning-page-help.js
+</script>
+<script>
+@@ parts/04-data-sources/01-sync-with-server.js
+@@ parts/09-predict/02-draw-home.js
+@@ parts/10-tracked-picks/01-draw-picks.js
+@@ parts/14-auto-parlay/01-draw-ap.js
+@@ parts/15-results-and-reports/02-draw-report.js
+@@ parts/12-learner/02-learn-parts.js
+@@ parts/12-learner/03-draw-lab.js
+@@ parts/14-auto-parlay/02-book-sheet.js
+@@ parts/01-start/01-taps.js
+</script>
+<script>
+@@ parts/17-phone-app/01-refresh-on-open.js
+</script>
+<script id="copy-confirm-v1">@@ parts/18-look/09-copy-confirm.js
+</script>
+<script id="fb-refresh-fab-v2">@@ parts/17-phone-app/02-refresh-fab.js
+</script>
+<script id="app-notify-v2">@@ parts/17-phone-app/03-app-notify.js
+</script>
+<style id="app-fullbleed-v1">html.app-ov-open,html.app-ov-open body{background:var(--app-ov-bg)!important;background-image:none!important}</style>
+<script id="app-fullbleed-v1-js">@@ parts/17-phone-app/04-app-fullbleed.js
+</script>
+<style id="touch-area-v1">@@ parts/18-look/10-touch-area.css
+</style>
+</body>
+</html>

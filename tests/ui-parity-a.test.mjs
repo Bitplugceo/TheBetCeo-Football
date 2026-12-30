@@ -2,6 +2,7 @@
    icon/manifest/service-worker hrefs, service-worker update flow, the 7-column All Predictions
    table (Time, League, Match, Market, Pick, Grade, Win% - draw and correct score only, no odds,
    no Auto Parlay), small-phone toolbar/learning grids and reduced-motion alert. */
+import { LOOK, OWN_LOOK } from "./page-text.mjs";
 import fs from "node:fs"; import path from "node:path"; import vm from "node:vm"; import { fileURLToPath } from "node:url";
 import { build } from "../tools/build.mjs";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -9,7 +10,7 @@ const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
 let pass = 0, fail = 0;
 const ok = (name, cond, detail) => { if (cond) pass++; else { fail++; console.log("FAIL " + name + (detail ? " | " + detail : "")); } };
 const page = build(), head = page.slice(0, page.indexOf("</head>"));
-const look = read("app/look.css"), appCss = read("app/app.css"), manifest = JSON.parse(read("manifest.json"));
+const look = LOOK, appCss = OWN_LOOK, manifest = JSON.parse(read("manifest.json"));
 
 /* theme metas: one colour for the app, light and dark, like basketball */
 ok("theme-color default", /<meta name="theme-color" content="#e41827">/.test(head));
@@ -114,7 +115,7 @@ ok("reduced-motion turns the alert animation off",
   /@media \(prefers-reduced-motion: reduce\) \{[^}]*body\.engine-alert \.app-header[^}]*body\.engine-alert \.section[^}]*animation: none !important; \}/.test(look));
 
 /* locked football rules stay: no odds shown, no Auto Parlay in what this builder owns */
-ok("no Auto Parlay added", !/Auto Parlay/.test(read("tools/build.mjs") + appCss + read("manifest.json")));
+ok("no Auto Parlay added", !/Auto Parlay/.test(read("parts/ORDER-index.html") + appCss + read("manifest.json")));
 ok("manifest still names football", manifest.name === "TheBetCeo ⚽" && manifest.short_name === "TheBetCeo ⚽");
 
 console.log((fail ? "FAIL" : "PASS") + " ui-parity-a: " + pass + " passed, " + fail + " failed");

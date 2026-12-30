@@ -4,7 +4,7 @@ The sixth TheBetCeo engine: five markets — **Over/Under goals, Both Teams To S
 bookmaker, and keeps a pick when SportyBet pays more. Picks run in shadow until 300 settled ones beat the last fair price before the start; then their market opens by itself. It places no bet.
 
 - `shared/fb-formula.js` the formula, one text for page, job and server
-- `app/` the page; `node tools/build.mjs` puts it together with `shared/` into `index.html`
+- `parts/` the page in small files, one folder for each subject; `node tools/build.mjs` joins them with `shared/` into `index.html`; `MAP.md` lists them all
 - `worker/` the server: records prices every five minutes, holds the picks, the PIN lock, notifications and SportyBet codes
 - `tools/lines-job.mjs` and `tools/engine-job.mjs` every hour: prices and results, then predictions, settlement, league and market trust
 - `tools/past-job.mjs` every day: past games, team ratings, the learner; once a week the test on past seasons

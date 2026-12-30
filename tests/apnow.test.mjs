@@ -1,3 +1,4 @@
+import { APP } from "./page-text.mjs";
 import F from "../shared/fb-formula.js"; import fs from "fs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798510000000, shadow={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"shadow",n:0,need:300}])),leagues:{}};
@@ -18,6 +19,6 @@ const g4=JSON.parse(JSON.stringify(g)); g4.fn=[0,0]; const p4=F.predict(g4,F.SET
 ok(p4.list.some(m=>m.ap&&m.grade&&!m.rule&&!m.play),"unknown form: graded SHADOW AP leg, never rule/play "+JSON.stringify(p4.list.map(m=>[m.why&&m.why[0],m.grade,m.ap])));
 const g5=JSON.parse(JSON.stringify(g)); g5.sb.t=[2.5,10000,10000]; ok(F.predict(g5,F.SETTINGS,shadow,now).list.every(m=>!m.ap),"too-good stale price no AP leg");
 const g6=JSON.parse(JSON.stringify(g)); g6.sb.at=now+864e5; ok(F.predict(g6,F.SETTINGS,shadow,now).list.every(m=>!m.ap),"future price no AP leg");
-const app=fs.readFileSync(new URL("../app/app.js",import.meta.url),"utf8");
+const app=APP;
 ok(/d\.ap/.test(app),"app chooses ap legs");
 console.log((fail?"FAIL":"PASS")+" apnow: "+pass+" passed, "+fail+" failed"); process.exit(fail?1:0);

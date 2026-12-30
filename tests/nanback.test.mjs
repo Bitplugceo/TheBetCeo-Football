@@ -1,5 +1,6 @@
 /* Owner order (football): no "Games used" list, "NaN" is the missing-value word, the proven fetch faults, AP/output parity.
    Run: node tests/nanback.test.mjs */
+import { APP, PAGE } from "./page-text.mjs";
 import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { createRequire } from "module";
 import F from "../shared/fb-formula.js"; import * as G from "../tools/games-core.mjs"; import * as S from "../tools/slate-core.mjs";
 import { findSame, nameScore } from "../tools/team-names.mjs"; import { LEAGUES } from "../tools/espn-leagues.mjs";
@@ -9,9 +10,9 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { if (c) pass++; else { fail++; 
 const TV = createRequire(import.meta.url)("../shared/table-view.js");
 
 /* LOCKED #12: 1: Games used UI gone from football page, shared file kept */
-{ const app = read("app/app.js"), build = read("tools/build.mjs"), page = read("index.html");
+{ const app = APP, build = read("parts/ORDER-index.html"), page = read("index.html");
   ok(!/GamesUsed|G\.show/.test(app), "app.js does not call GamesUsed");
-  ok(!/games-used/.test(build), "build.mjs does not pack games-used");
+  ok(!/games-used/.test(build), "the page does not hold games-used");
   ok(fs.existsSync(path.join(ROOT, "shared/games-used.js")), "shared/games-used.js kept for the other engines");
   ok(!/gamesUsed|GamesUsed/.test(page), "built page has no Games used list"); }
 
@@ -19,12 +20,12 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
 { eq([TV.num(null), TV.num("x"), TV.edge(null), TV.margin(null, "A", "B"), TV.shown(""), TV.shown("—"), TV.shown("–"), TV.shown("-"), TV.shown("NaN"), TV.shown("2.5")],
     ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "2.5"], "table-view missing word is NaN, old dash read as missing");
   const w = TV.why({ grade: "", noPlay: "NO PLAY — x.", required: "" });
-  ok(w.includes("Required: NaN"), "why required missing is NaN", w); ok(/Grade: " \+ \(\(d\.rule \|\| d\.ap\) && d\.grade \? d\.grade : "NaN"\)/.test(read("app/app.js")), "football why grade missing is NaN");
+  ok(w.includes("Required: NaN"), "why required missing is NaN", w); ok(/Grade: " \+ \(\(d\.rule \|\| d\.ap\) && d\.grade \? d\.grade : "NaN"\)/.test(APP), "football why grade missing is NaN");
   const w2 = TV.why({ grade: "Z", chance: 0.3, required: "—" });
   ok(w2[0].startsWith("Grade: NaN") && w2.includes("Required: NaN"), "why bad grade and dash required are NaN", w2);
-  const src = ["app/app.js", "app/screens.js", "app/phone.html", "app/page.html", "shared/table-view.js"].map(read).join("\n");
+  const src = PAGE;
   ok(!/"—"|"–"|>—</.test(src.replace(/[ab] !== "—"/g, "")), "no dash placeholder left in display sources");
-  ok(/a !== "—"[^)]*a !== "NaN"/.test(read("app/phone.html")), "phone sentinel accepts old dash and NaN"); }
+  ok(/a !== "—"[^)]*a !== "NaN"/.test(PAGE), "phone sentinel accepts old dash and NaN"); }
 
 /* 3a: kind detection is a hard exclusion, also at the same kickoff */
 { const t = Date.UTC(2026, 11, 26, 15), pool = (h, a, o = {}) => [Object.assign({ id: 1, t, h, a, hn: [h, h], an: [a, a], c: "England", l: "Premier League" }, o)],
@@ -85,12 +86,12 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
   } }
 
 /* 4: AP/output parity in the built page sources */
-{ const app = read("app/app.js");
+{ const app = APP;
   ok(/↳/.test(app) && /apWin/.test(app) && /conf-/.test(app), "AP subrow repeats with ↳, Win% cell is apWin, grade carries conf class");
   ok(/p\.list\.forEach/.test(app) && /AUTO PARLAY/.test(app), "five markets in output and Auto Parlay");
   ok(/#\s*" \+ \(i \+ 1\)|rank/.test(app), "AP rows carry their rank number");
   ok(/Required:/.test(app) && /Edge/.test(app), "why box shows edge and Required");
-  ok(/apFooter/.test(read("app/page.html")) && /apSeg|fb-seg/.test(app + read("app/page.html")), "AP footer slip and segmented settings controls stand"); }
+  ok(/apFooter/.test(PAGE) && /apSeg|fb-seg/.test(app + PAGE), "AP footer slip and segmented settings controls stand"); }
 
 console.log((fail ? "FAIL" : "PASS") + " nanback: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

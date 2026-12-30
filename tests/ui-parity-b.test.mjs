@@ -1,8 +1,9 @@
 /* Builder B football UI parity: draw + correct score only, no odds shown, no Auto Parlay.
-   Source assertions for wiring + unit extraction of the pure helpers in app/app.js.
+   Source assertions for wiring + unit extraction of the pure helpers of the page.
    Run: node tests/ui-parity-b.test.mjs */
+import { APP } from "./page-text.mjs";
 import fs from "node:fs";
-const src = fs.readFileSync(new URL("../app/app.js", import.meta.url), "utf8");
+const src = APP;
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } };
 const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ": " + JSON.stringify(a));
@@ -94,7 +95,7 @@ ok(!!chooseLeg, "chooseLeg helper exists");
 if (chooseLeg) {
   const d = (market, edge, play = true) => ({ market, edge, play, ap: play, pick: "Over 2.5", grade: "B", chance: 0.6+edge });
   /* original identity (pre-parity bookSheet: [draw, score], first playable per game; page.test
-     expects marketId 1 / outcomeId 2). No Diana rule replaced it with higher-edge. */
+     expects marketId 1 / outcomeId 2). No rule of the owner replaced it with higher-edge. */
   eq(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).d.market, "btts", "both playable: strongest first");
   eq(chooseLeg([d("ou", 0.09), d("btts", 0.03)]).d.market, "ou", "both playable: strongest edge wins");
   eq(chooseLeg([d("ou", 0.03, false), d("btts", 0.09)]).d.market, "btts", "ou not playable: btts is the leg");
@@ -119,7 +120,7 @@ has(/addEventListener\("offline"|addEventListener\("online"/, "online/offline re
 has(/replayLog|unsent/, "notes made before the debugger existed are replayed into it");
 
 /* locked scope: draw + correct score only, no Auto Parlay feature added */
-ok(/AUTO PARLAY/.test(src) && /apLegs/.test(src), "Auto Parlay with legs selector (Diana 29 Dec)");
+ok(/AUTO PARLAY/.test(src) && /apLegs/.test(src), "Auto Parlay with legs selector (the owner, 29 Dec)");
 has(/ou: "Over\/Under Goals"/, "five markets, draw/CS deleted");
 
 
