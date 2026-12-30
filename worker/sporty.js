@@ -1,12 +1,12 @@
 /* LOCKED INPUT FILE. Owner order (21 Dec 2026): this code fetches or reads stats, fixtures or market lines. No AI model or developer may
    change, rename, refactor or "fix" it unless the owner asks for that change in their own words.
    tests/locked-inputs.test.mjs fails, and the worker is not deployed, when it is changed. */
-/* Design: SportyBet's list of football games: one page of 100 games every 30 minutes (the owner's order for all engines, 24 Dec 2026), and never a second request in
+/* Design: SportyBet's list of football games: one page of 100 games every 10 minutes (the owner's order of 30 Dec 2026, the pace of the other engines), and never a second request in
    between. Only the timer comes here, and the state is written before the request, so a run that is cut off never asks twice. When SportyBet says it is too much,
-   nothing is asked for 10 minutes, then 20, up to 4 hours. The list has about eight pages, ordered by league and not by time. Every page is read in turn (the owner's order of 29 Dec 2026: all matches, complete): still one request every thirty minutes, never more often. The page with the most games starting soon goes first (sb/plan.json, written every hour by tools/lines-job.mjs), a page never read goes before all, and no page waits longer than two hours before it is due again in the turn. */
+   nothing is asked for 10 minutes, then 20, then 30, as in the other engines. The list has about eight pages, ordered by league and not by time. Every page is read in turn (the owner's order of 29 Dec 2026: all matches, complete): one request every ten minutes, never more often. The page with the most games starting soon goes first (sb/plan.json, written every hour by tools/lines-job.mjs), a page never read goes before all, and no page waits longer than two hours before it is due again in the turn. */
 import { linesPage } from "./lines.js";
 /* LOCKED NOTE #14: chosen by the owner, see LOCKED-NOTES.md. */
-export const GAP_MS = 30 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 4 * 3600e3, DAILY_CAP = 60, PAGE_SIZE = 100, MAX_PAGES = 20, OLD_MS = 2 * 3600e3;
+export const GAP_MS = 10 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 30 * 60e3, DAILY_CAP = 150, PAGE_SIZE = 100, MAX_PAGES = 20, OLD_MS = 2 * 3600e3;
 export const STATE = "fb/v1/sb/state.json", PLAN = "fb/v1/sb/plan.json", BASE = "https://www.sportybet.com/api/ng/";
 export const HEADERS = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "application/json", Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" };
 export const pagePath = (page) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent("sr:sport:1") + "&marketId=1,18,10,11,16,19,20,29&pageSize=" + PAGE_SIZE + "&pageNum=" + page;

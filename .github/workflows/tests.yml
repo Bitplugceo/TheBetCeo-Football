@@ -54,6 +54,8 @@ jobs:
         run: node tests/parts.test.mjs
       - name: Every ten minutes (the newest prices for every predicted game)
         run: node tests/every-ten.test.mjs
+      - name: Tracked Picks holds the picks of Auto Parlay
+        run: node tests/shown-picks.test.mjs
       - name: The owner's rules
         if: ${{ !cancelled() }}
         run: node tests/owner-rules.test.mjs
@@ -92,6 +94,9 @@ jobs:
       - name: A tap on a league shows its matches at once
         if: ${{ !cancelled() }}
         run: node tests/first-tap-page.test.mjs
+      - name: Tracked Picks holds the picks of Auto Parlay (in a real browser)
+        if: ${{ !cancelled() }}
+        run: node tests/shown-picks-page.test.mjs
 
       - name: Bigger areas for the finger
         if: ${{ !cancelled() }}

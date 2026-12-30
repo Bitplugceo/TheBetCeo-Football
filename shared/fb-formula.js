@@ -167,6 +167,9 @@
     var frm = engineRule.form(teams, line, side), c = engineRule.count(me.map(M), line, side, engineRule.MEETINGS), bad = c.decided >= 2 && c.hits < c.required;
     return { no: engineRule.agree({ status: bad ? "FAIL" : "PASS", decided: c.decided }, frm), form: frm, h2h: c.used ? { hits: c.hits, used: c.used, need: c.required, result: c.decided < 2 ? "" : bad ? "failed" : "passed" } : null };
   }
+  /* LOCKED #37: the owner's own pick follows the engine like a pick of the engine does. sh: what the engine shows of the game, { ou: "Under 2.5", ah: "!Home +0.5" } ("!": not in Hard), or nothing when it does
+     not know the game. The answer is the pick that counts now, or null when it dropped out. n: the pick was made in Normal */
+  function follow(p, sh) { var x = sh ? sh[p.m] : p.pick; if (!x) return null; if (x.charAt(0) !== "!") return x; return p.n ? x.slice(1) : null; }
   /* SportyBet's own numbers of a pick, for a booking code, as its list writes them: 18 total (12 over, 13 under), 19 and 20 the home and the away team's total, 29 both teams to score (74 yes, 76 no),
      10 double chance (9 1X, 10 12, 11 X2), 11 draw no bet (4 home, 5 away), 16 handicap (1714 home, 1715 away, its line is the home team's). null for anything else */
   function book(id, market, pick) {
@@ -189,6 +192,6 @@
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
   VERSION = plus("fb-2.0", [RULE, GRADES, SETTINGS, TABLE, clamp, cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, formGoals, predict, settle], "five-markets");
-  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle, book: book, check: check };
+  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle, book: book, check: check, follow: follow };
 });
 /* === FB-FORMULA END === */

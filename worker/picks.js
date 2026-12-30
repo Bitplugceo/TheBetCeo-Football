@@ -10,7 +10,7 @@ export function cleanPick(p, now) {
   const pick = PICKS[p.m].includes(String(p.pick)) ? String(p.pick) : null, x = num(p.x, 1.001, 1000), c = num(p.p, 0.0001, 0.9999); if (!pick || !x || !c) return null;
   const voidP = /^DNB/.test(pick) ? num(p.voidP, 0, 0.9) || 0 : 0; if (c + voidP > 1) return null;
   const hand = p.hand && /^(win|loss|void)$/.test(p.hand.st) && typeof p.hand.at === "number" && p.hand.at >= t ? { st: p.hand.st, r: /^\d{1,2}-\d{1,2}$/.test(p.hand.r) && p.hand.r.split("-").every((x) => Number(x) <= 30) ? p.hand.r : null, at: Math.min(p.hand.at, now) } : null; if (p.hand && !hand) return null; if (/^DNB/.test(pick) && p.voidP !== undefined && typeof p.voidP !== "number") return null;
-  return { sig: p.id + "|" + p.m, id: String(p.id), t, m: p.m, pick, x, p: c, e: Math.round((x * c + voidP - 1) * 1e4) / 1e4, voidP, k: /^(es|cb)$/.test(p.k) ? p.k : "", g: /^[ABC]$/.test(p.g) ? p.g : "", play: p.play === true || p.play === 1, h: txt(p.h, 60), a: txt(p.a, 60), l: txt(p.l, 80), c: txt(p.c, 40), li: txt(p.li, 20), f: txt(p.f, 20), at, hand, handAt: Math.min(Number(p.handAt) || 0, now), back: Math.min(Number(p.back) || 0, now) };
+  return { sig: p.id + "|" + p.m, id: String(p.id), t, m: p.m, pick, x, p: c, e: Math.round((x * c + voidP - 1) * 1e4) / 1e4, voidP, k: /^(es|cb)$/.test(p.k) ? p.k : "", g: /^[ABC]$/.test(p.g) ? p.g : "", play: p.play === true || p.play === 1, h: txt(p.h, 60), a: txt(p.a, 60), l: txt(p.l, 80), c: txt(p.c, 40), li: txt(p.li, 20), f: txt(p.f, 20), at, hand, handAt: Math.min(Number(p.handAt) || 0, now), n: p.n === 1 ? 1 : undefined, back: Math.min(Number(p.back) || 0, now) };
 }
 export async function picksPost(request, env, now = Date.now()) {
   let body = null; try { const t = await request.text(); if (t.length > 4e5) return { status: 413, body: { ok: false, error: "too_large" } }; body = JSON.parse(t); } catch (_e) { return { status: 400, body: { ok: false, error: "bad_json" } }; }
@@ -40,9 +40,9 @@ export async function picksGet(request, env, now = Date.now()) {
 /* tells the phones what was settled: only when the hourly job wrote new results. told keeps what was said once */
 export async function settleTick(env, now) {
   if (!hasStore(env)) return { ok: false }; const head = env.FB_BUCKET.head ? await env.FB_BUCKET.head(PREFIX + "slate/results.json") : null, st = (await getJson(env, "mine/told.json", { seen: "", told: {} })).value; if (!head || head.etag === st.seen) return { ok: true, same: true };
-  const res = ((await getJson(env, "slate/results.json", null)).value || {}).games || {}, users = Object.keys(((await getJson(env, "mine/users.json", { users: {} })).value || {}).users || {}).slice(0, 30), notify = [], told = {};
+  const doc = (await getJson(env, "slate/results.json", null)).value || {}, res = doc.games || {}, shown = doc.shown || {}, users = Object.keys(((await getJson(env, "mine/users.json", { users: {} })).value || {}).users || {}).slice(0, 30), notify = [], told = {};
   for (const user of users) for (const m of new Set([monthOf(now - 3 * DAY), monthOf(now)])) for (const r of Object.values(((await getJson(env, key(user, m), null)).value || {}).rows || {})) {
-    if (r.del || r.hand || !(r.t < now && r.t > now - 4 * DAY)) continue; const x = res[r.id], o = x && F.settle(r.m, r.pick, x[0] === "void" ? "void" : x), k = user + "|" + r.sig; if (!o) continue; told[k] = o;
-    if (st.seen && st.told[k] !== o) notify.push(Object.assign(pushItemOf({ pick: r.pick + (r.play ? "" : " (shadow)"), homeTeam: r.h, awayTeam: r.a }, o, null), x[0] === "void" ? {} : { sc: x[0] + "-" + x[1] })); }
+    if (r.del || r.hand || !(r.t < now && r.t > now - 4 * DAY)) continue; const x = res[r.id], pick = F.follow(r, shown[r.id]), o = x && pick && F.settle(r.m, pick, x[0] === "void" ? "void" : x), k = user + "|" + r.sig; if (!o) continue; told[k] = o;
+    if (st.seen && st.told[k] !== o) notify.push(Object.assign(pushItemOf({ pick: pick + (r.play ? "" : " (shadow)"), homeTeam: r.h, awayTeam: r.a }, o, null), x[0] === "void" ? {} : { sc: x[0] + "-" + x[1] })); }
   await putJson(env, "mine/told.json", { seen: head.etag, told }); return { ok: true, notify, users: users.length };
 }

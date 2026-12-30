@@ -30,5 +30,13 @@
   function gone(sig) { var x = mine.rows[sig]; if (!x) return false; delete mine.rows[sig]; mine.del[sig] = { sig: sig, t: x.t, at: Date.now() }; mine.out[sig] = Date.now(); var saved = save(); sync(); return saved; }
   /* a pick in one shape, wherever it comes from. The result is worked out from the score after ninety minutes */
   function look(x, src) { var res = ((js("results") || {}).games || {})[x.id], r = res ? (res[0] === "void" ? "void" : [res[0], res[1]]) : x.r || null, st = x.hand ? x.hand.st : F.settle(x.m, x.pick, r) || (x.st && x.st !== "pending" ? x.st : "pending"); return Object.assign({}, x, { sig: x.id + "|" + x.m, src: src, resultStatus: st, score: x.hand && x.hand.r ? x.hand.r : Array.isArray(r) ? r[0] + "-" + r[1] : "", teamA: x.h, teamB: x.a, marketName: MARKET[x.m], market: MARKET[x.m] }); }
-  function picks() { var auto = ((js("auto") || {}).picks || []).filter(function (p) { return !p.no; }); /* no: the meetings or the last ten games were against it when it was made, so it is the learner's alone */ var own = Object.keys(mine.rows).map(function (s) { return look(mine.rows[s], "my"); }), have = {}, a = {}; auto.forEach(function (p) { a[p.id + "|" + p.m] = p; }); own.forEach(function (p) { have[p.sig] = 1; var q = a[p.sig]; if (q && p.b == null && q.x === p.x) p.b = q.b; }); return own.concat(auto.filter(function (p) { return !have[p.id + "|" + p.m]; }).map(function (p) { return look(p, "auto"); })).sort(function (p, q) { return q.t - p.t || (p.sig < q.sig ? -1 : 1); }); }
-  window.g_tracker = { get picks() { return Object.keys(mine.rows).map(function (s) { return look(mine.rows[s], "my"); }); } };
+  /* LOCKED #37: the owner's own picks as they stand now. They follow the engine: another pick of the market takes the place, one that dropped out is not shown. A result typed in by hand stands */
+  function ownPicks() {
+    var raw = {}, shown = (js("results") || {}).shown || {}; ((js("auto") || {}).picks || []).forEach(function (p) { raw[p.id + "|" + p.m] = p; });
+    return Object.keys(mine.rows).map(function (s) {
+      var p = mine.rows[s], pick = p.hand ? p.pick : F.follow(p, shown[p.id]), q = raw[s]; if (!pick) return null;
+      return look(pick === p.pick ? p : Object.assign({}, p, { pick: pick }, q && q.pick === pick ? { x: q.x, p: q.p, e: q.e, g: q.g, k: q.k, at: q.at, play: q.play, b: q.b } : {}), "my");
+    }).filter(Boolean);
+  }
+  function picks() { var auto = ((js("auto") || {}).picks || []).filter(function (p) { return !p.no; }); /* no: Auto Parlay does not show it (any more), so it is the learner's alone */ var own = ownPicks(), have = {}, a = {}; auto.forEach(function (p) { a[p.id + "|" + p.m] = p; }); own.forEach(function (p) { have[p.sig] = 1; var q = a[p.sig]; if (q && p.b == null && q.x === p.x) p.b = q.b; }); return own.concat(auto.filter(function (p) { return !have[p.id + "|" + p.m]; }).map(function (p) { return look(p, "auto"); })).sort(function (p, q) { return q.t - p.t || (p.sig < q.sig ? -1 : 1); }); }
+  window.g_tracker = { get picks() { return ownPicks(); } };

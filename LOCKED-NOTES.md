@@ -6,7 +6,7 @@ This engine starts as new: everything in it may be checked, and a fault may be r
 
 **#1 SportyBet: every page in turn**  
 Before: All eight pages were read in turn, one every half hour. A game's price was up to eight hours old, and nearly no price of ESPN stood beside it.  
-Now: Every page is read in turn, still one request every half hour, soonest games first, a page never read before all (owner order 29 Dec 2026: all matches complete; this opens the old first-two-pages rule). Football only: the other engines read other lists.  
+Now: Every page is read in turn, one request every ten minutes (owner's order of 30 December 2026; every half hour before), soonest games first, a page never read before all (owner order 29 Dec 2026: all matches complete; this opens the old first-two-pages rule). Football only: the other engines read other lists.  
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
 
@@ -84,7 +84,7 @@ Behaviour test: `tests/nanback.test.mjs`
 
 **#14 All SportyBet pages and the fifteenth day: every match is read**  
 Before: Only SportyBet pages 1 and 2 of about seven were read (locked #1), so most listed matches never got a SportyBet price; and Sportradar fixtures stopped at day +14 while the slate promises 15 days, so day +15 games could be missing. Owner order 29 Dec 2026: check all matches today, tomorrow and all, make it complete.  
-Now: Every SportyBet page is read in turn at the same one-request-every-thirty-minutes pace, soonest games first, a page never read before all. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages.  
+Now: Every SportyBet page is read in turn at one request every ten minutes, soonest games first, a page never read before all. By the owner's "Yes" of 30 December 2026 to reading SportyBet more often: the pace of the other engines, and after a refusal a wait of 10, 20 and at most 30 minutes, not up to four hours. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages.  
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
 
@@ -219,3 +219,9 @@ Before: The games of the next three hours were read every 15 minutes and the one
 Now: Owner's order of 30 December 2026: "And yes let cloudbet be asked more often". Games that start within three hours are read every 5 minutes, the ones up to eight hours away every 15 minutes, later ones every half hour to every few hours. Each run of the timer makes two reads, so no part of the coming days waits. This changes only how often is asked; what was reversed on 27 December 2026 stays reversed.  
 Where: `worker/lines-sport.js`  
 Behaviour test: `tests/recorder.test.mjs`
+
+**#37 Tracked Picks holds the picks of Auto Parlay**  
+Before: Auto Parlay showed every pick with a price and a chance of 55%, Tracked Picks only the few whose price was new and good enough, and a pick stayed there after the engine had dropped it. On 30 December 2026 nineteen games stood in Auto Parlay and none of them in Tracked Picks.  
+Now: The owner's "Yes" of 30 December 2026: every pick on Auto Parlay also goes into Tracked Picks and is settled, a dropped pick leaves both pages, as in the other five engines. Another pick of the same market takes the place of the old one; what was shown at the last look before the start is settled. The learner and the opening of a market still count the picks of the price rule alone. Picks settled before this stay as they were. Football only: the other five engines work like this already.  
+Where: `tools/slate-core.mjs`  
+Behaviour test: `tests/shown-picks.test.mjs`

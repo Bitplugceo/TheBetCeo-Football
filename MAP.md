@@ -47,14 +47,14 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 11 | `parts/09-predict/01-page-league-section.html` | 66 | #leagueSection, #leagueSelect, #leagueNote, #espnSection, #fixtureToolbar, #fixtureSelectLabel, #fixtureSelect, #teamALabel and 43 more | 60, 63, 69 | open |
 | 12 | `parts/09-predict/02-output-table.js` | 34 | lineIn, projected, edgeText, whyText, drawOut | 4, 13, 14, 60, 63, 69 | open |
-| 13 | `parts/09-predict/03-run.js` | 15 | showPredicted, run, openGame, drop | 3, 4, 5, 8, 12, 14, 37, 60, 63 | open |
+| 13 | `parts/09-predict/03-run.js` | 15 | showPredicted, run, openGame, drop | 3, 4, 5, 8, 12, 14, 37, 60, 63, 65 | open |
 | 14 | `parts/09-predict/04-names-and-checks.js` | 20 | marketName, pickName, checkOf, against, picksOf | 3, 5, 8, 12, 13, 15, 18, 27, 40, 65 | open |
 
 ## 10. Tracked Picks page
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 15 | `parts/10-tracked-picks/01-own-picks.js` | 34 | cleanStored, save, sync, put, gone, look, picks, g_tracker | 8, 14, 20, 45, 60, 63, 69 | open |
+| 15 | `parts/10-tracked-picks/01-own-picks.js` | 42 | cleanStored, save, sync, put, gone, look, ownPicks, picks and 1 more | 8, 14, 20, 45, 60, 63, 69 | open |
 | 16 | `parts/10-tracked-picks/01-page-card.html` | 2 | #sheet, #sheetCard | 88 | open |
 | 17 | `parts/10-tracked-picks/01-page-tracker.html` | 48 | #trackerModal, #trackerHeadTitle, #trackerStatusLabel, #trackerAutoParlayBtn, #trackerMilitaryRaidBtn, #trackerConfigBtn, #trackerCopyDataBtn, #engineHealthBatteryWrap and 26 more | 60, 88 | open |
 | 18 | `parts/10-tracked-picks/02-draw-picks.js` | 22 | statusCell, trackerEmptyText, drawPicks | 3, 8, 14, 19, 68, 69 | open |
@@ -134,12 +134,12 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 59 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 2, 29 | open |
-| 60 | `shared/fb-formula.js` | 194 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 14 more | 13, 23, 70, 76, 83, 87, 92, 100, 105, 108 | open |
+| 60 | `shared/fb-formula.js` | 197 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 15 more | 13, 23, 70, 76, 83, 87, 92, 100, 105, 108 | open |
 | 61 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 102 | open |
 | 62 | `shared/look.css` | 87 |  | 8, 69 | open |
 | 63 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 6, 8, 13, 24, 27, 37, 43, 60, 64 | open |
 | 64 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 4, 6, 21, 36, 44, 46, 48, 55, 56, 63 | open |
-| 65 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 8, 14, 29, 60, 66, 105 | open |
+| 65 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 8, 13, 14, 29, 60, 66, 105 | open |
 | 66 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 3, 4, 5, 7, 8, 24, 26, 28, 30, 60 | open |
 | 67 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 8, 41, 69 | open |
 | 68 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 8, 18, 31, 32, 33, 34, 45, 60, 66, 69 | open |
@@ -176,7 +176,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 84 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 82, 109, 110, 111, 112, 113, 114, 115 | open |
 | 85 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 86 | open |
 | 86 | `tools/clock.mjs` | 23 | late, main | 85, 110 | open |
-| 87 | `tools/engine-job.mjs` | 54 | compact, picksOf, learning, main, DAY, KEEP, saidOf | 60, 74, 93, 100, 101, 102, 105, 107, 109, 110 | open |
+| 87 | `tools/engine-job.mjs` | 57 | compact, picksOf, learning, main, DAY, KEEP, shortOf, saidOf | 60, 74, 93, 100, 101, 102, 105, 107, 109, 110 | open |
 | 88 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 3, 8, 16, 17, 21, 43, 49, 63, 69 | open |
 | 89 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 91, 93, 100 | open |
 | 90 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 110 | open |
@@ -194,7 +194,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 102 | `tools/ratings-core.mjs` | 43 | fit, expect, forms, meetings, venueForms, HALF, r3, pack and 3 more | 61, 87, 100, 105 | open |
 | 103 | `tools/report.mjs` | 7 | store, M | 74, 93, 98, 101, 108, 114 | open |
 | 104 | `tools/season-core.mjs` | 23 | packSeason, readSeasons, seasonRows, DAY, SEASONS, badSeason, seasonNames | 100 | open |
-| 105 | `tools/slate-core.mjs` | 92 | snapshot, lands, landOf, slate, record, closing, beat, AHEAD and 10 more | 60, 65, 87, 93, 102, 106 | open |
+| 105 | `tools/slate-core.mjs` | 100 | snapshot, lands, landOf, slate, shownOf, record, closing, beat and 11 more | 60, 65, 87, 93, 102, 106 | open |
 | 106 | `tools/team-names.mjs` | 60 | near, nameScore, candidates, findSame, set, CLUB, OTHER, JUNIOR and 13 more | 93, 98, 100, 105 | open |
 | 107 | `tools/trust-core.mjs` | 38 | numbers, fitZ, judge, RULES, mean, clearly | 87 | open |
 | 108 | `tools/value-core.mjs` | 85 | moments, report, text, looks, beside, FAIR, margin, ownLooks and 3 more | 60, 93, 98, 103 | open |
@@ -209,7 +209,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 112 | `.github/workflows/look.yml` | 42 |  | 84, 97 | open |
 | 113 | `.github/workflows/past.yml` | 34 |  | 84, 100 | open |
 | 114 | `.github/workflows/report.yml` | 32 |  | 84, 103 | open |
-| 115 | `.github/workflows/tests.yml` | 143 |  | 84 | open |
+| 115 | `.github/workflows/tests.yml` | 148 |  | 84 | open |
 
 ## The paths between the files
 
