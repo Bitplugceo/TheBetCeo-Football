@@ -10,11 +10,11 @@ Now: Every page is read in turn, still one request every half hour, soonest game
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
 
-**#2 Instant unlock every time, even first time on an address**  
-Before: On a new phone or address the Unlock button had to be pressed. Brought over from the other five engines, where the owner ordered it on 26 December 2026.  
-Now: A complete PIN is sent by itself: at once when its length is known, else when typing pauses, or at eight digits. The button and Enter still work.  
+**#2 The PIN has six digits, the sixth opens by itself**  
+Before: Four dots stood on the PIN screen, and after four digits and a short pause the page sent four of the six: "Wrong PIN", and the owner was locked out.  
+Now: Owner's order of 30 December 2026: six dots, and the sixth digit sends the PIN by itself, every time and on every phone. Fewer digits are never sent by themselves, however slowly somebody types. After two wrong ones in a row six to eight digits are sent when typing pauses, so that a longer PIN opens too. The button and Enter still work. The phone keeps nothing about the PIN, not its length either.  
 Where: `tools/engine-lock.client.js`  
-Behaviour test: `tests/page.test.mjs`
+Behaviour test: `tests/pin-own-page.test.mjs`
 
 **#3 Every game is listed and predicted**  
 Before: A game without a price or with teams the engine did not know was left out. The owner: every pick should predict too. Only football: the others need their own sport's stats.  
@@ -40,11 +40,11 @@ Now: On open, and on coming back after a minute away, the app asks for the newes
 Where: `index.html`  
 Behaviour test: `tests/refresh-on-open.test.mjs`
 
-**#7 PIN lock is small, numeric, no zoom, instant**  
-Before: The other five engines got this on 26 December 2026, football not.  
-Now: As in the other five: the page does not zoom on a tap, and a complete PIN opens the engine by itself after a short pause, also the first time.  
+**#7 The PIN screen fills the whole phone and never zooms**  
+Before: A small card, later a page with a white strip under it on an iPhone.  
+Now: Owner's order of 30 December 2026: the PIN screen reaches from the top of the glass to its bottom edge, also when an iPhone gives the app a page that is a status bar too short. A tap never zooms.  
 Where: `index.html`  
-Behaviour test: `tests/pin-own-page.test.mjs`
+Behaviour test: `tests/look-page.test.mjs`
 
 **#8 The PIN is taken on the Cloudflare address of the engine**  
 Before: The check of note 147 knew only the GitHub address and the Worker's own copy. The owner opens the engines from their Cloudflare Pages address, so the right PIN was refused on the owner's own phone as soon as the last 12-hour unlock ended, in all six engines.  
@@ -124,15 +124,15 @@ Now: Home, Parlay, Picks, Results and More stand at the bottom of every page. Th
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
-**#21 Design 2: today's games on the first page**  
-Before: The first page showed empty boxes, the games stood two taps away.  
-Now: The games of today, tomorrow or all days as cards, with the league, the start, both teams, the best pick and its grade. What starts first stands first, what runs stands last, what is over is gone. A league or a team can be searched. The boxes of the engine stand under "Predict by hand". The same text in all six engines (shared/look.js and shared/look.css).  
+**#21 Home is the engine's own first page**  
+Before: The first page showed the games of the day as cards.  
+Now: Owner's order of 30 December 2026: the old Home is back: League Tier, the lines, both teams, H2H, and the buttons under them. The tabs at the bottom stay. The header has the new colours up to the top of the glass, the ball with the arrow, the warning sign exactly in the middle, the debug button and the refresh button. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
-**#22 Design 3: Tracked Picks as cards**  
-Before: A table of eight small columns.  
-Now: Each match is a card with its picks. The first tap opens a pick, only the second reaches Won, Lost or Delete, so nothing is deleted by accident. The open pick stays open when the list is drawn again. The four numbers stand on top. The same text in all six engines (shared/look.js and shared/look.css).  
+**#22 Tracked Picks is the engine's own table**  
+Before: Each match was a card.  
+Now: Owner's order of 30 December 2026: the old table is back. The header is the new one, with the round Military Raid button beside the refresh button. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
@@ -142,15 +142,15 @@ Now: The same rows as cards, with the league's flag and how much was won today. 
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
-**#24 Design 5: Auto Parlay with one tap for the day**  
-Before: Eleven small buttons above the table.  
-Now: Today and Tomorrow are two buttons, the number of picks has a box of its own, what is seldom used stands under Settings, the picks are cards. The buttons are the engine's own, only their place is new. The same text in all six engines (shared/look.js and shared/look.css).  
+**#24 Auto Parlay is the engine's own page**  
+Before: Its buttons stood in another order and the picks were cards.  
+Now: Owner's order of 30 December 2026: the old Auto Parlay is back, with all its buttons at their old places, under the new header. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
-**#25 Design 6: a page for one match, and the page More**  
-Before: A tap on a match filled the boxes and led to a long table.  
-Now: The match page shows the best pick with its win chance and then every market, each with a bar. A match that does not load says so and offers to try again. More holds Military Raid, the debug page, copy, backup, the reports, the notifications, the dark look and Lock now. The same text in all six engines (shared/look.js and shared/look.css).  
+**#25 The debug button and Military Raid stand in the headers, More holds the rest**  
+Before: More held Military Raid, the debug page and copy too.  
+Now: Owner's order of 30 December 2026: the debug page opens with its microscope in the header of Home, Military Raid with its light in the header of Tracked Picks. More holds the six engines, the engine report, the learning page, backup, the notifications, the dark look and Lock now. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
@@ -160,9 +160,9 @@ Now: A switch under More. Without a choice the phone decides, as before. The cho
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
-**#27 Design 8: big keys for the PIN**  
-Before: A small box and the keyboard of the phone.  
-Now: Nine big keys, a dot for each digit, and the words of the lock above them. The engine's own lock does the work as before: a right PIN opens by itself, the key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).  
+**#27 Design 8: the keys of the PIN are as big as those of the phone**  
+Before: A small box and the keyboard of the phone, later keys that were too small.  
+Now: Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
@@ -175,5 +175,11 @@ Behaviour test: `tests/look-page.test.mjs`
 **#29 One PIN opens all six on the shared address**  
 Before: Each sport would have asked for the PIN again.  
 Now: After an unlock on basketball's address the five others are unlocked too, each by its own server. A server that says no is asked once, and that sport asks for its PIN itself. Lock now locks all six. The PIN is not kept, only the unlock that each server gave. The same text in all six engines (shared/look.js and shared/look.css).  
+Where: `index.html`  
+Behaviour test: `tests/look-page.test.mjs`
+
+**#30 Two quick taps on the refresh button lock the app**  
+Before: The word PREDICTIONS in the header was the lock button.  
+Now: Owner's order of 30 December 2026: the refresh button stays at its place in the header of every page. One tap refreshes, two quick taps lock the app at once. So a refresh waits a third of a second for the second tap. The word PREDICTIONS is not shown any more; its button still stands in the page and does the locking. More has a row "Lock now" too. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`

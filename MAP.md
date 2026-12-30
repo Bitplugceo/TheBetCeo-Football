@@ -16,7 +16,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 1 | `parts/ORDER-index.html` | 111 | #time-limit-v1, #look-css, #look-js, #headerErrorBtn, #trackerToggleBtn, #afdbBtn, #engineRelockBtn, #copy-confirm-v1 and 5 more | 6, 31, 34, 38, 57 | open |
-| 2 | `parts/01-start/01-taps.js` | 61 | resultRows, draw, show, closeAll, raid, inputsText, outText, pickGame and 5 more | 4, 6, 7, 10, 11, 12, 13, 15, 31, 34 | open |
+| 2 | `parts/01-start/01-taps.js` | 61 | resultRows, draw, show, closeAll, raid, inputsText, outText, pickGame and 5 more | 4, 6, 7, 9, 10, 11, 12, 13, 15, 31 | open |
 
 ## 03. Leagues and teams
 
@@ -41,7 +41,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 7 | `parts/10-tracked-picks/01-draw-picks.js` | 27 | statusCell, trackerEmptyText, drawPicks, hand, settleTap | 2, 6, 11, 31, 34, 37, 38 | open |
+| 7 | `parts/10-tracked-picks/01-draw-picks.js` | 27 | statusCell, trackerEmptyText, drawPicks, hand, settleTap | 2, 6, 11, 31, 37, 38 | open |
 
 ## 12. Learner
 
@@ -55,7 +55,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 11 | `parts/14-auto-parlay/01-draw-ap.js` | 56 | ask, asked, custom, customEnd, customOk, gradeAtLeast, chooseLeg, slipLegs and 9 more | 2, 6, 7, 12, 31, 33, 34, 38 | open |
+| 11 | `parts/14-auto-parlay/01-draw-ap.js` | 56 | ask, asked, custom, customEnd, customOk, gradeAtLeast, chooseLeg, slipLegs and 9 more | 2, 6, 7, 12, 31, 34, 38 | open |
 | 12 | `parts/14-auto-parlay/02-book-sheet.js` | 54 | saveBanner, shareBackup, toast, sheet, unsheet, bookSheet, book, edgeOf | 2, 4, 6, 11, 13, 31, 34, 37 | open |
 
 ## 15. Results by match and reports
@@ -75,8 +75,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 16 | `parts/17-phone-app/01-refresh-on-open.js` | 113 | touched, busy, held, offer, typing, reloadOnce, askWorker, check and 1 more | 15, 34, 35, 57 | open |
-| 17 | `parts/17-phone-app/02-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 34, 35, 38 | open |
+| 16 | `parts/17-phone-app/01-refresh-on-open.js` | 113 | touched, busy, held, offer, typing, reloadOnce, askWorker, check and 1 more | 15, 34, 35, 38, 57 | open |
+| 17 | `parts/17-phone-app/02-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 35, 38 | open |
 | 18 | `parts/17-phone-app/03-app-notify.js` | 126 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 14 more | 2, 4, 6, 15, 31, 34, 37, 38 | open |
 | 19 | `parts/17-phone-app/04-app-fullbleed.js` | 32 | solid, bgOf, overlayAt, check, soon, start |  | open |
 
@@ -84,12 +84,12 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 20 | `parts/18-look/01-page-1-dark-mode-section.css` | 359 |  | 34, 38 | open |
+| 20 | `parts/18-look/01-page-1-dark-mode-section.css` | 359 |  | 38 | open |
 | 21 | `parts/18-look/02-page-2-autocomplete-list-why-pick-details.css` | 361 |  | 38 | open |
 | 22 | `parts/18-look/03-page-3-dark-mode-engine-alert.css` | 363 |  | 6, 31, 34, 38, 57 | open |
 | 23 | `parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye.css` | 360 |  | 6, 38 | open |
 | 24 | `parts/18-look/05-page-5-edge-lab-tracked-picks-table.css` | 355 |  | 38 | open |
-| 25 | `parts/18-look/06-page-6-bbom-ap-all-tbl.css` | 349 |  | 6, 34, 38 | open |
+| 25 | `parts/18-look/06-page-6-bbom-ap-all-tbl.css` | 351 |  | 6, 34, 38 | open |
 | 26 | `parts/18-look/07-viewport-fill.js` | 79 | bbViewportFill, isStandalone, measureBottomGap, measureTopRed, toggleTop, all, init, doc and 9 more | 34, 38 | open |
 | 27 | `parts/18-look/08-full-screen-windows.js` | 148 | cs, alphaOf, isOpenStyle, stillOpen, sheetOf, opaque, isFullOverlay, lockedY and 16 more | 34, 57 | open |
 | 28 | `parts/18-look/09-copy-confirm.js` | 12 |  |  | open |
@@ -100,14 +100,14 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 30 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 4 | open |
-| 31 | `shared/fb-formula.js` | 165 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 12 more | 4, 34, 39, 45, 52, 56, 60, 68, 73, 76 | open |
+| 31 | `shared/fb-formula.js` | 165 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 12 more | 4, 38, 39, 45, 52, 56, 60, 68, 73, 76 | open |
 | 32 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 70 | open |
-| 33 | `shared/look.css` | 153 |  | 6, 11, 31, 34, 38 | open |
-| 34 | `shared/look.js` | 307 | $, esc, get, put, chosen, phoneDark, isDark, mark and 57 more | 1, 3, 4, 6, 9, 10, 11, 13, 16, 31 | open |
+| 33 | `shared/look.css` | 82 |  | 38 | open |
+| 34 | `shared/look.js` | 205 | $, esc, get, put, chosen, phoneDark, isDark, mark and 35 more | 1, 3, 4, 6, 10, 13, 16, 31, 35, 38 | open |
 | 35 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 2, 4, 6, 10, 16, 17, 31, 34, 37, 38 | open |
-| 36 | `shared/raid.js` | 77 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 2, 6, 15, 34 | open |
-| 37 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 2, 6, 7, 12, 18, 31, 34, 35, 38, 57 | open |
-| 38 | `shared/table-view.js` | 79 | shown, num, edge, hcp, team, hcpPick, side, margin and 11 more | 1, 6, 7, 11, 13, 20, 31, 33, 34, 37 | open |
+| 36 | `shared/raid.js` | 77 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 2, 6, 15, 38 | open |
+| 37 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 2, 6, 7, 12, 18, 31, 35, 38, 57 | open |
+| 38 | `shared/table-view.js` | 79 | shown, num, edge, hcp, team, hcpPick, side, margin and 11 more | 6, 7, 8, 10, 11, 13, 14, 20, 31, 34 | open |
 
 ## 21. Server: its other files
 
@@ -141,7 +141,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 54 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 55 | open |
 | 55 | `tools/clock.mjs` | 23 | late, main | 54, 78 | open |
 | 56 | `tools/engine-job.mjs` | 54 | compact, picksOf, learning, main, DAY, KEEP, saidOf | 31, 43, 61, 68, 69, 70, 73, 75, 77, 78 | open |
-| 57 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 26 more | 1, 2, 5, 6, 8, 16, 22, 27, 34, 35 | open |
+| 57 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 2, 5, 6, 8, 16, 22, 27, 34, 38 | open |
 | 58 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 59, 61, 68 | open |
 | 59 | `tools/games-core.mjs` | 48 | dedupRows, packGames, addDay, missing, readDay, BASE, dayOf, whole | 58, 68 | open |
 | 60 | `tools/learn-core.mjs` | 37 | loss, learn, LL, compare | 31, 52, 68 | open |

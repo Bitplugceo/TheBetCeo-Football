@@ -24,7 +24,7 @@ const load = (name, deps = "") => { const t = extract(name); return t ? new Func
 
 /* 1 header warning: count, title, aria, and opening the debugger does not clear it */
 has(/faultCount/, "header fault count is kept");
-has(/\.textContent = "⚠️ " \+ faultCount/, "header shows the warning count");
+has(/b\.textContent = "⚠️"; b\.title = "Open debug page — " \+ faultCount/, "the header shows the sign alone, exactly in the middle; the count stands in its title");
 has(/setAttribute\("aria-label",[^)]*faultCount/, "header aria-label carries the count");
 has(/\.title\s*=\s*[^;]*faultLast/, "header title carries the last fault");
 ok(!/\["headerErrorBtn", "afdbBtn"\][\s\S]{0,200}classList\.remove\("active"\)/.test(src), "opening the debugger does not clear the header warning (persistent)");
