@@ -1,0 +1,9 @@
+{
+  "name": "thebetceo-football",
+  "private": true,
+  "description": "The website joins its small files (parts/) by itself when it is published",
+  "scripts": {
+    "postinstall": "node tools/build.mjs && node -e \"require('fs').writeFileSync('joined.txt','joined by the host\\n')\"",
+    "build": "node tools/build.mjs"
+  }
+}
