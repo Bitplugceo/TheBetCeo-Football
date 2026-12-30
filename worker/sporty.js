@@ -30,7 +30,7 @@ export async function sportyTick(bucket, now = Date.now(), get = ask) {
   let plan = null; try { plan = await load(bucket, PLAN); } catch (_e) { /* the oldest page then */ }
   let page = nextPage(st, plan, now); const pages = Array.from({ length: Number(st.nPages) || 0 }, (_, i) => Number((st.tried || {})[i + 1]) || 0), soon = pages.every(Boolean) && soonNext(pages.length, st, Math.min(...pages), now); if (soon) page = SOON;
   const save = () => bucket.put(STATE, JSON.stringify(st), { httpMetadata: { contentType: "application/json" } });
-  st.v = 1; st.nextAt = now + GAP_MS; st.count++; st.soonLast = soon; if (!soon) st.tried = Object.assign({}, st.tried, { [page]: now }); await save();
+  st.v = 1; st.nextAt = now + GAP_MS; st.count++; st.soonLast = soon; if (soon) st.soonAsked = now; else st.tried = Object.assign({}, st.tried, { [page]: now }); await save();
   let why = null, n = 0;
   try {
     const r = await get(soon ? soonPath(pagePath, st) : pagePath(page)), text = String(r.text || "");
