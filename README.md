@@ -13,7 +13,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 1 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 3 |
 | 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 4 |
-| 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 6 |
+| 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 7 |
 | 12 | **Learner** | [`parts/12-learner`](parts/12-learner) | 4 |
 | 14 | **Auto Parlay** | [`parts/14-auto-parlay`](parts/14-auto-parlay) | 12 |
 | 15 | **Results by match and reports** | [`parts/15-results-and-reports`](parts/15-results-and-reports) | 4 |
@@ -73,7 +73,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>10. Tracked Picks page</b> (6)</summary>
+<summary><b>10. Tracked Picks page</b> (7)</summary>
 
 - [parts/10-tracked-picks/01-own-picks.js](parts/10-tracked-picks/01-own-picks.js)
 - [parts/10-tracked-picks/01-page-card.html](parts/10-tracked-picks/01-page-card.html)
@@ -81,6 +81,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [parts/10-tracked-picks/02-draw-picks.js](parts/10-tracked-picks/02-draw-picks.js)
 - [parts/10-tracked-picks/03-settle-by-hand.js](parts/10-tracked-picks/03-settle-by-hand.js)
 - [parts/10-tracked-picks/04-backup-and-notes.js](parts/10-tracked-picks/04-backup-and-notes.js)
+- [parts/10-tracked-picks/05-live-clock.js](parts/10-tracked-picks/05-live-clock.js)
 
 </details>
 
