@@ -47,6 +47,7 @@ jobs:
         run: |
           node tests/locked-inputs.test.mjs
           node tests/locked-notes.test.mjs
+          node tests/books.test.mjs
           node tests/recorder.test.mjs
           node tests/value.test.mjs
           node tests/engine.test.mjs

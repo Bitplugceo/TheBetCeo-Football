@@ -1,7 +1,7 @@
 /* Design: The football server. Every five minutes it reads Cloudbet, ESPN and one page of SportyBet when one is due and puts the answers away unread (worker/lines.js, espn.js,
    sporty.js). The heavy work is done on GitHub every hour (tools/lines-job.mjs, tools/engine-job.mjs) and once a day (tools/past-job.mjs); the server hands out their ready files as they
    are stored, keeps the owner's own picks, sends the notifications and makes SportyBet codes once a market is open. Everything but the counts is behind the PIN. */
-import { linesRound } from "./lines.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
+import { linesRound } from "./lines.js"; import { booksLast } from "./books.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
 import { createEngineLock } from "./engine-lock.js"; import { pushRoute, pushRenew, pushRetry, pushSettled } from "./push.js"; import { picksGet, picksPost, settleTick } from "./picks.js"; import { bookPost } from "./book.js";
 export const BUILD = "fb-engine-1.0.0"; const LOCK = createEngineLock({ pinVars: ["FB_ENGINE_PIN"], salt: "fb", bucket: (env) => env && env.FB_BUCKET }), PUSH = { engine: "fb", name: "Football", subject: "https://bitplugceo.github.io/TheBetCeo-Football/" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, If-None-Match, X-FB-Key, X-Engine-Proxy-Token", "Access-Control-Expose-Headers": "ETag" };
@@ -53,6 +53,8 @@ const engine = {
     } catch (e) { return json({ ok: false, error: "worker_exception", detail: String((e && e.message) || e).slice(0, 160) }, 500); }
   },
   async scheduled(event, env, ctx) {
+    /* Design: two more bookmakers are read for the shadow measurement (worker/books.js), after everything else of this run */
+    const last = booksLast(ctx); ctx = last.ctx;
     const at = (event && event.scheduledTime) || Date.now(); if (!(env && env.FB_BUCKET)) { console.log("no storage"); return; }
     const bg = await backgroundAllowed(env); if (!bg.ok) { console.log("background paused: " + bg.used + " requests used today"); return; }
     /* they work on their own: a fault of one never stops the others */
@@ -60,6 +62,7 @@ const engine = {
     run("push again", pushRetry(env, PUSH).then((r) => (r ? { task: "push", tried: r.tried, sent: r.sent, error: r.error } : {})));
     run("cloudbet", linesRound(env, env.FB_BUCKET, at)); run("sportybet", sportyTick(env.FB_BUCKET, at)); run("espn", espnTick(env.FB_BUCKET, at));
     if (new Date(at).getUTCMinutes() % 10 < 5) run("settle", settleTick(env, at).then(async (r) => { const n = r.notify || []; if (n.length) await pushSettled(env, PUSH, n); return n.length ? { task: "settled", n: n.length } : {}; }));
+    try { last.run(env.FB_BUCKET, at); } catch (_b) {}
   },
 };
 

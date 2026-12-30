@@ -18,6 +18,9 @@ jobs:
       - name: Recorder (reads, pages, prices, results, hourly job, server)
         if: ${{ !cancelled() }}
         run: node tests/recorder.test.mjs
+      - name: The extra bookmakers (Bangbet, Superbet)
+        if: ${{ !cancelled() }}
+        run: node tests/books.test.mjs
       - name: Price report, team names, clock
         if: ${{ !cancelled() }}
         run: node tests/value.test.mjs

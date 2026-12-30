@@ -225,3 +225,9 @@ Before: Auto Parlay showed every pick with a price and a chance of 55%, Tracked 
 Now: The owner's "Yes" of 30 December 2026: every pick on Auto Parlay also goes into Tracked Picks and is settled, a dropped pick leaves both pages, as in the other five engines. Another pick of the same market takes the place of the old one; what was shown at the last look before the start is settled. The learner and the opening of a market still count the picks of the price rule alone. Picks settled before this stay as they were. Football only: the other five engines work like this already.  
 Where: `tools/slate-core.mjs`  
 Behaviour test: `tests/shown-picks.test.mjs`
+
+**#38 One more bookmaker is read for prices (owner, 30 Dec 2026)**  
+Before: A price could only come from SportyBet or Cloudbet. A line that Cloudbet had closed, or a game whose copy of SportyBet was old, had no price anywhere else.  
+Now: Owner's order of 30 December 2026, after the same was approved for basketball: "Yes. And that's how we will do it for the rest of the engines too". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. They are for the shadow measurement: they change no line and no pick. Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here.  
+Where: `worker/books.js`  
+Behaviour test: `tests/books.test.mjs`
