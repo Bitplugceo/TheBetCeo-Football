@@ -60,7 +60,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 18 | `parts/10-tracked-picks/02-draw-picks.js` | 23 | statusCell, trackerEmptyText, drawPicks | 3, 8, 14, 19, 21, 71 | open |
 | 19 | `parts/10-tracked-picks/03-settle-by-hand.js` | 11 | hand, settleTap, ask, asked, custom, customEnd, customOk | 3, 4, 18, 71 | open |
 | 20 | `parts/10-tracked-picks/04-backup-and-notes.js` | 21 | saveBanner, shareBackup, toast, sheet, unsheet | 3, 4, 8, 15, 35, 38 | open |
-| 21 | `parts/10-tracked-picks/05-live-clock.js` | 51 | liveRow, halves, liveClock, liveOf, liveBlock, liveWanted, livePull, liveFace and 1 more | 3, 8, 18, 61, 71 | open |
+| 21 | `parts/10-tracked-picks/05-live-clock.js` | 74 | liveRow, espnRow, halves, liveClock, liveOf, liveBlock, liveWanted, livePull and 2 more | 3, 8, 18, 61, 64, 71 | open |
 
 ## 12. Learner
 
@@ -178,7 +178,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 86 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 84, 111, 112, 113, 114, 115, 116, 117 | open |
 | 87 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 88 | open |
 | 88 | `tools/clock.mjs` | 23 | late, main | 87, 112 | open |
-| 89 | `tools/engine-job.mjs` | 57 | compact, picksOf, learning, main, DAY, KEEP, shortOf, saidOf | 61, 76, 95, 102, 103, 104, 107, 109, 111, 112 | open |
+| 89 | `tools/engine-job.mjs` | 58 | compact, picksOf, learning, main, DAY, KEEP, shortOf, saidOf | 61, 76, 95, 102, 103, 104, 107, 109, 111, 112 | open |
 | 90 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 3, 8, 16, 17, 22, 44, 50, 64, 71 | open |
 | 91 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 93, 95, 102 | open |
 | 92 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 112 | open |
