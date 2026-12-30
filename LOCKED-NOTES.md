@@ -6,7 +6,7 @@ This engine starts as new: everything in it may be checked, and a fault may be r
 
 **#1 SportyBet: every page in turn**  
 Before: All eight pages were read in turn, one every half hour. A game's price was up to eight hours old, and nearly no price of ESPN stood beside it.  
-Now: Every page is read in turn, one request every ten minutes (owner's order of 30 December 2026; every half hour before), soonest games first, a page never read before all (owner order 29 Dec 2026: all matches complete; this opens the old first-two-pages rule). Football only: the other engines read other lists.  
+Now: Every page is read in turn, one request every ten minutes (owner's order of 30 December 2026; every half hour before), soonest games first, a page never read before all (owner order 29 Dec 2026: all matches complete; this opens the old first-two-pages rule). Football only: the other engines read other lists. Since 30 December 2026, by the owner's order, every second request is aimed at the games that start within the next hours once every page is known (worker/aim.js); it takes the place of a page, no request is added, and every page is still read in turn.  
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
 
@@ -84,7 +84,7 @@ Behaviour test: `tests/nanback.test.mjs`
 
 **#14 All SportyBet pages and the fifteenth day: every match is read**  
 Before: Only SportyBet pages 1 and 2 of about seven were read (locked #1), so most listed matches never got a SportyBet price; and Sportradar fixtures stopped at day +14 while the slate promises 15 days, so day +15 games could be missing. Owner order 29 Dec 2026: check all matches today, tomorrow and all, make it complete.  
-Now: Every SportyBet page is read in turn at one request every ten minutes, soonest games first, a page never read before all. By the owner's "Yes" of 30 December 2026 to reading SportyBet more often: the pace of the other engines, and after a refusal a wait of 10, 20 and at most 30 minutes, not up to four hours. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages.  
+Now: Every SportyBet page is read in turn at one request every ten minutes, soonest games first, a page never read before all. By the owner's "Yes" of 30 December 2026 to reading SportyBet more often: the pace of the other engines, and after a refusal a wait of 10, 20 and at most 30 minutes, not up to four hours. Sportradar days run -3 to +15, the whole slate window. Football only: only football lists hundreds of matches over many pages. Since 30 December 2026, by the owner's order, every second request is aimed at the games that start within the next hours once every page is known (worker/aim.js); it takes the place of a page, no request is added, and every page is still read in turn.  
 Where: `worker/sporty.js`  
 Behaviour test: `tests/recorder.test.mjs`
 

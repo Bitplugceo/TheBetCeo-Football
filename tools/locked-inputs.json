@@ -9,12 +9,15 @@
   "whole file": "8856de8ec8dbfa89237f"
  },
  "worker/sporty.js": {
-  "whole file": "e79e7f24937c23e0aabd"
+  "whole file": "295c16712f551d3a1196"
  },
  "tools/espn-leagues.mjs": {
   "whole file": "ff40aca3e267dab0169f"
  },
  "worker/espn.js": {
   "whole file": "c935b0f14dd1e23a503d"
+ },
+ "worker/aim.js": {
+  "whole file": "f1a2d8b939cd1b77abc4"
  }
 }

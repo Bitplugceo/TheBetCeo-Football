@@ -21,6 +21,9 @@ jobs:
       - name: The extra bookmakers (Bangbet, Superbet)
         if: ${{ !cancelled() }}
         run: node tests/books.test.mjs
+      - name: SportyBet reads aimed at the games starting soon
+        if: ${{ !cancelled() }}
+        run: node tests/aim.test.mjs
       - name: The shadow price of a saved prediction
         if: ${{ !cancelled() }}
         run: node tests/shadow-price.test.mjs

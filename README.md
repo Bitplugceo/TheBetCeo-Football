@@ -21,7 +21,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
 | 20 | **Files that all six engines share** | [`shared`](shared) | 12 |
-| 21 | **Server: its other files** | [`worker`](worker) | 13 |
+| 21 | **Server: its other files** | [`worker`](worker) | 14 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 27 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
@@ -178,8 +178,9 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>21. Server: its other files</b> (13)</summary>
+<summary><b>21. Server: its other files</b> (14)</summary>
 
+- [worker/aim.js](worker/aim.js)
 - [worker/book.js](worker/book.js)
 - [worker/books-sport.js](worker/books-sport.js)
 - [worker/books.js](worker/books.js)
