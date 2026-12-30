@@ -103,7 +103,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 31 | `shared/fb-formula.js` | 165 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 12 more | 4, 38, 39, 45, 52, 56, 60, 68, 73, 76 | open |
 | 32 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 70 | open |
 | 33 | `shared/look.css` | 82 |  | 38 | open |
-| 34 | `shared/look.js` | 205 | $, esc, get, put, chosen, phoneDark, isDark, mark and 35 more | 1, 3, 4, 6, 10, 13, 16, 31, 35, 38 | open |
+| 34 | `shared/look.js` | 212 | $, esc, get, put, chosen, phoneDark, isDark, mark and 36 more | 1, 3, 4, 6, 10, 13, 16, 31, 35, 38 | open |
 | 35 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 2, 4, 6, 10, 16, 17, 31, 34, 37, 38 | open |
 | 36 | `shared/raid.js` | 77 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 2, 6, 15, 38 | open |
 | 37 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 2, 6, 7, 12, 18, 31, 35, 38, 57 | open |
