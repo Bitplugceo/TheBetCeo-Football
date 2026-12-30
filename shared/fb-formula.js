@@ -166,7 +166,6 @@
       var best = list.find(function (o) { return o.edge !== null && o.edge >= RULE.value - 1 && o.edge + 1 <= RULE.top; }) || list.find(function (o) { return o.edge === null || o.edge + 1 <= RULE.top; }) || list[0];
       var m = market(name, g, x, best, stop, trust, at); m.pick = best.pick; m.options = list; markets[name] = m;
     });
-    if (x.rt && x.solid) { var ht = Math.max(Math.abs(x.rt[0] - x.w[0]), Math.abs(x.rt[2] - x.w[2])); if (ht > 0.15) warn.push("The bookmaker sees one team much stronger or weaker than our ratings do: an injury, a rested team or news we do not know."); }
     if (!x.solid) warn.push(x.src === "rt" ? (g.few ? "No bookmaker's price and few past games of these teams: this prediction is little more than the average of the league." : "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker.") : "Only one bookmaker has a price: this prediction repeats its opinion without its margin.");
     return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: [pr.hw, pr.dr, pr.aw], fairW: x.w, goals: zg, line: x.line, rt: x.rt, markets: markets, list: MARKETS.map(function (k) { return markets[k]; }), warn: warn };
   }
