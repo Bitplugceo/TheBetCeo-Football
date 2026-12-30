@@ -31,7 +31,7 @@ ok(!/\["headerErrorBtn", "afdbBtn"\][\s\S]{0,200}classList\.remove\("active"\)/.
 
 /* 2 shadow grade on the result card, like AP/tracker (not play-only) */
 ok(!/td\(d\.play && on \? d\.grade/.test(src), "card grade is not play-only");
-has(/td\(on \? d\.grade : "NaN"/, "card shows the grade for a shadow pick too, NaN when none");
+has(/td\(d\.shown \? d\.grade : "NaN"/, "card shows the grade for a shadow pick too, NaN when none");
 
 /* 3 results edge from stored price/chance, All-mode score dedup */
 const edgeOf = load("edgeOf");
@@ -76,7 +76,7 @@ has(/e\.key === "Escape"[\s\S]{0,120}customEnd\(\)/, "Escape cancels custom sett
 
 /* 6 Auto Parlay is the page of the other five engines (owner's order of 30 December 2026); what it does is tested in page.test.mjs */
 ok(/data-g="B"/.test(PAGE) && /data-r="TIME"/.test(PAGE), "min grade and Rank by stand under Settings");
-ok(/if \(gradeRank\(x\.grade\) < gradeRank\(S\.cfg\.minGrade \|\| "B"\)\) return false;/.test(PARLAY), "min-grade filters every pick, so the slip too");
+ok(/if \(gradeRank\(x\.grade\) < gradeRank\(S\.cfg\.minGrade \|\| "C"\)\) return false;/.test(PARLAY), "min-grade filters every pick, so the slip too");
 ok(/Copy slip/.test(PARLAY) && !/two\(x\.d\.price\)|\.price/.test(PARLAY), "Copy slip, and no price anywhere on the page (#29)");
 ok(!/chooseLeg|bookSheet|drawAp|apToolsB/.test(src + PARLAY), "nothing of football's old page is left");
 

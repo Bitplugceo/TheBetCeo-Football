@@ -120,7 +120,7 @@ Behaviour test: `tests/lock-check-page.test.mjs`
 
 **#20 Design 1: five tabs at the bottom of Home, a slide goes back**  
 Before: The tabs stood on every page and jumped or were cut on the phone. Their order was Home, Parlay, Picks, Results, More.  
-Now: Owner's order of 30 December 2026: Home, Picks, Results, Parlay and More, in this order, stand at the bottom of Home and of no other page. On every other page a slide to the right goes one step back, also from a page opened inside another. The refresh button stands in the header, nothing floats over the page. The cross of a page is not seen, a keyboard and a screen reader still find it. The same text in all six engines (shared/look.js and shared/look.css).  
+Now: Owner's order of 30 December 2026: Home, Picks, Results, Parlay and More, in this order, stand at the bottom of Home and of no other page. On every other page a slide goes one step back, to the right as well as to the left (owner's order of 30 December 2026: both sides), also from a page opened inside another. The refresh button stands in the header, nothing floats over the page. The cross of a page is not seen, a keyboard and a screen reader still find it. The same text in all six engines (shared/look.js and shared/look.css).  
 Where: `index.html`  
 Behaviour test: `tests/look-page.test.mjs`
 
@@ -204,7 +204,7 @@ Behaviour test: `tests/first-count-page.test.mjs`
 
 **#34 Football looks and works like the other five engines**  
 Before: Football had its own Auto Parlay page, a Win% column and SHADOW tags in Tracked Picks and no Market Lines on Home.  
-Now: Owner's order of 30 December 2026: "Everything else should be 100% exactly like basketball", "Apart from how it's fetching it's inputs and games". Auto Parlay is the page of the other five: the same buttons, words, table, codes, split and random picks. Tracked Picks has the column Line, Home has Market Lines. What stays football's own: where the games and prices come from, the days and the league list (#4), and that a SportyBet code is made only for a market that has proven itself.  
+Now: Owner's order of 30 December 2026: "Everything else should be 100% exactly like basketball", "Apart from how it's fetching it's inputs and games". Auto Parlay is the page of the other five: the same buttons, words, table, codes, split and random picks. Tracked Picks has the column Line, Home has Market Lines. What stays football's own: where the games and prices come from, the days and the league list (#4). By the owner's order of the same day ("football auto parley is still not working 100% as basketball", "let football output table match basketball too") the output table has basketball's words, and every pick the table shows can be booked on SportyBet, also while its market is still being tested.  
 Where: `index.html`  
 Behaviour test: `tests/page.test.mjs`
 
@@ -213,3 +213,9 @@ Before: Lines of games that were predicted already were looked at once an hour.
 Now: Owner's order of 30 December 2026: "Every already predicted games should fetch new lines for all the matches already predicted every 30mins. Or even 5 or 10mins". The background job looks every ten minutes and predicts every coming game with the newest prices. The phone takes the new pick over by itself.  
 Where: `.github/workflows/clock.yml`  
 Behaviour test: `tests/every-ten.test.mjs`
+
+**#36 Cloudbet is asked more often**  
+Before: The games of the next three hours were read every 15 minutes and the ones after them every 45 minutes or less.  
+Now: Owner's order of 30 December 2026: "And yes let cloudbet be asked more often". Games that start within three hours are read every 5 minutes, the ones up to eight hours away every 15 minutes, later ones every half hour to every few hours. Each run of the timer makes two reads, so no part of the coming days waits. This changes only how often is asked; what was reversed on 27 December 2026 stays reversed.  
+Where: `worker/lines-sport.js`  
+Behaviour test: `tests/recorder.test.mjs`

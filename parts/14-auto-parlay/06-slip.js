@@ -3,7 +3,7 @@
     return Object.freeze((Array.isArray(sel) ? sel : []).map(function (g) {
       g = g || {}; var b = g.best || {}, k = b.book || {};
       var bk = Object.freeze({ eventId: String(k.eventId || ""), marketId: String(k.marketId || ""), specifier: k.specifier == null ? null : String(k.specifier), outcomeId: String(k.outcomeId || "") });
-      var best = Object.freeze({ market: b.market, marketKey: String(b.marketKey || ""), pick: String(b.pick || ""), side: String(b.side || ""), line: b.line, reach: b.reach, dq: b.dq || null, grade: b.grade, win: b.win, projection: b.projection == null ? null : b.projection, book: bk });
+      var best = Object.freeze({ market: b.market, marketKey: String(b.marketKey || ""), pick: String(b.pick || ""), own: String(b.own || ""), side: String(b.side || ""), line: b.line, reach: b.reach, dq: b.dq || null, grade: b.grade, win: b.win, projection: b.projection == null ? null : b.projection, book: bk });
       return Object.freeze({ key: String(g.key || ""), value: String(g.value || ""), league: String(g.league || ""), leagueLabel: String(g.leagueLabel || g.league || ""), home: String(g.home || ""), away: String(g.away || ""), eventDate: String(g.eventDate || ""), best: best });
     }));
   }
@@ -45,20 +45,7 @@ function renderBook() {
     var cp = $("apCopySlip");
     if (cp) cp.onclick = function () { copyText(parlayText(sel, dayKeyOf(S.cfg.day)), function (ok) { cp.textContent = ok ? "✅ Copied" : "Copy not available"; clearTimeout(cp._back); cp._back = setTimeout(function () { cp.textContent = "📋 Copy slip"; }, 1800); /* only the newest tap turns the words back */ }); };
   }
-  function slipStats(sel) {
-    var combined = 1, raw = 1, groups = {};
-    sel.forEach(function (g) {
-      var c = g.cal || { p: g.best.win, raw: g.best.win, lg: g.league, dir: dirOfCand(g.best) };
-      combined *= c.p; raw *= c.raw;
-      var gk = String(c.lg || g.league) + "|" + String(c.dir || "");
-      groups[gk] = (groups[gk] || 0) + 1;
-    });
-    var stress = sel.reduce(function (p, g) {
-      var c = g.cal || { p: g.best.win, lg: g.league, dir: dirOfCand(g.best) }, k = groups[String(c.lg || g.league) + "|" + String(c.dir || "")] || 1;
-      return p * Math.max(0, c.p - 0.02 - 0.01 * Math.min(k - 1, 3));
-    }, 1);
-    return { combined: combined, raw: raw, stress: stress };
-  }
+  function slipStats(sel) { var combined = 1, raw = 1; sel.forEach(function (g) { var c = g.cal || { p: g.best.win, raw: g.best.win }; combined *= c.p; raw *= c.raw; }); return { combined: combined, raw: raw }; }
   function parlayText(sel, dk) {
     var st = slipStats(sel), lines = [];
     lines.push("AUTO PARLAY · " + (S && S.cfg && S.cfg.day === 1 ? "Tomorrow" : "Today") + " · " + sel.length + " leg" + (sel.length === 1 ? "" : "s"));
@@ -67,6 +54,6 @@ function renderBook() {
       lines.push((i + 1) + ". " + fmtTime(g) + " · " + TableView.shown(g.leagueLabel || g.league) + " · " + TableView.shown(g.home) + " vs " + TableView.shown(g.away));
       lines.push("   " + marketLabel(b, g) + ": " + pickLabel(b) + " · " + (TableView.shown(b.grade) !== "NaN" ? "grade " + TableView.shown(b.grade) + " · " : "grade NaN · ") + (fin(b.win) ? Math.round(Number(b.win) * 100) + "%" : "NaN"));
     });
-    lines.push("Product of legs ≈ " + fmtPct(st.combined) + " (assumes independent legs; model " + fmtPct(st.raw) + ", stress " + fmtPct(st.stress) + ")");
+    lines.push("Conditional all-legs win probability (pushes excluded) ≈ " + fmtPct(st.combined) + " (independence assumed; raw " + fmtPct(st.raw) + ")");
     return lines.join("\n");
   }

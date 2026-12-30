@@ -9,7 +9,7 @@ async function postBook(accepted) {
   var wait = 4200 - (Date.now() - (postBook.last || 0)); if (wait > 0) await sleep(wait); postBook.last = Date.now(); /* the server takes one slip every four seconds */
   var lastErr = "", refused = false;
   try {
-    var res = await fetchT(APP.base + "/fb/book", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ selections: accepted.map(function (v) { return { id: v.game.value, m: v.game.best.marketKey, pick: v.game.best.pick }; }) }), cache: "no-store" }, 60000);
+    var res = await fetchT(APP.base + "/fb/book", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ selections: accepted.map(function (v) { return { id: v.game.value, m: v.game.best.marketKey, pick: v.game.best.own }; }) }), cache: "no-store" }, 60000);
     var js = await res.json().catch(function () { return null; }); if (res.ok && js && js.ok && js.code) return String(js.code);
     if (js && js.error === "not_open") { var bad = accepted.filter(function (v) { return String(v.game.value) === String(js.id); })[0]; refused = true; lastErr = "not possible now" + (bad ? " for " + legName(bad.game) : "") + ": " + String(js.reason || "").replace(/^no_play:/, "no play, ").replace(/_/g, " "); }
     else { refused = root.SlipBook.refused(js, res.status); lastErr = root.SlipBook.why(js, res.status); }

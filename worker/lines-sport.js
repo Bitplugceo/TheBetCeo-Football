@@ -8,7 +8,7 @@ export const PREFIX = "fb/v1/lines/", CLOUDBET = "soccer", SPORTRADAR = 1;
 const MAIN = ["match_odds", "total_goals", "both_teams_to_score", "draw_no_bet", "asian_handicap", "double_chance"];
 /* a slot: [from hour, to hour, every minutes, minutes the slot ends early, markets]. Short windows, because football has hundreds of games a day */
 export const READS = {
-  next: [0, 3, 15, 5, MAIN], later: [3, 8, 45, 0, MAIN], evening: [8, 14, 60, 0, MAIN], night: [14, 24, 120, 0, MAIN], tomorrow: [24, 48, 240, 0, MAIN], days: [48, 96, 480, 0, MAIN],
+  next: [0, 3, 5, 1, MAIN], later: [3, 8, 15, 0, MAIN], evening: [8, 14, 30, 0, MAIN], night: [14, 24, 60, 0, MAIN], tomorrow: [24, 48, 120, 0, MAIN], days: [48, 96, 480, 0, MAIN],
 };
 export const BLOCKED = /simulated|\bsrl\b|virtual|\besoccer\b|e-?football|esport|cyber|\(e\)/i;
 export const SPORTY = { result: "1", total: "18" }, SPORTY_IDS = { home: "1", draw: "2", away: "3", over: "12", under: "13" };

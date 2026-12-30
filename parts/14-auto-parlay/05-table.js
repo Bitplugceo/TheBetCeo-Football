@@ -42,7 +42,7 @@
       addCandidate(g.best);
       var seen = {};
       src = src.filter(function (x) {
-        if (gradeRank(x.grade) < gradeRank(S.cfg.minGrade || "B")) return false;
+        if (gradeRank(x.grade) < gradeRank(S.cfg.minGrade || "C")) return false;
         var k = String(x.marketKey || "") + "|" + String(x.pick || "") + "|" + String(x.line == null ? "" : x.line);
         if (seen[k]) return false; seen[k] = 1; return true;
       });
@@ -88,11 +88,11 @@
           + (g.err ? ' · ' + esc(g.err) : '') + '</td><td>NaN</td></tr>';
       });
     }
-    ctx.shown = groups.length;
+    ctx.shown = groups.length; var hid = all.filter(function (g) { return g.hid; }).length;
     var liveRows = liveStatusRows();
     if (!groups.length && !liveRows.length) {
       ctx.tableSel = [];
-      wrap.innerHTML = '<div class="apEmpty">No picks available.</div>';
+      wrap.innerHTML = '<div class="apEmpty">No picks available.' + (hid ? " " + hid + " game" + (hid === 1 ? "" : "s") + " left out" + (engineRule.hard() ? " in Hard" : "") + ": the meetings or the last ten games are against the pick, or the league is paused." : "") + '</div>';
       return;
     }
 
@@ -116,16 +116,19 @@
         + '<td class="apWin">' + (fin(b.win) ? Math.round(Number(b.win) * 100) + '%' : 'NaN') + '</td></tr>';
     }
 
-    var rows = [];
-    groups.forEach(function (gr, i) {
+    /* a long day is drawn sixty games at a time, so the phone stays quick; all of them stay in the slip and its codes */
+    if (ctx.showAllDk !== dk) ctx.showAllRows = false; ctx.showAllDk = dk; var some = ctx.fullView !== true && ctx.showAllRows !== true && groups.length > 60 ? groups.slice(0, 60) : groups;
+    var rows = [], capNote = some.length < groups.length ? '<div class="apMuted" style="padding:0 12px 8px;font-size:12px;line-height:1.35">Showing first ' + some.length + " of " + groups.length + ' games &middot; <a href="#" id="apShowAll" style="color:inherit;text-decoration:underline">Show all ' + groups.length + "</a></div>" : "";
+    some.forEach(function (gr, i) {
       rows.push(row(gr.main, gr.g, false, i + 1, new Set(gr.picks.map(function(p) { return String(p && p.marketKey || ""); })).size));
       if (ctx.fullView === true) {
         gr.backups.forEach(function (b) { rows.push(row(b, gr.g, true, 0, 0)); });
       }
     });
     if (ctx.fullView !== true && liveRows.length) rows.push.apply(rows, liveRows);
-    var countHead = (ctx.fullView !== true && groups.length) ? '<div class="apSectionTitle">Plays · ' + groups.length + '</div>' : '';
-    wrap.innerHTML = countHead + '<div class="apTblWrap"><table id="apAllTbl"' + (ctx.fullView === true ? ' class="apFull"' : '') + '><thead><tr>'
+    var countHead = (ctx.fullView !== true && groups.length) ? '<div class="apSectionTitle">Qualifying plays · ' + groups.length + " · Selected legs · " + slipSel().length + " (" + (ctx.sortTime === true || S.cfg.rankBy === "TIME" ? "TIME" : "WIN") + ")</div>" : '';
+    wrap.innerHTML = countHead + capNote + '<div class="apTblWrap"><table id="apAllTbl"' + (ctx.fullView === true ? ' class="apFull"' : '') + '><thead><tr>'
       + '<th>Time</th><th>League</th><th>Match</th><th>Market</th><th>Line</th><th>Pick</th><th>Grade</th><th>Win%</th>'
       + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+    var more = $("apShowAll"); if (more) more.addEventListener("click", function (e) { e.preventDefault(); ctx.showAllRows = true; render(); });
   }

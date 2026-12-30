@@ -75,7 +75,7 @@ ok(!F.scoreChances&&!F.fairScores&&!F.scoreIndex,"score helpers deleted");
 /* app static regressions */
 { const app=APP;
   ok(/apLegs/.test(PARLAY)&&!/S\.legs\s*=\s*Math\.max/.test(app),"AP legs count not colliding");
-  ok(/few_form/.test(app.split("whyText")[1]||""),"whyText knows few_form");
+  ok(/d\.why\[1\]/.test(app.split("function whyText")[1]||""),"whyText says the reason of the formula, whatever it is");
   ok(!/Draw and correct score only/.test(SCREENS),"screens five markets"); }
 /* attack round 2 */
 ok(F.odd({h:"Boca Juniors",a:"River Plate",l:"Primera Division"})===false,"Boca Juniors senior not odd");

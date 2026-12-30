@@ -33,7 +33,7 @@
       if (letter !== last) { var h = document.createElement("div"); h.className = "aplh"; h.textContent = letter; if (!have[letter]) h.id = "apLL_" + letter; list.appendChild(h); have[letter] = 1; last = letter; }
       var n = l.n, lab = document.createElement("label"), cb = document.createElement("input");
       cb.type = "checkbox"; cb.value = l.v; cb.checked = S.cfg.leagues.indexOf(l.v) >= 0; lab.appendChild(cb);
-      lab.appendChild(document.createTextNode(l.t + (n > 0 ? "  ·  " + n + " game" + (n === 1 ? "" : "s") : ""))); list.appendChild(lab);
+      lab.appendChild(document.createTextNode(l.t + (n > 0 ? "  ·  " + n + " game" + (n === 1 ? "" : "s") + (l.ready ? "  ·  ⚡ " + l.ready + " ready" : "") : ""))); list.appendChild(lab);
     });
     if (!all.length) list.innerHTML = '<div class="apMuted" style="padding:18px 8px">' + (q ? "No leagues match your search." : "No league has a game that has not started on this day.") + "</div>";
     if (az) ((have["#"] ? "#" : "") + "ABCDEFGHIJKLMNOPQRSTUVWXYZ").split("").forEach(function (L) { var z = document.createElement("b"); z.textContent = L; z.dataset.l = L; if (!have[L]) z.className = "off"; az.appendChild(z); });

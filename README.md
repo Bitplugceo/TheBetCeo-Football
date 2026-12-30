@@ -12,7 +12,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 03 | **Leagues and teams** | [`parts/03-leagues-and-teams`](parts/03-leagues-and-teams) | 1 |
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 1 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 3 |
-| 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 3 |
+| 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 4 |
 | 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 6 |
 | 12 | **Learner** | [`parts/12-learner`](parts/12-learner) | 4 |
 | 14 | **Auto Parlay** | [`parts/14-auto-parlay`](parts/14-auto-parlay) | 12 |
@@ -63,11 +63,12 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>09. Predict page: from the numbers to the pick</b> (3)</summary>
+<summary><b>09. Predict page: from the numbers to the pick</b> (4)</summary>
 
 - [parts/09-predict/01-page-league-section.html](parts/09-predict/01-page-league-section.html)
 - [parts/09-predict/02-output-table.js](parts/09-predict/02-output-table.js)
 - [parts/09-predict/03-run.js](parts/09-predict/03-run.js)
+- [parts/09-predict/04-names-and-checks.js](parts/09-predict/04-names-and-checks.js)
 
 </details>
 

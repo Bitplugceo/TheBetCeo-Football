@@ -16,18 +16,18 @@ function preflightLegs(snapshot) {
   var candidates = [], skipped = [];
   snapshot.forEach(function (g) {
     var b = g && g.best, k = b && b.book, name = legName(g);
-    if (!k || !k.eventId || !k.marketId || k.specifier == null || !k.outcomeId) skipped.push(name + " (" + b.market + ": SportyBet's number of this market is not known yet, only Over/Under 2.5 can be booked)");
+    if (!k || !k.eventId || !k.marketId || k.specifier == null || !k.outcomeId) skipped.push(name + " (" + b.market + ": SportyBet's number of this market is not known)");
     else if (hasStarted(g)) skipped.push(name + " (already started)");
     else candidates.push(g);
   });
   return { candidates: onceEach(candidates, skipped), skipped: skipped };
 }
-/* each leg against the newest prediction: started, another pick by now, or a market that has not proven itself is told, never booked */
+/* each leg against the newest prediction, like basketball: every pick of the table can be booked. A game that has started, or a pick that changed or fell away meanwhile, is told, never booked */
 async function validateLegs(candidates, skipped) {
-  var why = await APP.fresh(), T = (APP.trust() || {}).markets || {}, accepted = []; if (why) { candidates.forEach(function (g) { skipped.push(legName(g) + " (the newest prices could not be read: " + why + ")"); }); return []; }
+  var why = await APP.fresh(), accepted = []; if (why) { candidates.forEach(function (g) { skipped.push(legName(g) + " (the newest prices could not be read: " + why + ")"); }); return []; }
   candidates.forEach(function (g) {
-    var raw = APP.game(g.value), p = raw && raw.t > Date.now() ? APP.tell(raw) : null, m = g.best.marketKey, t = T[m] || {}, d = p && p.ok ? p.list.filter(function (x) { return x.market === m; })[0] : null, k = g.best.book, no = "";
-    if (!p) no = "already started"; else if (t.state !== "open") no = "no code for this market yet: it opens by itself when it has proven itself, " + (t.n || 0) + " of " + (t.need || 300) + " settled picks so far"; else if (!d || !d.play) no = "no play now"; else if (d.pick !== g.best.pick) no = "another pick by now, tap Predict";
+    var raw = APP.game(g.value), p = raw && raw.t > Date.now() ? APP.tell(raw) : null, m = g.best.marketKey, d = p && p.ok ? p.list.filter(function (x) { return x.market === m; })[0] : null, k = g.best.book, no = "";
+    if (!p) no = "already started"; else if (!d || !d.ap || APP.against(raw, d)) no = "no play now"; else if (d.pick !== g.best.own) no = "another pick by now, tap Predict";
     if (no) skipped.push(legName(g) + " (" + no + ")"); else accepted.push({ ok: true, game: g, sure: true, warn: [], others: function () { return []; }, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
   }); return accepted;
 }

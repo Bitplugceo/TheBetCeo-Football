@@ -23,14 +23,14 @@
     $("apClose").addEventListener("click", closePanel);
     $("apPill").addEventListener("click", openPanel);
     $("apPill").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPanel(); } });
-    function setLegs(n) { S.cfg.legs = clampInt(n, 1, 40, S.cfg.legs); save(); render(); }
+    function setLegs(n) { S.cfg.legs = clampInt(n, 1, 50, S.cfg.legs); save(); render(); }
     $("apLegsMinus").addEventListener("click", function () { setLegs(S.cfg.legs - 1); });
     $("apLegsPlus").addEventListener("click", function () { setLegs(S.cfg.legs + 1); });
     $("apLegs").addEventListener("input", function () {
       var raw = String($("apLegs").value || "").trim();
       if (!/^\d{1,2}$/.test(raw)) return;
       var n = parseInt(raw, 10);
-      if (n >= 1 && n <= 40 && n !== S.cfg.legs) setLegs(n);
+      if (n >= 1 && n <= 50 && n !== S.cfg.legs) setLegs(n);
     });
     $("apLegs").addEventListener("change", function () { setLegs($("apLegs").value); });
     function setDay(d) {
@@ -115,6 +115,6 @@ setLeague(cb.value, false);
     S = load();
     bind(); render();
   }
-  root.BBAutoParlay = { open: openPanel, close: closePanel, fill: fillSoon, running: function () { return !!ctx.running; }, parlayText: parlayText, _t: { state: function () { return S; }, ctx: ctx, runLoop: runLoop, clearAll: clearAll, forgetAll: forgetAll, ruleOf: ruleOf, lineOfPick: lineOfPick, bookOf: bookOf, validateLegs: validateLegs, preflightLegs: preflightLegs } };
+  root.BBAutoParlay = { open: openPanel, close: closePanel, fill: fillSoon, running: function () { return !!ctx.running; }, parlayText: parlayText, _t: { state: function () { return S; }, ctx: ctx, runLoop: runLoop, clearAll: clearAll, forgetAll: forgetAll, ruleOf: function (g, d) { return APP.check(g, d).no; }, lineOfPick: lineOfPick, bookOf: bookOf, validateLegs: validateLegs, preflightLegs: preflightLegs } };
   init();
 })(window);

@@ -1,7 +1,7 @@
 /* Design: From the day files to predictions. Every game of the coming two weeks gets a prediction for the five markets, also without any price: then from the ratings.
    A pick is a prediction whose price rule holds. It is stored the first time that happens on the last day before the start, with both prices, the chance, the formula and the
    time, and never changes afterwards: in shadow until its market has proven itself. What the prediction said at the last look before the start is kept too, for every game. */
-import F from "../shared/fb-formula.js"; import { expect } from "./ratings-core.mjs"; import { mkList } from "./lines-core.mjs"; import { findSame } from "./team-names.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
+import F from "../shared/fb-formula.js"; import "../shared/one-rule.js"; import { expect } from "./ratings-core.mjs"; import { mkList } from "./lines-core.mjs"; import { findSame } from "./team-names.mjs"; const MIN = 6e4, HOUR = 36e5, DAY = 864e5;
 export const AHEAD = 15 * DAY; const r4 = (x) => (x === null || x === undefined ? null : Math.round(x * 1e4) / 1e4), minuteAt = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
 const looks = (b) => { let t = 0; return ((b && b.s) || []).map((d) => (t += d)); }, lastLook = (b, min) => { let x = null; for (const m of looks(b)) { if (m > min) break; x = m; } return x; };
 /* what was known about a game at a moment, in the shape the formula reads. books: which fair prices may be used */
@@ -48,6 +48,9 @@ export function slate(days, now, rate, forms) {
     const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m && o.sb) o.sb.was = m; const f = forms && forms(g, id); if (f) Object.assign(o, f); o.fn = f && f.fo ? f.fo.map((x) => x.length) : [0, 0]; out.push(o);
   } return out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
+/* Owner's order of 30 December 2026 (football like basketball): the background run is always Hard. A pick that the meetings or the last ten games are against is still recorded and settled, so the
+   learner sees it, but it carries the word and the page does not list it under Tracked Picks */
+const against = (g, d) => F.check(g, d, globalThis.engineRule).no || undefined;
 const small = (p, m) => ({ p: r4(m.chance), pc: m.voidP ? r4(m.chance / (1 - m.voidP)) : undefined, voidP: m.voidP ? r4(m.voidP) : undefined, x: r4(m.price), k: p.src, e: r4(m.edge) });
 /* one game of the record: ou/btts/dc/ah/tt are the picks (or missing), p what the prediction said at the last look before the start */
 export function record(row, id, g, now, ctx) {
@@ -66,7 +69,7 @@ export function record(row, id, g, now, ctx) {
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m])) && !g.void;
     if (need()) for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at) continue; const snap = snapshot(id, g, when, ctx), q = F.predict(snap, ctx.settings, ctx.trust, when); if (!q.ok) continue;
-      for (const mk of q.list) if (!o[mk.market] && mk.rule) o[mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: mk.play, f: F.VERSION, sv: ctx.settings.v, why: mk.why && mk.why[0] }, small(q, mk));
+      for (const mk of q.list) if (!o[mk.market] && mk.rule) o[mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: mk.play, f: F.VERSION, sv: ctx.settings.v, why: mk.why && mk.why[0], no: against(snap, mk) }, small(q, mk));
       if (ctx.candidate) { const bq = F.predict(snap, ctx.candidate, ctx.trust, when); if (bq.ok) for (const mk of bq.list) if (!o["b" + mk.market] && mk.rule) o["b" + mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: 0, brain: 1 }, small(bq, mk)); } }
     if (started) { o.end = 1; const last = closing(g, ctx); if (last) o.last = last; }
   }

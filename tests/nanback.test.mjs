@@ -20,7 +20,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
 { eq([TV.num(null), TV.num("x"), TV.edge(null), TV.margin(null, "A", "B"), TV.shown(""), TV.shown("—"), TV.shown("–"), TV.shown("-"), TV.shown("NaN"), TV.shown("2.5")],
     ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "2.5"], "table-view missing word is NaN, old dash read as missing");
   const w = TV.why({ grade: "", noPlay: "NO PLAY — x.", required: "" });
-  ok(w.includes("Required: NaN"), "why required missing is NaN", w); ok(/Grade: " \+ \(\(d\.rule \|\| d\.ap\) && d\.grade \? d\.grade : "NaN"\)/.test(APP), "football why grade missing is NaN");
+  ok(w.includes("Required: NaN"), "why required missing is NaN", w); ok(TV.why({ grade: "" })[0] === "Grade: NO PLAY" && w[0] === "Grade: NO PLAY — x" && TV.why({ grade: "x" })[0] === "Grade: NaN" && APP.includes('TV.why({ grade: d.shown ? d.grade : "",'), "football why grade missing is NaN", w);
   const w2 = TV.why({ grade: "Z", chance: 0.3, required: "—" });
   ok(w2[0].startsWith("Grade: NaN") && w2.includes("Required: NaN"), "why bad grade and dash required are NaN", w2);
   const src = PAGE;
@@ -90,7 +90,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
   ok(/↳/.test(PARLAY) && /apWin/.test(PARLAY) && /conf-/.test(app), "AP subrow repeats with ↳, Win% cell is apWin, grade carries conf class");
   ok(/p\.list\.forEach/.test(app) && /p\.list\.filter/.test(PARLAY) && /AUTO PARLAY/.test(PARLAY), "five markets in output and Auto Parlay");
   ok(/#\s*" \+ \(i \+ 1\)|rank/.test(app), "AP rows carry their rank number");
-  ok(/Required:/.test(app) && /Edge/.test(app), "why box shows edge and Required");
+  ok(/required: "edge " \+/.test(app) && /edge: edgeText\(d\)/.test(app) && TV.why({ grade: "B", required: "edge 2%", edge: "3" }).some((x) => x === "Required: edge 2%"), "why box shows edge and Required");
   ok(/apFooter/.test(PAGE) && /apSeg|fb-seg/.test(app + PAGE), "AP footer slip and segmented settings controls stand"); }
 
 console.log((fail ? "FAIL" : "PASS") + " nanback: " + pass + " passed, " + fail + " failed");

@@ -2,7 +2,7 @@
 import fs from "node:fs"; import { createHash } from "node:crypto";
 const SAME = {
   "look.css": "32478d97c03f0c09",
-  "look.js": "1560d7bcdfbdddd3",
+  "look.js": "e0dd49b824183bdc",
   "match-list.js": "4da663fccb807356",
   "data-quality.js": "a7b74870cd8c74a4",
   "one-rule.js": "12ec3e8860e315ed",

@@ -1,4 +1,5 @@
 /* Holds the owner's choices: LOCKED #14. */
+/* LOCKED #36: how often Cloudbet is asked, the owner's choice. */
 import "./no-pin-open.mjs";
 /* The recorder: Cloudbet's reads, SportyBet's pages, ESPN's lists, the answers taken apart, folded, joined, the ninety minutes and the hourly job. Made-up games, no network.
    Run: node tests/recorder.test.mjs */
@@ -23,8 +24,8 @@ const srGame = (id, h, a, s, periods, result, t = START) => ({ _id: id, _seasoni
 const sr = (...matches) => ({ doc: [{ data: { sport: { realcategories: [{ name: "England", tournaments: [{ _utid: 17, name: "Premier League", matches }] }] } } }] });
 
 /* 1. which read is due */
-{ const last = {}, count = {}; let reads = 0; for (let t = T0; t < T0 + 24 * HOUR; t += 5 * MIN) { const k = linesNext(last, t); if (!k) continue; last[k] = t; reads++; count[k] = (count[k] || 0) + 1; }
-  ok(reads <= 288 && Object.keys(S.READS).every((k) => count[k] >= Math.floor(1440 / S.READS[k][2]) - 2), "no Cloudbet slot is starved: " + JSON.stringify(count));
+{ const last = {}, count = {}; let reads = 0; for (let t = T0; t < T0 + 24 * HOUR; t += 5 * MIN) for (const at of [t, t + 1]) { const k = linesNext(last, at); if (!k) continue; last[k] = at; reads++; count[k] = (count[k] || 0) + 1; }
+  ok(reads <= 576 && count.next === 288 && count.later >= 95 && Object.keys(S.READS).every((k) => count[k] >= Math.floor(1440 / S.READS[k][2]) - 2), "no Cloudbet slot is starved: " + JSON.stringify(count));
   const w = Object.values(S.READS); ok(w.every((r, i) => (i ? r[0] === w[i - 1][1] : r[0] === 0)), "the windows follow each other without a hole");
   eq(linesPath("next", T0), "/events?sport=soccer&from=" + T0 / 1000 + "&to=" + (T0 / 1000 + 10800) + "&markets=soccer.match_odds&markets=soccer.total_goals&markets=soccer.both_teams_to_score&markets=soccer.draw_no_bet&markets=soccer.asian_handicap&markets=soccer.double_chance", "the address"); }
 
@@ -98,7 +99,7 @@ eq(ninety({ status: { _id: 110 }, periods: { ft: p2(1, 1), ot: p2(1, 2) }, resul
 
 /* 7. the server */
 { const b = bucket(), jobs = [], ctx = { waitUntil: (p) => jobs.push(p) }, urls = []; globalThis.fetch = async (u) => { urls.push(String(u)); return { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(JSON.stringify(es())).buffer, text: async () => (String(u).includes("cloudbet") ? JSON.stringify(cb([cbGame(77, "A", "B")])) : JSON.stringify(sb(sbGame(1, "A", "B")))), json: async () => ({}) }; };
-  await worker.scheduled({ scheduledTime: T0 }, { FB_BUCKET: b, CLOUDBET_API_KEY: "made-up" }, ctx); await Promise.all(jobs); ok(raw(b, "sb").length === 1 && raw(b, "cb").length === 1 && raw(b, "es").length === 1 && urls.length === 3, "one timer run reads all three once: " + urls.length); const h = await (await worker.fetch(new Request("https://x/health"), { FB_BUCKET: b, CLOUDBET_API_KEY: "made-up" })).text(); ok(/"store":true/.test(h) && /"cloudbetKey":true/.test(h) && !h.includes("made-up") && /"games":795/.test(h) && /"espn":\{"okAt":\d+,"tries":1,"oks":1/.test(h), "the health page shows counts and no key: " + h);
+  await worker.scheduled({ scheduledTime: T0 }, { FB_BUCKET: b, CLOUDBET_API_KEY: "made-up" }, ctx); await Promise.all(jobs); ok(raw(b, "sb").length === 1 && raw(b, "cb").length === 2 && raw(b, "es").length === 1 && urls.length === 4, "one timer run reads SportyBet and ESPN once and two parts of Cloudbet's list (owner's order of 30 December 2026): " + urls.length); const h = await (await worker.fetch(new Request("https://x/health"), { FB_BUCKET: b, CLOUDBET_API_KEY: "made-up" })).text(); ok(/"store":true/.test(h) && /"cloudbetKey":true/.test(h) && !h.includes("made-up") && /"games":795/.test(h) && /"espn":\{"okAt":\d+,"tries":1,"oks":1/.test(h), "the health page shows counts and no key: " + h);
   eq([(await worker.fetch(new Request("https://x/nothing"), {})).status, (await worker.fetch(new Request("https://x/health", { method: "POST" }), {})).status], [404, 405], "nothing else is open"); await worker.scheduled({ scheduledTime: T0 }, {}, ctx); }
 /* the status page's answer: counts only, and it stands also with nothing stored */
 { const b = bucket(), ask = async (env) => (await worker.fetch(new Request("https://x/fb/status"), env)).json(); b.list = async ({ prefix }) => ({ objects: [...b.m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) }); const none = await ask({ FB_BUCKET: b }); eq([none.ok, none.job, none.since, none.days, none.report], [true, null, null, [], null], "nothing stored yet"); ok((await ask({})).store === false, "no storage is said");

@@ -151,6 +151,35 @@
     else if (market === "ah") win = pick === "Home -0.5" ? h > a : pick === "Away -0.5" ? a > h : pick === "Home +0.5" ? h >= a : pick === "Away +0.5" ? a >= h : null;
     else if (market === "tt") win = pick === "Home Over 1.5" ? h > 1.5 : pick === "Home Under 1.5" ? h < 1.5 : pick === "Away Over 1.5" ? a > 1.5 : pick === "Away Under 1.5" ? a < 1.5 : null;
     return win === null ? null : win ? "win" : "loss"; }
+  /* the 60% rule of the other engines (shared/one-rule.js), on goals: the last ten games of both teams and their meetings, on the market, the line and the side of the pick.
+     The page asks it for Home and Auto Parlay, the hourly job for the picks it records */
+  function check(raw, d, engineRule) {
+    var fo = raw.fo || [[], []], me = raw.me || [], num = function (v) { return typeof v === "number" && isFinite(v) ? v : NaN; }, f = null, line = 0.5, side = "OVER", one = "";
+    var own = function (x) { return num(x[2]); }, let_ = function (x) { return num(x[3]); }, m, pick = String(d.pick);
+    if (d.market === "ou" && (m = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) { side = m[1].toUpperCase(); line = Number(m[2]); f = function (x) { return own(x) + let_(x); }; }
+    else if (d.market === "btts") { side = pick === "Yes" ? "OVER" : "UNDER"; f = function (x) { return Math.min(own(x), let_(x)); }; }
+    else if (d.market === "tt" && (m = /^(Home|Away) (Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) { one = m[1]; side = m[2].toUpperCase(); line = Number(m[3]); f = own; }
+    else if (pick === "12") f = function (x) { return Math.abs(own(x) - let_(x)); };
+    else { m = /^(1X|DNB Home|Home -0\.5|Home \+0\.5)$/.test(pick) ? "Home" : /^(X2|DNB Away|Away -0\.5|Away \+0\.5)$/.test(pick) ? "Away" : ""; if (!m) return { no: "form", h2h: null, form: null }; line = /^DNB/.test(pick) ? 0 : / -0\.5$/.test(pick) ? 0.5 : -0.5; one = "side " + m; f = function (x) { return own(x) - let_(x); }; }
+    var turn = function (g) { return function (x) { return 0 - g(x); }; }, A = f, B = f, M = f, teams;
+    if (one === "side Home") B = turn(f); else if (one === "side Away") { A = turn(f); M = turn(f); } else if (one === "Away") M = let_; /* the meetings are written from the home team's side */
+    teams = one === "Home" ? { A: fo[0].map(A) } : one === "Away" ? { B: fo[1].map(B) } : { A: fo[0].map(A), B: fo[1].map(B) };
+    var frm = engineRule.form(teams, line, side), c = engineRule.count(me.map(M), line, side, engineRule.MEETINGS), bad = c.decided >= 2 && c.hits < c.required;
+    return { no: engineRule.agree({ status: bad ? "FAIL" : "PASS", decided: c.decided }, frm), form: frm, h2h: c.used ? { hits: c.hits, used: c.used, need: c.required, result: c.decided < 2 ? "" : bad ? "failed" : "passed" } : null };
+  }
+  /* SportyBet's own numbers of a pick, for a booking code, as its list writes them: 18 total (12 over, 13 under), 19 and 20 the home and the away team's total, 29 both teams to score (74 yes, 76 no),
+     10 double chance (9 1X, 10 12, 11 X2), 11 draw no bet (4 home, 5 away), 16 handicap (1714 home, 1715 away, its line is the home team's). null for anything else */
+  function book(id, market, pick) {
+    var x, o = function (m, s, k) { return { eventId: "sr:match:" + id, marketId: m, specifier: s, outcomeId: k }; }; pick = String(pick);
+    if (!/^\d{1,12}$/.test(String(id))) return null;
+    if (market === "ou" && (x = /^(Over|Under) 2\.5$/.exec(pick))) return o("18", "total=2.5", x[1] === "Over" ? "12" : "13");
+    if (market === "tt" && (x = /^(Home|Away) (Over|Under) 1\.5$/.exec(pick))) return o(x[1] === "Home" ? "19" : "20", "total=1.5", x[2] === "Over" ? "12" : "13");
+    if (market === "btts" && /^(Yes|No)$/.test(pick)) return o("29", "", pick === "Yes" ? "74" : "76");
+    if (market === "dc" && { "1X": 1, "12": 1, X2: 1 }[pick]) return o("10", "", { "1X": "9", "12": "10", X2: "11" }[pick]);
+    if (market === "dc" && (x = /^DNB (Home|Away)$/.exec(pick))) return o("11", "", x[1] === "Home" ? "4" : "5");
+    if (market === "ah" && (x = /^(Home|Away) ([+-])0\.5$/.exec(pick))) return o("16", "hcp=" + ((x[1] === "Home") === (x[2] === "-") ? "-0.5" : "0.5"), x[1] === "Home" ? "1714" : "1715");
+    return null;
+  }
   /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
      last word is the code of today's text, which is plain fb-1.1 (the odd-team gate grew: Jong, B, Castilla, Atletic, Amateurs, U-digit) */
   function codeId(parts) {
@@ -160,6 +189,6 @@
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
   VERSION = plus("fb-2.0", [RULE, GRADES, SETTINGS, TABLE, clamp, cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, formGoals, predict, settle], "five-markets");
-  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
+  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle, book: book, check: check };
 });
 /* === FB-FORMULA END === */
