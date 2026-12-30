@@ -10,7 +10,6 @@
 --input-border: #cfd4da;
 --table-head: #3a404c;
 --muted: #666c75;
-/* LOCKED NOTE #183: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 --win-text: #18803d;
 --loss-text: #c91920;
 --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -158,7 +157,6 @@ text-transform: uppercase !important;
 cursor: pointer !important;
 opacity: 1 !important;
 }
-/* LOCKED NOTE #182: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 #engineRelockBtn { color: #fff !important; }
 .header-center {
 position: absolute;
@@ -169,7 +167,6 @@ display: flex;
 align-items: center;
 gap: 10px;
 }
-/* LOCKED NOTE #289: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 @media (max-width: 380px) {
 .app-header { gap: 6px; }
 .brand-name { font-size: 18px; white-space: nowrap; }
@@ -222,7 +219,6 @@ height: 5px;
 background: rgba(255, 255, 255, 0.85);
 border-radius: 0 1px 1px 0;
 }
-/* LOCKED NOTE #38: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 .engine-battery-fill {
   display: block;
 height: 100%;
@@ -285,7 +281,6 @@ background: var(--input-bg) !important;
 border-color: var(--input-border) !important;
 color: var(--text) !important;
 }
-/* LOCKED NOTE #84: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 body.dark-mode input:focus,
 body.dark-mode select:focus {
   border-color: #4aa346 !important;
@@ -518,7 +513,6 @@ animation: spin 0.6s linear infinite;
 vertical-align: middle;
 margin-right: 4px;
 }
-/* LOCKED NOTE #184: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s !important; } }
 @keyframes spin {
 to {
@@ -1321,7 +1315,6 @@ padding: 5px 4px;
 line-height: 1.25;
 }
 @media (max-width: 560px) {
-/* LOCKED NOTE #37: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 .tracker-analytics-table.tracker-gods-eye-table {
 font-size: 11px;
 }
@@ -1581,7 +1574,6 @@ white-space: normal;
 width: auto;
 }
 @media (max-width: 560px) {
-/* LOCKED NOTE #312: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 .tracker-analytics-table {
 font-size: 11px;
 min-width: 0; /* never wider than the phone */

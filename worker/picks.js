@@ -16,16 +16,13 @@ export async function picksPost(request, env, now = Date.now()) {
   let body = null; try { const t = await request.text(); if (t.length > 4e5) return { status: 413, body: { ok: false, error: "too_large" } }; body = JSON.parse(t); } catch (_e) { return { status: 400, body: { ok: false, error: "bad_json" } }; }
   const add = Array.isArray(body && body.picks) ? body.picks.slice(0, 200) : [], del = Array.isArray(body && body.deleted) ? body.deleted.slice(0, 200) : []; if (!add.length && !del.length) return { status: 400, body: { ok: false, error: "picks_or_deleted_required" } };
   const user = await userOf(request), by = new Map(), at = (m) => { if (!by.has(m)) by.set(m, { add: [], del: [] }); return by.get(m); }; let refused = 0, added = 0, changed = 0, kept = 0, deleted = 0;
-  /* LOCKED NOTE #83: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const p of add) { const c = cleanPick(p, now); if (c) at(monthOf(c.t)).add.push(c); else refused++; } for (const d of del) { if (d && /^\d{1,12}\|(ou|btts|dc|ah|tt|draw|score)$/.test(d.sig) && Number(d.t) > 0 && Number(d.t) < now + 60 * DAY && Number(d.at) > 0) at(monthOf(Number(d.t))).del.push({ ...d, at: Math.min(Number(d.at), now) /* a phone whose clock is ahead */ }); else refused++; }
   for (const [m, w] of by) { const was = [added, changed, kept, deleted]; await update(env, key(user, m), { v: 1, rows: {} }, (doc) => {
     [added, changed, kept, deleted] = was; const R = doc.rows || (doc.rows = {}); let touched = false;
     for (const c of w.add) { const ex = R[c.sig], back = c.back; delete c.back;
-      /* LOCKED NOTE #19: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (ex && ex.del) { if (!(back > ex.del) && !(c.at > ex.del)) { kept++; continue; } R[c.sig] = c; added++; touched = true; }
       else if (!ex) { R[c.sig] = c; added++; touched = true; }
       else if (JSON.stringify(ex.hand || null) !== JSON.stringify(c.hand || null) && ex.at === c.at && (c.hand ? c.hand.at : c.handAt || 0) >= Math.max(ex.hand ? ex.hand.at : 0, ex.handAt || 0)) { ex.hand = c.hand; ex.handAt = c.hand ? c.hand.at : c.handAt || 0; changed++; touched = true; }
-      /* LOCKED NOTE #67: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       /* a result typed in by hand reaches the stored pick also when that one was made on another phone: the score that was typed decides it */
       else if (!c.hand && c.handAt && c.handAt >= Math.max(ex.hand ? ex.hand.at : 0, ex.handAt || 0)) { ex.hand = null; ex.handAt = c.handAt; changed++; touched = true; } else if (c.hand && !(Math.max(ex.hand ? ex.hand.at : 0, ex.handAt || 0) >= c.hand.at) && (c.hand.st === "void" || c.hand.r || c.pick === ex.pick)) { const st = c.hand.st === "void" || c.pick === ex.pick ? c.hand.st : F.settle(ex.m, ex.pick, c.hand.r.split("-").map(Number)); if (st) { ex.hand = { ...c.hand, st }; ex.handAt = c.hand.at; changed++; touched = true; } else kept++; } else kept++; }
     for (const d of w.del) { const ex = R[d.sig]; if (ex && (ex.del >= Number(d.at) || !ex.del && ex.at > Number(d.at))) continue; R[d.sig] = { sig: d.sig, del: Number(d.at), t: Number(d.t) }; deleted++; touched = true; }
@@ -34,10 +31,8 @@ export async function picksPost(request, env, now = Date.now()) {
   return { status: 200, body: { ok: true, added, changed, kept, deleted, refused } };
 }
 /* a game moved to another month leaves its pick in two files: a deletion counts first, unless the pick was made again after it, then a result typed in by hand, then the later file */
-/* LOCKED NOTE #59: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const newer = (a, b) => (a.del || b.del ? (a.del && b.del ? a.del >= b.del : a.del ? !(b.at > a.del) : a.at > b.del) : Math.max(a.hand ? a.hand.at : 0, a.handAt || 0) >= Math.max(b.hand ? b.hand.at : 0, b.handAt || 0));
 export async function picksGet(request, env, now = Date.now()) {
-  /* LOCKED NOTE #73: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const user = await userOf(request), months = (() => { const out = [], d = new Date(now - 60 * DAY); d.setUTCDate(1); while (d.getTime() <= now + 40 * DAY) { out.push(monthOf(d.getTime())); d.setUTCMonth(d.getUTCMonth() + 1); } return out; })(), rows = [], deleted = [], one = new Map(); for (const doc of await Promise.all(months.map((m) => getJson(env, key(user, m), null)))) { if (doc.unreadable) return { status: 503, body: { ok: false, error: "store_corrupt" } }; for (const r of Object.values((doc.value && doc.value.rows) || {})) { const ex = one.get(r.sig); if (!ex || newer(r, ex)) one.set(r.sig, r); } }
   for (const r of one.values()) (r.del ? deleted : rows).push(r);
   return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => ["ou","btts","dc","ah","tt"].includes(r.m) && r.t > now - 35 * DAY), deleted } };

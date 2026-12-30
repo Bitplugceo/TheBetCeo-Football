@@ -1,7 +1,5 @@
+/* Holds the owner's choices: LOCKED #14. */
 import "./no-pin-open.mjs";
-/* LOCKED NOTE #282 (LOCKED #282): fixed for good, see LOCKED-NOTES.md. */
-/* LOCKED NOTE #200 (LOCKED #200): issue 1424, an error in an answer that says all is well. */
-/* LOCKED NOTE #260 (LOCKED #260): issue 192, LOCKED NOTE #261 (LOCKED #261): issue 193, LOCKED NOTE #265 (LOCKED #265): issue 517, LOCKED NOTE #266 (LOCKED #266): issue 522, LOCKED NOTE #267 (LOCKED #267): issue 1192, LOCKED NOTE #268 (LOCKED #268): issue 1579. Fixed for good, see LOCKED-NOTES.md. */
 /* The recorder: Cloudbet's reads, SportyBet's pages, ESPN's lists, the answers taken apart, folded, joined, the ninety minutes and the hourly job. Made-up games, no network.
    Run: node tests/recorder.test.mjs */
 import { linesNext, linesPath, linesTick } from "../worker/lines.js"; import * as S from "../worker/lines-sport.js"; import * as B from "../worker/sporty.js"; import * as E from "../worker/espn.js"; import * as L from "../tools/lines-core.mjs"; import { ninety } from "../tools/ninety.mjs"; import { main, troubles, gaps, scoreDays, coming } from "../tools/lines-job.mjs"; import worker from "../worker/fb-worker.js";
@@ -30,7 +28,7 @@ const sr = (...matches) => ({ doc: [{ data: { sport: { realcategories: [{ name: 
   const w = Object.values(S.READS); ok(w.every((r, i) => (i ? r[0] === w[i - 1][1] : r[0] === 0)), "the windows follow each other without a hole");
   eq(linesPath("next", T0), "/events?sport=soccer&from=" + T0 / 1000 + "&to=" + (T0 / 1000 + 10800) + "&markets=soccer.match_odds&markets=soccer.total_goals&markets=soccer.both_teams_to_score&markets=soccer.draw_no_bet&markets=soccer.asian_handicap&markets=soccer.double_chance", "the address"); }
 
-/* LOCKED #2, LOCKED #7 */
+/* LOCKED #1: , */
 /* 2. SportyBet: one page every thirty minutes, whatever happens */
 { const b = bucket(), asked = [], body = JSON.stringify(sb(sbGame(1, "Arsenal", "Chelsea"))); let answer = { status: 200, text: body };
   const get = async (p) => { asked.push(p); const st = JSON.parse(b.m.get(B.STATE)); ok(st.nextAt > 0, "the state is written before the request"); if (answer instanceof Error) throw answer; return answer; };
@@ -46,7 +44,7 @@ const sr = (...matches) => ({ doc: [{ data: { sport: { realcategories: [{ name: 
   const near = (soon, two, nPages = 2) => B.nextPage({ nPages, tried: { 1: T0, 2: T0 - two, 5: T0 - 9 * HOUR } }, { soon }, T0 + HOUR / 2); eq([near({}, HOUR), near({ 1: 100 }, HOUR), near({ 1: 100, 2: 100 }, HOUR), B.nextPage({ nPages: 2, tried: { 1: T0 } }, { soon: { 1: 100 } }, T0)], [2, 1, 2, 2], "the page with games starting soon goes first, a page never read before all"); eq(near({ 1: 100 }, 1.5 * HOUR), 2, "and no page waits longer than two hours"); ok(B.nextPage({ nPages: 8, tried: { 1: T0, 2: T0, 3: T0, 4: T0, 5: T0, 6: T0, 7: T0 } }, {}, T0) === 8 && B.nextPage({ nPages: 1 }, {}, T0) === 1, "every SportyBet page is read in turn, none is left out");
   ok(B.limited(429, "") && B.limited(403, "<h1>request blocked") && !B.limited(200, body), "what counts as too much"); }
 
-/* LOCKED #8 */
+
 /* 2b. ESPN's lists */
 const day26 = (id, h, a, o = {}) => ({ id: String(id), uid: "s:600~l:" + (o.l || 700) + "~e:" + id, date: new Date(o.t || START).toISOString(), status: { type: { state: o.state || "pre" } }, competitions: [{ competitors: [{ homeAway: "away", team: { displayName: a } }, { homeAway: "home", team: { displayName: h } }], odds: o.none ? [null] : [Object.assign({ provider: { name: "DraftKings" }, moneyline: { home: { open: { odds: "+900" }, close: { odds: o.home || "+150" } }, away: { close: { odds: "-200" } }, draw: { close: { odds: o.draw || "+250" } } }, overUnder: 3.5, total: { over: { close: { line: "o" + (o.line || 2.5), odds: "EVEN" } }, under: { close: { line: "u" + (o.line || 2.5), odds: "-125" } } } }, o.x)] }] });
 const es = (...events) => ({ leagues: [], events });
@@ -67,7 +65,7 @@ eq([C.g[0].m.w.slice(0, 3), C.g[0].m.o, C.g[0].m.ol], [[2550, 3400, 2950], [1930
 eq(L.packSporty(sb(sbGame(1, "Arsenal", "Chelsea", { shut: true })), 1, T0).g[0].m.w.slice(0, 3), [0, 0, 0], "a suspended price is no price");
 { const x = cb([cbGame(77, "Arsenal FC", "Chelsea FC")]); x.competitions[0].events[0].markets["soccer.match_odds"] = M([sel("1", "", 2), sel("x", "", 3), sel("2", "", 4)]); ok(!L.readable(L.packCloudbet(x, T0)) && L.readable(C), "an answer in another shape is not folded"); const e = cb([cbGame(77, "A", "B")]); e.competitions[0].events[0].markets["soccer.match_odds"] = M([sel("home", "", 2)], "period=ot&period=ft"); ok(!L.packCloudbet(e, T0).g[0].m.w, "a market with extra time is not taken for the ninety minutes"); }
 
-/* LOCKED #1 */
+
 /* 4. ninety minutes. Real cases of 24 and 25 December 2026 */
 const p2 = (h, a) => ({ home: h, away: a });
 eq(ninety({ status: { _id: 100 }, periods: { p1: p2(1, 0), ft: p2(2, 1) }, result: p2(2, 1) }).ft, [2, 1], "an ordinary game"); eq(ninety({ status: { _id: 120 }, periods: { p1: p2(0, 1), ft: p2(2, 2), ot: p2(2, 2), ap: p2(4, 6) }, result: p2(4, 6) }).ft, [2, 2], "penalties: the ninety minutes were a draw");
@@ -86,7 +84,7 @@ eq(ninety({ status: { _id: 110 }, periods: { ft: p2(1, 1), ot: p2(1, 2) }, resul
     const s6 = L.newStore(); L.foldPiece(s6, P); L.foldPiece(s6, L.packEspn(es(day26(5, "Chelsea", "Arsenal")), T0)); L.joinEspn(s6); const z = s6.days.get("2026-12-26")["1"].es; ok(z.rev === 1 && z.w[0][1] === 1500 && z.w[0][3] === 2500, "a game listed the other way round is turned"); const s7 = L.newStore(); L.foldPiece(s7, P); L.foldPiece(s7, L.packEspn(es(day26(5, "Arsenal", "Chelsea", { l: 8097 })), T0)); ok(L.joinEspn(s7).open === 1, "the women's game is not the men's"); }
   const s4 = L.newStore(); L.foldPiece(s4, P); L.foldPiece(s4, L.packSporty(sb(sbGame(1, "Arsenal", "Chelsea", { t: START + 24 * HOUR })), 1, T0 + HOUR)); ok(!s4.days.get("2026-12-26")["1"] && s4.days.get("2026-12-27")["1"].sb.n === 2, "a postponed game moves to its new day"); }
 
-/* LOCKED #3 */
+
 /* 6. the hourly job on a made-up storage */
 { const m = new Map(), clone = (x) => JSON.parse(JSON.stringify(x)), store = { m, list: async (p) => [...m.keys()].filter((k) => k.startsWith(p)), json: async (k) => (m.has(k) ? clone(typeof m.get(k) === "string" ? JSON.parse(m.get(k)) : m.get(k)) : null), text: async (k) => (m.has(k) ? (typeof m.get(k) === "string" ? m.get(k) : JSON.stringify(m.get(k))) : null), save: async (k, v) => { m.set(k, clone(v)); }, remove: async (k) => m.delete(k) };
   const now = START + 5 * HOUR, days = []; globalThis.fetch = async (u) => { const d = /\/(\d{4}-\d\d-\d\d)\//.exec(String(u))[1]; days.push(d); return { ok: true, json: async () => (d === "2026-12-26" ? sr(srGame(1, "Arsenal", "Chelsea", 100, { ft: p2(1, 1) }, p2(1, 1))) : sr()) }; }; const say = console.log, lines = []; console.log = (x) => lines.push(String(x));
@@ -96,7 +94,7 @@ eq(ninety({ status: { _id: 110 }, periods: { ft: p2(1, 1), ot: p2(1, 2) }, resul
   put("cb", T0 + 61 * MIN, odd); const bad2 = await main(store, true, now + HOUR); console.log = say; eq(bad, [], "all is well"); ok(g.r.ft[0] === 1 && g.cb.w.length === 2 && g.es.w.length === 1 && ![...m.keys()].some((k) => /raw\/(sb|es)/.test(k)), "stored, settled, and the folded pieces are gone"); ok(bad2.length === 1 && /could not be read/.test(bad2[0]) && m.has(S.PREFIX + "raw/cb-" + (T0 + 61 * MIN) + ".json"), "a piece nobody understands is kept and reported: " + bad2);
   ok(m.get(S.PREFIX + "coverage.json").gaps.days["2026-12-26"].cb === 30 && m.get(B.PLAN).soon[1] === 0, "the longest silence and the page plan are stored"); ok(!lines.some((x) => /3\.5|3500|2\.55/.test(x)), "the public log shows no price"); ok(/^SportyBet page 1: England - Premier League 1$/m.test(lines.join("\n")) && /^ESPN: last list 5 min ago/m.test(lines.join("\n")), "but which leagues a page holds, and ESPN's last list"); globalThis.fetch = async () => { throw new Error("no network"); };
   const seen = { cb: { pieces: 1 }, sr: { pieces: 2, looks: 0 } }, okState = { last: { next: now }, cb: { okAt: now } }; ok(/stands still/.test(troubles({ last: { next: now - 4 * HOUR } }, null, seen, now)[0]) && troubles({ last: { next: now }, cb: { err: "no_key", errAt: now } }, null, seen, now)[0].wait && /refuses the key/.test(troubles({ last: { next: now }, cb: { err: "http_403", errAt: now } }, null, { cb: { pieces: 0 }, sr: { pieces: 2, looks: 0 } }, now)[0]) && /twelve hours/.test(troubles(okState, { okAt: now - 13 * HOUR, log: [[now]], err: "rate_limit" }, seen, now)[0]) && !troubles(okState, { okAt: now, log: [[now]] }, seen, now, { okAt: now - HOUR }).length && /ESPN.*three hours/.test(troubles(okState, null, seen, now, { okAt: now - 4 * HOUR, err: "http_500" })[0]), "what counts as a fault");
-  eq(gaps(null, { cb: [T0, T0 + 5 * MIN, T0 + 65 * MIN] }).days, { "2026-12-26": { cb: 60 } }, "the longest silence of a day"); /* LOCKED #23 */ { const all = Array.from({ length: 19 }, (_, i) => L.dayOf(T0 + (i - 3) * 864e5)), at = (h) => Date.parse(L.dayOf(T0) + "T00:30:00Z") + h * HOUR; eq([scoreDays(at(1), all).length, scoreDays(at(6), all).length, scoreDays(at(0), all).length, scoreDays(at(1), []).length], [3, 11, 19, 19], "which game days are read: near ones hourly, the week every six hours, two weeks daily, a missing day at once"); eq(scoreDays(at(1), all.slice(0, 18)).pop(), all[18], "the newest day without a file"); } }
+  eq(gaps(null, { cb: [T0, T0 + 5 * MIN, T0 + 65 * MIN] }).days, { "2026-12-26": { cb: 60 } }, "the longest silence of a day");  { const all = Array.from({ length: 19 }, (_, i) => L.dayOf(T0 + (i - 3) * 864e5)), at = (h) => Date.parse(L.dayOf(T0) + "T00:30:00Z") + h * HOUR; eq([scoreDays(at(1), all).length, scoreDays(at(6), all).length, scoreDays(at(0), all).length, scoreDays(at(1), []).length], [3, 11, 19, 19], "which game days are read: near ones hourly, the week every six hours, two weeks daily, a missing day at once"); eq(scoreDays(at(1), all.slice(0, 18)).pop(), all[18], "the newest day without a file"); } }
 
 /* 7. the server */
 { const b = bucket(), jobs = [], ctx = { waitUntil: (p) => jobs.push(p) }, urls = []; globalThis.fetch = async (u) => { urls.push(String(u)); return { ok: true, status: 200, arrayBuffer: async () => new TextEncoder().encode(JSON.stringify(es())).buffer, text: async () => (String(u).includes("cloudbet") ? JSON.stringify(cb([cbGame(77, "A", "B")])) : JSON.stringify(sb(sbGame(1, "A", "B")))), json: async () => ({}) }; };

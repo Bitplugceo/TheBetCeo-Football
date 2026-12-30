@@ -23,13 +23,13 @@ const rt = extra.rate && extra.rate(g); if (rt) { o.rt = rt.slice(0, 2).map(r4);
 }
 /* the expected goals of a game by our ratings: ids gives ESPN's team number for Sportradar's. A team ESPN does not know is rated from its season (S, Sportradar's own numbers).
    Third number 1: too little is known of one of them, so it is little more than the league's average.
-   LOCKED NOTE #24: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+   LOCKED NOTE #3: chosen by the owner, see LOCKED-NOTES.md. */
 export const rater = (R, ids, S) => (g) => { const h = R && ids && ids[g.hi], a = R && ids && ids[g.ai], x = h && a && h !== a ? expect(R, h, a, null) : null; if (x) return x; if (!S || !(g.hi > 0) || !(g.ai > 0) || g.hi === g.ai) return S ? guess(S, g) : null; const li = Number(g.li), y = expect(S, Number(g.hi), Number(g.ai), li); return y || guess(S, g); };
 const guess = (S, g) => { const L = S.leagues.get(Number(g.li)) || [1.25, 1.2], t = (k) => S.teams.get(Number(k)) || [1, 1], h = t(g.hi), a = t(g.ai); return [L[0] * L[1] * h[0] * a[1], L[0] * a[0] * h[1], 1]; };
 /* first and last SportyBet draw price of the day, so the page can show that it moved */
 const moved = (g) => { const l = ((g.sb && g.sb.w) || []).filter((x) => x[2] > 1000); return l.length > 1 && l[0][2] !== l[l.length - 1][2] ? l[0][2] : null; };
 /* a game that only Cloudbet lists has no country, just a key like soccer-wales-cymru-championship-north: the country is read from it, with the names the other games use.
-   LOCKED NOTE #32: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+ */
 const slug = (x) => String(x || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9 -]/g, "").trim().replace(/[ -]+/g, "-");
 export function lands(days) { const m = new Map([["international", "International"]]); for (const games of days.values()) for (const g of Object.values(games)) if (g.c && !m.has(slug(g.c))) m.set(slug(g.c), g.c); return [...m].sort((a, b) => b[0].length - a[0].length); }
 export function landOf(g, L) {
@@ -64,14 +64,13 @@ export function record(row, id, g, now, ctx) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
     if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), mk: Object.fromEntries(p.list.map((m) => [m.market, { pick: m.pick, p: r4(m.chance), x: r4(m.price), e: r4(m.edge), why: m.why && m.why[0] }])), few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null, fo: s.fo || null, ve: s.ve || null, me: s.me || null, fn: s.fn || null };
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
-    /* LOCKED NOTE #11: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m])) && !g.void;
     if (need()) for (const m of [...new Set(looks(g.sb).concat(Math.floor(at / MIN)))]) { const when = m * MIN; if (when < now - 130 * MIN || when > at) continue; const snap = snapshot(id, g, when, ctx), q = F.predict(snap, ctx.settings, ctx.trust, when); if (!q.ok) continue;
       for (const mk of q.list) if (!o[mk.market] && mk.rule) o[mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: mk.play, f: F.VERSION, sv: ctx.settings.v, why: mk.why && mk.why[0] }, small(q, mk));
       if (ctx.candidate) { const bq = F.predict(snap, ctx.candidate, ctx.trust, when); if (bq.ok) for (const mk of bq.list) if (!o["b" + mk.market] && mk.rule) o["b" + mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: 0, brain: 1 }, small(bq, mk)); } }
     if (started) { o.end = 1; const last = closing(g, ctx); if (last) o.last = last; }
   }
-  /* LOCKED NOTE #1: the score after ninety minutes only (tools/ninety.mjs) */
+  /* the score after ninety minutes only (tools/ninety.mjs) */
   if (g.void) { o.r = "void"; } else if (g.r && g.r.ft) o.r = g.r.ft.slice(0, 2); else if (o.r) delete o.r; return o;
 }
 /* the last fair price before the start: the fair chance of every five-market pick, and whose it was. Only a price of the last two hours counts.

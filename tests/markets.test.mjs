@@ -1,4 +1,3 @@
-/* LOCKED NOTE #284 (LOCKED #284): fixed for good, see LOCKED-NOTES.md. */
 /* Five markets, input rules, Auto Parlay. Run: node tests/markets.test.mjs */
 import F from "../shared/fb-formula.js";
 import * as R from "../tools/ratings-core.mjs";

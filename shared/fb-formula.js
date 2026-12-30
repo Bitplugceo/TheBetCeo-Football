@@ -7,12 +7,10 @@
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
   var VERSION = "", MIN = 6e4, HOUR = 36e5;
-  /* LOCKED NOTE #286: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   var RULE = { value: 1.02, top: 1.25, hours: 24, fresh: 240, }, GRADES = [["A", 0.06], ["B", 0.04], ["C", 0.02]];
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, table strength, ratings mix, draw-probability calibration, and form/venue/H2H weight (0 until proven) */
   var SETTINGS = { v: 1, rho: -0.06, table: 1, mix: 0, draw: 0, form: 0 };
-  /* LOCKED NOTE #285: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* a corrupt setting never arms a pick: non-finite falls back, every number clamped to its sane range */
   function cleanSettings(s) { var o = Object.assign({}, SETTINGS, s), num = function (k, a, b) { o[k] = typeof o[k] === "number" && isFinite(o[k]) ? clamp(o[k], a, b) : SETTINGS[k]; }; num("rho", -0.12, 0); num("table", 0, 1.5); num("mix", 0, 0.3); num("draw", -0.06, 0.06); num("form", 0, 0.2); o.v = typeof o.v === "number" && isFinite(o.v) ? o.v : 1; return o; }
   var SOURCE = { es: "ESPN (DraftKings)", cb: "Cloudbet", rt: "our team ratings", sb: "SportyBet's own price" };
@@ -78,7 +76,6 @@
     if (fnFew) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
     if (!fnOk) return ["form_unknown", "form games not known yet: NO PLAY, never padded; Auto Parlay shadow only"];
     if (!isFinite(g.sb.at) || g.sb.at > at + MIN || at - g.sb.at > RULE.fresh * MIN) return ["old", "SportyBet's price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
-    /* LOCKED NOTE #10: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!x || !x.solid || !x.full || !isFinite(g.fair && g.fair.at) || g.fair.at > at + MIN) return ["no_fair", "no second bookmaker shows a price, so there is nothing to hold SportyBet's price against"];
     if (Math.abs(g.fair.at - g.sb.at) > RULE.fresh * MIN) return ["apart", "the two prices are more than an hour apart"];
     if (g.t - at > RULE.hours * HOUR) return ["early", "more than " + RULE.hours + " hours to the start: picks are made on the last day"];
@@ -98,7 +95,6 @@
     o.why = stop || rule(name, chance, price, edge);
     if (o.why) { /* Auto Parlay like basketball: strongest priced prediction is a SHADOW leg with a grade, even when stale/apart/early/no-fair/value stops PLAY. Never invented: price required, kind/few/started/too-good excluded. */
       var blocked = ["started", "kind", "few_form", "no_price", "no_price_market", "too_good", "no_data"];
-      /* LOCKED NOTE #287: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (price > 1 && price <= 20 && chance >= 0.55 && (edge == null || edge + 1 <= RULE.top) && isFinite(g.sb && g.sb.at) && g.sb.at <= at + MIN && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || "C"; o.ap = true; }
       return o; }
     o.rule = true; o.grade = grade(edge, chance); o.ap = true;
@@ -106,7 +102,6 @@
     else if (T.state !== "open") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 300) + " settled picks)"]; else o.play = true;
     return o;
   }
-  /* LOCKED NOTE #284: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   var MARKETS = ["ou", "btts", "dc", "ah", "tt"];
   /* Form, venue and H2H move the goal numbers only when the learner has proven a form weight (settings.form, 0 live until then):
      recent games count more, H2H by its stored weight (older than three years less). Bounded, so it can never shout. */
@@ -164,7 +159,6 @@
     return h.toString(36);
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
-  /* LOCKED NOTE #47: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   VERSION = plus("fb-2.0", [RULE, GRADES, SETTINGS, TABLE, clamp, cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, formGoals, predict, settle], "five-markets");
   return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle };
 });

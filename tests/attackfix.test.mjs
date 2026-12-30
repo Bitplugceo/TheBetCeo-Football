@@ -1,4 +1,3 @@
-/* LOCKED NOTE #285 (LOCKED #285): fixed for good, see LOCKED-NOTES.md. */
 /* Attack fixes: five markets, inputs, Auto Parlay. Run: node tests/attackfix.test.mjs */
 import fs from "fs";
 import F from "../shared/fb-formula.js";

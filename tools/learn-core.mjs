@@ -18,7 +18,6 @@ const compare = (rows, a, b) => { const d = rows.map((x) => { const u = loss(x, 
 /* rows: settled games with a fair price and a goal line, oldest first. state = { settings, at, seen, log } */
 export function learn(rows, state, now) {
   const st = Object.assign({ settings: F.SETTINGS, seen: 0, log: [] }, state), cur = F.cleanSettings(st.settings), use = rows.filter((x) => Array.isArray(x.r) && (x.k === "es" || x.k === "cb") && x.fw && x.ft && x.ft[0] % 1 === 0.5), out = { v: 1, at: now, settings: cur, seen: st.seen, games: use.length, need: LEARN.min, log: st.log.slice(0, 60), tried: [] };
-  /* LOCKED NOTE #276: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* Brain shadow: a frozen candidate changes no live pick. Only games after the freeze judge it. */
   if (st.candidate && st.candidate.settings && (st.candidate.baseV||1)===(cur.v||1) && Number.isFinite(st.candidate.frozenAt) && st.candidate.frozenAt > 0 && st.candidate.frozenAt <= now) { const c = st.candidate, next = F.cleanSettings(Object.assign({}, cur, { [c.k]: c.to })), fwd = use.filter((x) => x.t > c.frozenAt), half = fwd.length >> 1;
     out.candidate = c; out.brain = { state: "TESTING", k: c.k, from: c.from, to: c.to, frozenAt: c.frozenAt, games: fwd.length, need: 400 };
@@ -33,7 +32,6 @@ export function learn(rows, state, now) {
   for (const [k, l] of Object.entries(LEARN.steps)) for (const v of l) { if (v === cur[k]) continue; if (k === "mix" && (old.filter((x) => x.z2).length < old.length * 0.5 || test.filter((x) => x.z2).length < test.length * 0.5)) continue; if (k === "form" && (old.filter((x) => x.fo).length < old.length * 0.5 || test.filter((x) => x.fo).length < test.length * 0.5)) continue; const next = Object.assign({}, cur, { [k]: v }); found.push(Object.assign({ k, to: v, next }, compare(old, cur, next))); }
   if (cur.mix) found.push(Object.assign({ k: "mix", to: 0, next: Object.assign({}, cur, { mix: 0 }) }, compare(old, cur, Object.assign({}, cur, { mix: 0 }))));
   found.sort((a, b) => b.gain - a.gain); out.tried = found.slice(0, 8).map((x) => ({ k: x.k, to: x.to, gain: x.gain, err: x.err })); const best = found[0]; if (!best || !(best.gain > 0)) { out.say = "nothing is better than what is used now"; return out; }
-  /* LOCKED NOTE #15: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const all = compare(test, cur, best.next), a = compare(test.slice(0, half), cur, best.next), b = compare(test.slice(half), cur, best.next), yes = a.gain > 0 && b.gain > 0 && all.gain > 2 * all.err; out.test = { k: best.k, to: best.to, all, a, b, yes };
   if (yes) { out.candidate = { settings: best.next, k: best.k, from: cur[best.k], to: best.to, frozenAt: now, baseV: cur.v || 1, holdout: all }; out.brain = { state: "TESTING", k: best.k, from: cur[best.k], to: best.to, frozenAt: now, games: 0, need: 400 }; out.say = "brain shadow frozen: " + best.k + " " + cur[best.k] + " to " + best.to + " tests beside the live engine and changes no pick you see"; } else out.say = "the best idea (" + best.k + " " + best.to + ") did not hold on the newer games, so nothing was changed"; return out;
 }

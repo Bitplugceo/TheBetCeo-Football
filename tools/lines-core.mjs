@@ -58,7 +58,6 @@ export function packSporty(body, page, at) {
 }
 
 /* Cloudbet's answer. Only the ninety minutes ("period=ft") count */
-/* LOCKED NOTE #267: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const FT = (box) => { const subs = (box && box.submarkets) || {}, k = Object.keys(subs).find((x) => x === "period=ft" || x === "") ?? null; return k === null ? null : (subs[k] && Array.isArray(subs[k].selections) ? subs[k].selections : []).filter((s) => s && typeof s === "object"); /* one bad row never takes the list with it */ };
 export function packCloudbet(answer, at) {
   const g = [], odd = {}, P = (s) => (s ? price(s.price, s.status === "SELECTION_ENABLED" && (!s.side || s.side === "BACK")) : 0), C = (s) => chance(s && s.probability);
@@ -120,7 +119,6 @@ export const mkList = (b) => !b || !b.mk || !b.mk.length ? [] : (Array.isArray(b
 const turnBook = (b) => Object.assign({}, b, { w: (b.w || []).map((x) => [x[0], ...flipW(x.slice(1))]), mk: mkList(b).map((x) => [x[0], flipMk(x[1])]), rev: 1 });
 
 /* a new number for the same game: the later record goes on where the earlier one ended */
-/* LOCKED NOTE #265: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const goOn = (a, b) => Object.assign({}, a, b, { rev: b.rev, first: a.first || b.first, last: b.last || a.last, n: (a.n || 0) + (b.n || 0), s: a.s.concat(b.s[0] - a.s.reduce((x, y) => x + y, 0), b.s.slice(1)), w: (a.w || []).concat(b.w || []), o: (a.o || []).concat(b.o || []), t: a.t || b.t ? (a.t || []).concat(b.t || []) : undefined, ol: b.ol || a.ol, mk: mkList(a).concat(mkList(b)).sort((x, y) => x[0] - y[0]) });
 
 /* bookmakers that do not know Sportradar's number: their games are joined by name, and wait under cb123 or es123 */
@@ -145,18 +143,15 @@ export function foldPiece(st, piece) {
   /* a piece that is older than what the game holds, or read a second time, changes nothing: not its name, not its day */
   const old = (id, src) => { const day = st.at.get(id), g = day && st.days.get(day)[id]; return !!(g && g[src] && piece.at <= (g[src].seen || 0)); };
   let used = 0;
-  /* LOCKED NOTE #261: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   for (const g of piece.g || []) { if (!g || !(g.t > 0)) continue;
     if (piece.src === "sr") {
       const x = gameAt(st, String(g.i), g.t); x.t = g.t;
       if (g.h[0] && g.a[0]) { const swapped = x.h && x.a && x.h === g.a[0] && x.a === g.h[0]; x.hn = g.h; x.an = g.a; x.h = g.h[0]; x.a = g.a[0];
         if (swapped) for (const k of ["sb", "cb", "es"]) if (x[k]) { const b = turnBook(x[k]); b.rev = x[k].rev ? undefined : 1; if (!b.rev) delete b.rev; x[k] = b; } }
       if (!x.l) x.l = g.l; if (!x.c) x.c = g.c; if (x.li == null) x.li = g.li; if (g.hi != null && g.ai != null) { x.hi = g.hi; x.ai = g.ai; } for (const k of ["si", "w"]) if (g[k] != null) x[k] = g[k];
-      /* LOCKED NOTE #268: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (g.n.void) { x.void = g.n.void; delete x.r; delete x.st; } else if (g.n.ft) { x.r = Object.assign({ s: g.s }, g.n, { at: piece.at }); delete x.st; delete x.void; } else { if (g.t > piece.at) { delete x.void; delete x.r; } /* planned again for later: it is no longer called off or over */ if (!x.r && !x.void) x.st = [g.s, piece.at]; } used++; continue;
     }
     if (!(g.t > piece.at)) continue;
-    /* LOCKED NOTE #260: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (piece.src === "sb") { if (old(String(g.i), "sb")) continue; const x = gameAt(st, String(g.i), g.t); x.t = g.t; for (const k of ["h", "a", "hi", "ai", "l", "li", "c"]) if (g[k] != null && g[k] !== "") x[k] = g[k]; if (addLook(x.sb || (x.sb = {}), piece.at, g.m)) used++; }
     else if (NAMED.includes(piece.src)) {
       const K = piece.src, own = K + g.i, id = st.alias.get(own) || own; if (old(id, K)) continue; const x = id === own ? gameAt(st, own, g.t) : gameAt(st, id, st.days.get(st.at.get(id))[id].t), b = x[K] || (x[K] = { id: g.i });
@@ -186,7 +181,6 @@ export const open = (w) => !!(w && w[1] && w[2] && w[3]), priced = (b) => !!b &&
 /* how much of a finished day is really covered. both: SportyBet's price and a fair one, ESPN's or Cloudbet's */
 export function coverage(games, now) {
   const over = Object.values(games).filter((g) => g.t < now - 4 * HOUR), all = over.filter((g) => g.sb || g.cb || g.es), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null), mid = (l) => (l.length ? Math.round(l.sort((x, y) => x - y)[l.length >> 1]) : null);
-  /* LOCKED NOTE #266: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const book = (k) => { const b = all.filter((g) => g[k]); return { games: b.length, first: pct(b.filter((g) => g[k].first && g.t - g[k].first >= OPEN_BEFORE_MS).length, b.length), last: pct(b.filter((g) => g[k].last && g.t >= g[k].last && g.t - g[k].last <= CLOSE_WITHIN_MS).length, b.length), lastMin: mid(b.filter((g) => g[k].last).map((g) => (g.t - g[k].last) / MIN)) }; };
   return { games: all.length, of: over.length, both: all.filter((g) => priced(g.sb) && (priced(g.es) || priced(g.cb))).length, sb: book("sb"), cb: book("cb"), es: book("es"), score: pct(over.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, over.length) /* of every finished game, with prices or not */, extra: all.filter((g) => g.r && g.r.extra).length };
 }

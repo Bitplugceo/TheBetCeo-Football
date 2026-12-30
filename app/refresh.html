@@ -1,6 +1,6 @@
 <script>
 /* REFRESH-ON-OPEN START */
-/* LOCKED NOTE #28: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* LOCKED NOTE #6: chosen by the owner, see LOCKED-NOTES.md. */
 /* Design: opening the home-screen app, or coming back to it after a minute
    away, asks for the newest copy by itself. The page reloads once only when
    a new version really arrived, never while typing, and the unlock and
@@ -9,7 +9,6 @@
   var HIDDEN_MS = 60000, RELOAD_GUARD_MS = 120000, CHECK_GAP_MS = 30000;
   var standalone = false;
   try { standalone = !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true; } catch (_e) {}
-  /* LOCKED NOTE #33: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   /* Design: the page never loads itself again under the owner's hands: not while a run or a save is busy, not while typing, and not within ten
      minutes after a tap or a choice (the chosen league and match would be gone). Then a small button offers the new version. */
   var TOUCH_MS = 600000, touchedAt = 0;
@@ -54,7 +53,6 @@
     return new Promise(function (resolve) {
       var sw = window.navigator && window.navigator.serviceWorker;
       if (!sw) return resolve(null);
-      /* LOCKED NOTE #298: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var done = false, on = null;
       var finish = function (v) { if (done) return; done = true; try { if (on) sw.removeEventListener("message", on); } catch (_e) {} resolve(v); };
       setTimeout(function () { finish(null); }, 12000);

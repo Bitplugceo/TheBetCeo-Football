@@ -5,9 +5,7 @@
 import F from "../shared/fb-formula.js"; import { mkList } from "./lines-core.mjs"; export const { RULE, fair } = F;
 const looks = (b) => { let t = 0; return (b.s || []).map((d) => (t += d)); }, at = (list, min) => { let x = null; for (const v of list || []) { if (v[0] > min) break; x = v; } return x; };
 /* the fair price's look that belongs to a SportyBet look: the newest one that is not older than an hour, or one at most five minutes later */
-/* LOCKED NOTE #5: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const beside = (own, min) => { let x = null; for (const m of own) { if (m > min + 5) break; if (m >= min - RULE.fresh) x = m; } return x; };
-/* LOCKED NOTE #8: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 export const FAIR = ["es", "cb"];
 export const margin = (prices) => (prices.every((x) => x > 1000) ? prices.reduce((a, x) => a + 1000 / x, 0) - 1 : null);
 const ownLooks = (g) => Object.fromEntries(FAIR.filter((k) => g[k]).map((k) => [k, looks(g[k])]));

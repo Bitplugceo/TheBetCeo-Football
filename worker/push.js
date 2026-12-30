@@ -14,7 +14,6 @@ async function pushLoad(env) {
   if (!b) return def;
   const o = await b.get(PUSH_STATE_KEY); if (!o) return def;
   const text = await o.text(); let j = null; try { j = JSON.parse(text); } catch (_e) {}
-  /* LOCKED NOTE #40: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const whole = !!j && typeof j === "object" && !Array.isArray(j) && (j.subs === undefined || Array.isArray(j.subs)); Object.assign(def, whole ? j : j && typeof j === "object" && !Array.isArray(j) ? Object.assign({}, j, { subs: [] }) : {});
   /* only what can be used is taken; the rest is kept aside like a file that can not be read */
   def.subs = def.subs.filter((s) => s && typeof s === "object" && typeof s.endpoint === "string" && pushKeysOk(s)); if (!Array.isArray(def.log)) def.log = [];
@@ -33,13 +32,11 @@ async function pushChange(env, change) {
   throw new Error("push_state_busy");
 }
 /* the two halves of the stored key belong together, or it can sign nothing a phone accepts */
-/* LOCKED NOTE #301: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 function pushKeysOk(s) { try { const p = pushUnb64u(s.keys.p256dh); return p.length === 65 && p[0] === 4 && pushUnb64u(s.keys.auth).length === 16; } catch (_e) { return false; } }
 async function pushKeysUsable(s) { if (!pushKeysOk(s)) return false; try { await crypto.subtle.importKey("raw", pushUnb64u(s.keys.p256dh), { name: "ECDH", namedCurve: "P-256" }, false, []); return true; } catch (_e) { return false; } }
 function pushPairOk(v) {
   try { if (!v || typeof v.pub !== "string" || !v.jwk || typeof v.jwk.d !== "string" || !v.jwk.d) return false; const p = pushUnb64u(v.pub); return p.length === 65 && p[0] === 4 && pushB64u(p.slice(1, 33)) === String(v.jwk.x) && pushB64u(p.slice(33)) === String(v.jwk.y); } catch (_e) { return false; }
 }
-/* LOCKED NOTE #299: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 async function pushPairWorks(v) {
   if (!pushPairOk(v)) return false;
   try {
@@ -50,7 +47,6 @@ async function pushPairWorks(v) {
 }
 async function pushVapid(env, st) {
   const broken = await pushPairWorks(st.vapid) ? null : JSON.stringify(st.vapid || null); if (broken) st = Object.assign(st, { vapid: null });
-  /* LOCKED NOTE #144: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!pushPairOk(st.vapid)) {
     const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
     const made = { pub: pushB64u(await crypto.subtle.exportKey("raw", kp.publicKey)), jwk: await crypto.subtle.exportKey("jwk", kp.privateKey), at: Date.now() };
@@ -98,7 +94,6 @@ async function pushSendAll(env, st, cfg, msg, settled) {
     let code = 0; try { code = await pushSendOne(s, msg, vapid, cfg.subject); } catch (e) { code = await pushKeysUsable(s) ? -1 : -2; }
     res.push(code); codes.set(s.endpoint, code);
   }
-  /* LOCKED NOTE #130: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (!res.length) return { sent: 0, subs: subs.length }; /* every phone has this kind switched off: nothing was sent, so nothing is written down */
   const gone = (s) => codes.get(s.endpoint) === 404 || codes.get(s.endpoint) === 410 || codes.get(s.endpoint) === -2;
   try { await pushChange(env, (x) => {
@@ -147,14 +142,10 @@ async function pushRoute(request, url, env, cfg) {
   if (request.method !== "POST") return out({ ok: false, error: "method_not_allowed" }, 405);
   if (op === "subscribe") {
     const s = body && body.sub; let host = "";
-    /* LOCKED NOTE #159: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     try { const u = new URL(String(s && s.endpoint || "")); host = u.protocol === "https:" && !u.port && !u.username && !u.password && !u.hash ? u.hostname : ""; /* no other door, name or mark in it */ } catch (_e) { host = ""; }
-    /* LOCKED NOTE #91: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (!PUSH_HOSTS.test(host)) return out({ ok: false, error: "endpoint_not_a_push_service" }, 400); if (String(s.endpoint).length > 4000) return out({ ok: false, error: "endpoint_too_long" }, 400); /* a cut address could never be reached and never be taken off */
-    /* LOCKED NOTE #126: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     const keys = s.keys || {}; let pk = null, au = null; try { pk = pushUnb64u(keys.p256dh); au = pushUnb64u(keys.auth); if (pk.length !== 65 || au.length !== 16) throw 0; await crypto.subtle.importKey("raw", pk, { name: "ECDH", namedCurve: "P-256" }, false, []); /* a key that is none could never be written to */ } catch (_e) { return out({ ok: false, error: "bad_keys" }, 400); }
     const rec = { endpoint: String(s.endpoint), keys: { p256dh: pushB64u(pk), auth: pushB64u(au) }, at: Date.now(), off: body.settled === false };
-    /* LOCKED NOTE #300: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     let full = false; await pushVapid(env, st); st = await pushChange(env, (x) => { const others = (x.subs || []).filter((s) => s.endpoint !== rec.endpoint); full = others.length >= PUSH_MAX_SUBS; if (!full) x.subs = [rec].concat(others); });
     if (full) return out({ ok: false, error: "subscriptions_full", max: PUSH_MAX_SUBS }, 409);
     return out({ ok: true, subs: st.subs.length });
@@ -168,7 +159,6 @@ function pushItemOf(p, status, actual) {
   p = p || {}; const side = String(p.side || "").toLowerCase(), line = p.line == null || p.line === "" ? NaN : Number(p.line);
   const pk = String(p.displayPick || p.pick || ((side ? side.charAt(0).toUpperCase() + side.slice(1) : "") + (Number.isFinite(line) ? " " + line : ""))).slice(0, 60);
   const a = p.homeTeam || p.home || p.playerA || "", b = p.awayTeam || p.away || p.playerB || "";
-  /* LOCKED NOTE #168: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   return { st: status, pk: pk, mt: (a && b ? a + " vs " + b : "").slice(0, 120), sc: (actual !== null && actual !== undefined && actual !== "" ? "actual " + actual : "").slice(0, 60) };
 }
 

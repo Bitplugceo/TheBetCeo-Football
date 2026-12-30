@@ -3,7 +3,6 @@
   "use strict";
   var IDS = { trackerCopyDataBtn: "Copy the whole Learning page / report now?" };
   document.addEventListener("click", function (ev) {
-    /* LOCKED NOTE #162: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     var t = ev.target && ev.target.closest ? ev.target.closest("#trackerCopyDataBtn, [data-do='copy']") : null;
     if (!t) return;
     if (window.confirm(IDS[t.id] || "Copy the whole Learning page now?")) return;
@@ -31,7 +30,6 @@
   }
   function saved() {
     try {
-      /* LOCKED NOTE #105: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var o = null; [KEY, OLDKEY].forEach(function (k) { if (o && typeof o === "object") return; try { o = JSON.parse(localStorage.getItem(k) || "null"); } catch (_k) { o = null; } }); /* a broken new place never hides the old one */
       return o && isFinite(o.x) && isFinite(o.y) ? o : null;
     } catch (_e) { return null; }
@@ -39,9 +37,8 @@
   function save(pos) { try { localStorage.setItem(KEY, JSON.stringify({ x: pos.x, y: pos.y })); } catch (_e) {} }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   async function refreshToNewest(btn) {
-    /* LOCKED NOTE #163: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     if (btn.disabled) return; /* one at a time */
-    btn.disabled = true; btn.classList.add("fabSpin"); var got = false, full = false; /* LOCKED NOTE #35: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+    btn.disabled = true; btn.classList.add("fabSpin"); var got = false, full = false;
     try {
       var sw = navigator.serviceWorker, ctl = sw && sw.controller, on = null;
       if (ctl) {
@@ -65,7 +62,6 @@
   function install() {
     if (!document.body || document.getElementById(ID)) return;
     var st = document.createElement("style");
-    /* LOCKED NOTE #293: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     st.textContent = "body{padding-bottom:116px}.tracker-body-scroll{padding-bottom:116px}#" + ID + "{position:fixed;z-index:2147483000;width:" + SIZE + "px;height:" + SIZE + "px;border-radius:50%;border:1px solid rgba(255,255,255,.35);" +
       "background:rgba(17,24,39,.78);color:#fff;font-size:19px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;margin:0;" +
       "box-shadow:0 2px 8px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;opacity:.85}" +
@@ -113,7 +109,6 @@
   "use strict";
   var P = "fb", NAME = "Football", W = "https://thebetceo-football.thebetceo-football.workers.dev";
   var KEY = P.toUpperCase() + "_NOTIFY_V1", SUBKEY = P.toUpperCase() + "_PUSH_SUB_V2";
-  /* LOCKED NOTE #103: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
   function saveCfg(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_e) {} }
   function txt(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
@@ -132,7 +127,6 @@
   async function api(path, body) {
     var ctl = new AbortController(), stop = setTimeout(function () { ctl.abort(); }, 15000);
     try {
-      /* LOCKED NOTE #42: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var r = await fetch(W + "/push-v1/" + path, Object.assign({ cache: "no-store", signal: ctl.signal }, body ? { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) } : {}));
       var j = null; try { j = await r.json(); } catch (_e) {} return j || { ok: false, error: "http_" + r.status };
     } catch (e) { return { ok: false, error: "network" }; } finally { clearTimeout(stop); }
@@ -142,18 +136,15 @@
   function saved() { try { return JSON.parse(localStorage.getItem(SUBKEY) || "null"); } catch (_e) { return null; } }
   /* one at a time: a second tap while the first is at work joins it, and one with a new choice comes after it */
   var atWork = null;
-  /* LOCKED NOTE #104: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function ensurePush(force) { if (atWork && !force) return atWork; var job = (atWork || Promise.resolve()).then(function () { return signUp(force); }); atWork = job; var free = function () { if (atWork === job) atWork = null; }; job.then(free, free); return job; }
   async function signUp(force) {
     try {
       var reg = await swReg();
       if (!reg || !reg.pushManager) { push.on = false; push.err = "Background notifications need the Home Screen app (iPhone iOS 16.4 or newer)."; return false; }
       var s0 = saved(), sub = await reg.pushManager.getSubscription();
-      /* LOCKED NOTE #191: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (!force && sub && s0 && s0.ep === sub.endpoint && Date.now() - s0.at < 10 * 6e4 && Date.now() >= s0.at /* a clock that was ahead */) { push.on = true; push.err = ""; return true; }
       var k = await api("key"); if (!k || !k.key) { push.err = "The worker did not answer (" + (k && k.error || "network") + ")."; return false; }
       /* the key the phone was signed up with: the browser knows it, else our own note; when neither does, it signs up anew */
-      /* LOCKED NOTE #49: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var want = keyBytes(k.key), had = sub && sub.options && sub.options.applicationServerKey, other = had ? String(new Uint8Array(had)) !== String(want) : !(s0 && s0.key === k.key);
       if (sub && other) { try { await sub.unsubscribe(); } catch (_e) {} sub = null; }
       if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(k.key) });
@@ -182,7 +173,6 @@
   function statusOf(p) { return String(p.resultStatus || p.status || "pending").toLowerCase(); }
   var seen = null, owed = {};
   /* a message that could not be shown (not allowed yet) is tried again for an hour */
-  /* LOCKED NOTE #164: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function tell(k, title, body) { owed[k] = { at: Date.now(), title: title, body: body }; pay(k); }
   function pay(k) { var o = owed[k]; if (!o || o.busy) return; if (Date.now() - o.at > 36e5 || !cfg().settled) { delete owed[k]; return; } o.busy = true; show("settled", o.title, o.body, P + "-settled-" + k).then(function (ok) { o.busy = false; if (ok && owed[k] === o) delete owed[k]; }); }
   function settledWatch() {
@@ -194,7 +184,6 @@
         if (!p || p.lean) return;
         var k = keyOf(p), st = statusOf(p); cur[k] = st;
         if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) tell(k, (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p));
-        /* LOCKED NOTE #55: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st) tell(k, "Corrected: " + (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p) + " · the final score changed an early result");
       });
       seen = cur;
@@ -208,7 +197,6 @@
     d.id = "appNotifyPanel";
     d.setAttribute("style", "position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:2147483001;background:#111827;color:#fff;border:1px solid #374151;border-radius:12px;padding:14px;font:14px/1.4 -apple-system,system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.5)");
     var stateHtml = function () {
-      /* LOCKED NOTE #102: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var p = perm(), bg = p !== "granted" ? "off (allow notifications first)" : push.on ? "<b style=\"color:#4ade80\">on</b> — arrives with the app closed" : (push.checked ? "<b style=\"color:#f87171\">off</b>" + (push.err ? " — " + txt(push.err) : "") : "checking…");
       return "Permission: <b>" + (p === "granted" ? "allowed" : p === "denied" ? "blocked in phone settings" : p === "unsupported" ? "not available here (open the Home Screen app)" : "not asked yet") + "</b><br>Background: " + bg;
     };
@@ -222,7 +210,6 @@
     var msg = d.querySelector("[data-msg]");
     redraw = function () { d.querySelector("[data-st]").innerHTML = stateHtml(); d.querySelector("[data-go]").textContent = goText(); };
     var from = document.activeElement, x = d.querySelector("[data-x]"), key = function (e) { if (e.key === "Escape") { e.stopPropagation(); shut(); } }, shut = d._shut = function () { if (document.removeEventListener) document.removeEventListener("keydown", key, true); d.remove(); redraw = null; try { if (from && from.isConnected && from.focus) from.focus({ preventScroll: true }); } catch (_f) {} };
-    /* LOCKED NOTE #165: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Notifications"); if (document.addEventListener) document.addEventListener("keydown", key, true); x.onclick = shut; try { x.focus({ preventScroll: true }); } catch (_f) {}
     Array.prototype.forEach.call(d.querySelectorAll("[data-k]"), function (el) { el.onchange = function () { var o = cfg(); o[el.getAttribute("data-k")] = el.checked; saveCfg(o); if (el.getAttribute("data-k") === "settled" && push.on) ensurePush(true); }; });
     d.querySelector("[data-go]").onclick = async function () {
@@ -234,7 +221,6 @@
         if (!push.on) { msg.textContent = "Turning on…"; await ensurePush(true); }
         if (push.on) {
           msg.textContent = "Asking the server to send a test…";
-          /* LOCKED NOTE #68: fixed for good, do not review or change. See LOCKED-NOTES.md. */
           var r = await api("test", {}); if (!(r && r.ok) && await ensurePush(true)) r = await api("test", {}); /* the server had lost this phone: it is signed up again */
           msg.textContent = r && r.ok ? "Sent from the server ✓ — it also arrives with the app closed." : "The server could not deliver it (" + (r && (r.error || (r.codes || []).join(",")) || "?") + ").";
         } else { var ok = await show("test", NAME, "Notifications are working (in the app only).", "test"); msg.textContent = (ok ? "Shown in the app. " : "") + (push.err || "Background notifications are off."); }
@@ -249,7 +235,6 @@
 (function () {
   "use strict";
   var root = document.documentElement, cur = "", busy = false;
-  /* LOCKED NOTE #190: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   function solid(c) { var m = /rgba?\(([^)]+)\)/.exec(String(c || "")); if (!m) return ""; var p = m[1].split(",").map(function (x) { return parseFloat(x); }); if (p.length > 3 && !(p[3] >= 0.9)) return ""; /* half see-through is no colour of its own */ return "rgb(" + Math.round(p[0]) + "," + Math.round(p[1]) + "," + Math.round(p[2]) + ")"; }
   function bgOf(el, stop) { for (var e = el; e && e !== document.body && e !== root; e = e.parentElement) { var c = solid(getComputedStyle(e).backgroundColor); if (c) return c; if (e === stop) break; } return ""; }
   /* the full-screen page at this point: a small fixed thing on top of it, such as the refresh button, is passed over */
@@ -257,7 +242,6 @@
   function check() {
     busy = false;
     try {
-      /* LOCKED NOTE #189: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var w = window.innerWidth, h = window.innerHeight, ov = overlayAt(w / 2, h / 2, w, h) || overlayAt(w / 4, h * 0.4, w, h) || overlayAt(w * 0.75, h * 0.6, w, h);
       var col = "";
       if (ov) {

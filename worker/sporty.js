@@ -5,14 +5,14 @@
    between. Only the timer comes here, and the state is written before the request, so a run that is cut off never asks twice. When SportyBet says it is too much,
    nothing is asked for 10 minutes, then 20, up to 4 hours. The list has about eight pages, ordered by league and not by time. Every page is read in turn (the owner's order of 29 Dec 2026: all matches, complete): still one request every thirty minutes, never more often. The page with the most games starting soon goes first (sb/plan.json, written every hour by tools/lines-job.mjs), a page never read goes before all, and no page waits longer than two hours before it is due again in the turn. */
 import { linesPage } from "./lines.js";
-/* LOCKED NOTE #282: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* LOCKED NOTE #14: chosen by the owner, see LOCKED-NOTES.md. */
 export const GAP_MS = 30 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 4 * 3600e3, DAILY_CAP = 60, PAGE_SIZE = 100, MAX_PAGES = 20, OLD_MS = 2 * 3600e3;
 export const STATE = "fb/v1/sb/state.json", PLAN = "fb/v1/sb/plan.json", BASE = "https://www.sportybet.com/api/ng/";
 export const HEADERS = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "application/json", Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" };
 export const pagePath = (page) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent("sr:sport:1") + "&marketId=1,18,10,11,16,19,20,29&pageSize=" + PAGE_SIZE + "&pageNum=" + page;
 export const limited = (status, text) => status === 429 || /"bizCode"\s*:\s*19411|rate limit exceeded/i.test(String(text).slice(0, 600)) || (status === 403 && /request blocked|could not be satisfied/i.test(String(text).slice(0, 4000)));
 export function nextPage(st, plan, now) {
-  /* LOCKED NOTE #7: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+  /* LOCKED NOTE #1: chosen by the owner, see LOCKED-NOTES.md. */
   const n = Math.max(1, Math.min(MAX_PAGES, Math.max(Number(st.nPages) || 1, Math.ceil((Number(st.totalNum) || 0) / PAGE_SIZE)))), at = (p) => Number((st.tried || {})[p]) || 0, soon = (p) => Math.min(4, (Number(plan && plan.soon && plan.soon[p]) || 0) / 5), all = Array.from({ length: n }, (_, i) => i + 1);
   const rank = (p) => (!at(p) ? Infinity : now - at(p) >= OLD_MS ? 1e12 + now - at(p) : (now - at(p)) * (1 + soon(p)));
   return all.reduce((a, b) => (rank(b) > rank(a) ? b : a));
@@ -27,7 +27,6 @@ export async function sportyTick(bucket, now = Date.now(), get = ask) {
   const day = new Date(now).toISOString().slice(0, 10); if (st.day !== day) Object.assign(st, { day, count: 0 }); if (st.count >= DAILY_CAP) return { ok: true, page: null, why: "daily_cap" };
   let plan = null; try { plan = await load(bucket, PLAN); } catch (_e) { /* the oldest page then */ }
   const page = nextPage(st, plan, now), save = () => bucket.put(STATE, JSON.stringify(st), { httpMetadata: { contentType: "application/json" } });
-  /* LOCKED NOTE #2: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   st.v = 1; st.nextAt = now + GAP_MS; st.count++; st.tried = Object.assign({}, st.tried, { [page]: now }); await save();
   let why = null, n = 0;
   try {

@@ -25,7 +25,6 @@ export const words = (s) => { const all = norm(String(s || "").replace(/\(w\)/ig
 const same = (x, y) => x === y || near(x, y) || (Math.min(x.length, y.length) >= 5 && Math.abs(x.length - y.length) <= 4 && (x.startsWith(y) || y.startsWith(x)));
 /* 1 the same name, 0.9 one name holds the other, lower: only partly alike, 0 nothing in common, -1 surely another team */
 export function nameScore(a, b) {
-  /* LOCKED NOTE #4: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (second(a) !== second(b)) return -1; if (womenName(a) !== womenName(b) || age(a) !== age(b)) return -1; let A = words(a), B = words(b); if (!A.length || !B.length) return 0; if (A.join("") === B.join("")) return 1;
   const glue = (x, y) => { for (let i = 0; i + 1 < x.length; i++) if (y.includes(x[i] + x[i + 1])) return glue([...x.slice(0, i), x[i] + x[i + 1], ...x.slice(i + 2)], y); return x; }; A = glue(A, B); B = glue(B, A);
   const [S, L] = A.length <= B.length ? [A, B] : [B, A], used = new Set(); let hit = 0; for (const w of S) { const i = L.findIndex((x, k) => !used.has(k) && same(w, x)); if (i >= 0) { used.add(i); hit++; } }
@@ -33,7 +32,6 @@ export function nameScore(a, b) {
   return S.some((w) => w.length >= 4 && !OTHER.has(w) && L.some((x) => same(w, x))) ? Math.max(0.3, 0.75 * hit / S.length) : 0;
 }
 /* surely another team, unless one of its names is exactly this one: a longer second name with "North" in it does not undo that */
-/* LOCKED NOTE #92: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const best = (n, list, short) => { const all = list.filter(Boolean).map((x) => nameScore(n, x)), m = Math.max(0, ...all); if (m < 0.95 && all.some((s) => s < 0)) return -1; return m < 0.85 && short && short.length >= 3 && norm(n).split(" ")[0] === norm(short) ? 0.85 : m; };
 /* the age group of a game and whether women play: said by a team's name or by the league's */
 const kind = (h, a, league) => ({ age: age(h) || age(a) || age(league), junior: JUNIOR.test(h + " " + a + " " + league), women: WOMEN.test(h) || WOMEN.test(a) || WOMEN.test(league), second: second(h) || second(a) });
@@ -48,7 +46,7 @@ export function candidates(pool, g) {
   for (const x of pool) {
     if (land && slug(x.c) !== land && !ANY.test(slug(x.c))) continue;
     const dt = Math.abs(x.t - g.t); if (!(dt <= 6 * 3600e3)) continue; const H = [x.h, ...(x.hn || []).slice(0, 2)], A = [x.a, ...(x.an || []).slice(0, 2)], k = kind(x.h, x.a, x.l || ""); if ((k.women || !!x.w) !== K.women) continue;
-    /* LOCKED NOTE #280: another kind is another game, also at the same kickoff: U21, women, a second team never join the senior game */
+    /* another kind is another game, also at the same kickoff: U21, women, a second team never join the senior game */
     if (k.age !== K.age || k.junior !== K.junior || k.second !== K.second) continue; const hs = (x.hn || [])[3], as = (x.an || [])[3];
     const p = [best(g.h, H, hs), best(g.a, A, as)], q = [best(g.h, A, as), best(g.a, H, hs)], swapped = q[0] + q[1] > p[0] + p[1] + 0.2, [y, z] = swapped ? q : p; out.push({ g: x, swapped, lo: Math.min(y, z), hi: Math.max(y, z), dt, score: y + z - dt / 36e6, land: !!land && slug(x.c) === land, plain: k.junior === K.junior });
   }

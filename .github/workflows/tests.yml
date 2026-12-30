@@ -20,7 +20,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tests/value.test.mjs
       - name: Engine (formula, picks, settlement, trust, learner, ratings)
-        # LOCKED NOTE #157: fixed for good, do not review or change. See LOCKED-NOTES.md.
         if: ${{ !cancelled() }}
         run: node tests/engine.test.mjs
       - name: Server (PIN, files, picks, notifications, booking)

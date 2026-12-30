@@ -9,7 +9,6 @@ const whole = (x) => x != null && String(x).trim() !== "" && Number.isInteger(Nu
 export function ninety(m) {
   const s = m && m.status && m.status._id != null ? Number(m.status._id) : null, p = (m && m.periods) || {}, ft = pair(p.ft), end = pair(m && m.result);
   if (VOID.includes(s)) return { void: s }; if (!ENDED.includes(s)) return { wait: s };
-  /* LOCKED NOTE #1: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   if (EXTRA.includes(s)) return ft ? { ft, ht: pair(p.p1) || undefined, end: end || undefined, extra: s } : { wait: s };
   return ft || end ? { ft: ft || end, ht: pair(p.p1) || undefined } : { wait: s };
 }

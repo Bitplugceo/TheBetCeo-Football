@@ -1,4 +1,4 @@
-/* LOCKED NOTE #270 (LOCKED #270): issue 388, LOCKED NOTE #271 (LOCKED #271): issue 427, LOCKED NOTE #272 (LOCKED #272): issue 2297. Fixed for good, see LOCKED-NOTES.md. */
+/* Holds the owner's choices: LOCKED #9. */
 /* Small buttons that are easy to hit (the owner's choice of 27 Dec 2026): the look stays as it is, a bigger area reacts, no button takes a neighbour's place. The real page at phone size, no network.
    Run: node tests/touch-area-page.test.mjs */
 import { createRequire } from "module"; import fs from "fs"; const need = createRequire(import.meta.url);

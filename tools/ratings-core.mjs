@@ -6,7 +6,6 @@ import G from "../shared/games-used.js"; const recent = (l, until) => G.recent(l
 export const HALF = 500, PRIOR = 2, SHOTS = 0.4, MIN_GAMES = 5; const DAY = 1440;
 /* rows as in the games files, start in minutes; only games before the minute "until" count */
 export function fit(rows, until, opt = {}, from = null) {
-  /* LOCKED NOTE #14: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   const half = opt.half || HALF, prior = opt.prior || PRIOR, mix = opt.shots === undefined ? SHOTS : opt.shots, use = rows.filter((r) => r[1] < until && r[1] > until - 5 * 366 * DAY), T = new Map(), L = new Map(), num = (m, k) => { let i = m.get(k); if (i === undefined) m.set(k, i = m.size); return i; };
   const n = use.length, H = new Int32Array(n), A = new Int32Array(n), G = new Int32Array(n), W = new Float64Array(n), yh = new Float64Array(n), ya = new Float64Array(n), conv = new Map(); let all = [0, 0];
   for (const r of use) if (r.length > 7) { const c = conv.get(r[2]) || [0, 0]; c[0] += r[5] + r[6]; c[1] += r[7] + r[8]; conv.set(r[2], c); all[0] += r[5] + r[6]; all[1] += r[7] + r[8]; } const base = all[1] ? all[0] / all[1] : 0.3, rate = (l) => { const c = conv.get(l) || [0, 0]; return (c[0] + 300 * base) / (c[1] + 300); };

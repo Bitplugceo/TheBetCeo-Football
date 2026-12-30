@@ -14,7 +14,6 @@ export function parse(csv, land) {
 /* puts the closing prices to the recorder's own games: g.mk. Returns how many were found */
 export function attach(games, rows) {
   const pool = games.filter((g) => g.sb && g.r && g.r.ft).map((g, i) => Object.assign({}, g, { id: i, own: g, c: /^t(urkey|urkiye|ürkiye)$/i.test(g.c || "") ? "Turkey" : g.c })), day = (t) => Math.floor(t / 864e5), by = new Map(); for (const g of pool) for (const d of [-1, 0, 1]) { const k = day(g.t) + d; if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
-  /* LOCKED NOTE #6: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   let found = 0, other = 0; for (const x of rows) { const hit = findSame(by.get(day(x.t)) || [], x); if (!hit) continue; const ft = hit.g.own.r.ft; if (hit.swapped || ft[0] !== x.ft[0] || ft[1] !== x.ft[1]) { other++; continue; } hit.g.own.mk = { ex: x.ex, avg: x.avg, ou: x.ou }; found++; } return { found, other };
 }
 /* SportyBet's last Over 2.5 price, not older than three hours at the start, against the closing average */

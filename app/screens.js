@@ -85,7 +85,6 @@ var d = document.createElement("div");
 d.className = "bbo" + (o.value === sel.value ? " sel" : "");
 d.textContent = t;
 d.dataset.v = o.value;
-/* LOCKED NOTE #297: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 d.tabIndex = 0;
 d.setAttribute("role", "button");
 if (o.value === sel.value) d.setAttribute("aria-current", "true");
@@ -119,7 +118,6 @@ if (y != null) list.scrollTop = y;
 var lastV = sel.value, labelPollTimer = null;
 function startLabelPolling() {
 if (labelPollTimer !== null) return;
-/* LOCKED NOTE #311: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 labelPollTimer = setInterval(function() {
 if (!document.hidden && sel.value !== lastV) {
 lastV = sel.value;
@@ -127,7 +125,6 @@ label();
 }
 }, 700);
 }
-/* LOCKED NOTE #310: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 startLabelPolling(); /* for good: the league can change while the window is closed */
 function open() {
 search.value = "";
@@ -163,7 +160,7 @@ list.addEventListener("click", function(e) {
 var d = e.target.closest ? e.target.closest(".bbo") : null;
 if (!d) return;
 /* Design: a tap on the league that is already chosen loads its games once more. */
-/* LOCKED NOTE #273: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+/* LOCKED NOTE #10: chosen by the owner, see LOCKED-NOTES.md. */
 if (d.dataset.v || sel.value !== d.dataset.v) {
 sel.value = d.dataset.v;
 label();
@@ -218,7 +215,6 @@ dragging = false;
 }, {
 passive: true
 });
-/* LOCKED NOTE #54: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 az.addEventListener("touchcancel", function() {
 dragging = false;
 }, {
@@ -432,7 +428,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (sc && sc !== ov) {
         mark(sc, "v4-scroller"); shim(sc);
         for (var p = sc.parentElement; p && p !== ov; p = p.parentElement) mark(p, "v4-chain");
-        /* LOCKED NOTE #188: fixed for good, do not review or change. See LOCKED-NOTES.md. */
         for (var b = sc.parentElement.firstElementChild, tall = 0, n = 0; b && b !== sc; b = b.nextElementSibling) { var bs = cs(b); if (!(bs && bs.display !== "none" && bs.position !== "absolute" && bs.position !== "fixed")) continue; var bh = b.getBoundingClientRect().height; if (n && tall + bh > innerHeight * 0.35) continue; /* too high together: this row is never fixed, so it is not fixed and freed again and again */ n++; tall += bh; mark(b, "v4-stick"); }
       } else mark(ov, "v4-pad");
       (function walk(n) {
@@ -474,7 +469,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       apply();
       var topNow = stack[stack.length - 1];
       if (topNow && topNow !== top0) { window.scrollTo(0, yOf.get(topNow) || 0); yOf.delete(topNow); }
-      /* LOCKED NOTE #132: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (!topNow && before) { var y = savedY, turn = ++back; window.scrollTo(0, y); /* only while the page was still too short to go there, and never against a finger */ if (y > 2 && (window.scrollY || 0) < 2) { var off = function () { back++; }; ["touchmove", "wheel"].forEach(function (n) { window.addEventListener(n, off, { once: true, passive: true }); }); [80, 300, 700].forEach(function (ms) { setTimeout(function () { if (turn === back && !stack.length && (window.scrollY || 0) < 2) window.scrollTo(0, y); }, ms); }); } }
     } catch (_e) {}
     if (mo) mo.takeRecords();
@@ -568,7 +562,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       return rows.filter(function (r) { return r && r.matchKey && r.pick; }).map(function (r) { var s = statusOf(r); return s === r.status ? r : Object.assign({}, r, { status: s }); });
     }
     /* Design: a match that two sources spell in two ways stands once: the same league, the same start, and on both sides every word of the shorter name is in the longer one */
-    /* LOCKED NOTE #336: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     function oneEach(list) {
       var words = function (s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(function (w) { return w.length > 3; }); }, twin = function (x, y) { var a = words(x), b = words(y), s = a.length <= b.length ? a : b, l = s === a ? b : a; return s.length > 0 && s.every(function (w) { return l.indexOf(w) >= 0; }); }, out = [];
       list.slice().sort(function (a, b) { return a.t - b.t; }).forEach(function (g) {
@@ -588,7 +581,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
     /* Design: Today's games only; Main picks / All picks switch; the label icon opens the league list. */
     /* new text goes in only when it is another text, and the button that was in use stays in use */
     function put(el, h) {
-      /* LOCKED NOTE #110: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       if (el.__h === h) return; var names = ["data-rv", "data-m", "data-lg"], a = document.activeElement, k = a && el.contains(a) && a.getAttribute("data-rv") ? names.map(function (n) { return a.getAttribute(n); }) : null;
       el.__h = h; el.innerHTML = h;
       var b = k && Array.prototype.filter.call(el.querySelectorAll("[data-rv]"), function (x) { return names.every(function (n, i) { return x.getAttribute(n) === k[i]; }); })[0]; if (b) b.focus({ preventScroll: true });
@@ -600,7 +592,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       var lgCount = {}, lgLabel = {};
       games.forEach(function (g) { lgCount[g.league] = (lgCount[g.league] || 0) + 1; lgLabel[g.league] = g.leagueLabel; });
       var lgs = Object.keys(lgCount).sort(function (a, b) { return String(lgLabel[a]).localeCompare(String(lgLabel[b])); });
-      /* LOCKED NOTE #56: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       var sel = Array.isArray(S.leagues) ? S.leagues.slice() : []; /* a league you chose stays chosen on a day without its games */
       var useSel = sel.length > 0, selSet = new Set(sel), all = S.mode === "all";
       var shownGames = useSel ? games.filter(function (g) { return selSet.has(g.league); }) : games;
@@ -622,7 +613,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       html += '<div class="rv-sub">Today, ' + esc(dayLabel(Date.now())) + " · " + (all ? "all picks" : "main picks") + ": " + (hit == null ? "none settled yet" : hit + "% won of " + dec + " settled") + (c.void ? " · " + c.void + " void" : "") +
         " · " + shownGames.length + (shownGames.length === 1 ? " game" : " games") + (useSel ? " in " + (sel.length === 1 ? esc(lgLabel[sel[0]] || sel[0]) : sel.length + " leagues") : "") + "</div>";
       if (!shownGames.length) { put(body, html + '<div class="rv-empty">No tracked games today' + (useSel ? " in the selected leagues" : "") + ".</div>"); return; }
-      /* LOCKED NOTE #52: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       html += "<table><thead><tr><th>Match</th><th>Pick</th><th>Actual result</th><th>Result</th></tr></thead><tbody>";
       shownGames.slice(0, S.shown).forEach(function (g, gi) {
         (all ? g.picks : g.picks.slice(0, 1)).forEach(function (p, i) {
@@ -640,7 +630,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
       if (act === "close") return close();
       if (act === "ftoggle") S.filterOpen = !S.filterOpen;
       else if (act === "fclose") S.filterOpen = false;
-      /* LOCKED NOTE #134: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       else if (act === "mode") { S.mode = b.getAttribute("data-m") === "all" ? "all" : "main"; S.shown = PAGE; try { localStorage.setItem(storeKey + "_mode", S.mode); } catch (_e) {} }
       else if (act === "all") { S.leagues = []; save(); S.shown = PAGE; }
       else if (act === "lg") { var k = decodeURIComponent(b.getAttribute("data-lg") || ""); var cur = new Set(S.leagues || []); if (cur.has(k)) cur.delete(k); else cur.add(k); S.leagues = Array.from(cur); save(); S.shown = PAGE; }
@@ -649,7 +638,6 @@ if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init)
     });
     var timer = null;
     var from = null;
-    /* LOCKED NOTE #111: fixed for good, do not review or change. See LOCKED-NOTES.md. */
     function open() { if (!S.open) from = document.activeElement; S.open = true; S.shown = PAGE; ov.classList.add("open"); ov.setAttribute("aria-hidden", "false"); render(); var x = ov.querySelector("[data-rv=close]"); if (x) x.focus({ preventScroll: true }); if (!timer) timer = setInterval(function () { if (S.open && !document.hidden) render(); }, 10000); }
     function close() { if (S.open && from && from.focus) from.focus({ preventScroll: true }); from = null; S.open = false; S.filterOpen = false; ov.classList.remove("open"); ov.setAttribute("aria-hidden", "true"); if (timer) { clearInterval(timer); timer = null; } }
     function addButton() {
@@ -831,13 +819,10 @@ dataHtml = '<pre style="color:#888;font-size:9px;margin:4px 0 0 0;padding:6px;ba
 return '<div style="padding:8px;border-bottom:1px solid #151515;"><div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;"><span style="color:#555;font-size:9px;min-width:65px;flex-shrink:0;">' + esc(e.ts) + '</span><span style="color:' + def.color + ';font-size:10px;font-weight:900;min-width:75px;flex-shrink:0;">' + icon + " " + esc(e.level) + '</span><span style="color:#777;font-size:9px;min-width:80px;flex-shrink:0;">[' + esc(e.section) + ']</span><span style="color:' + def.color + ';font-size:11px;font-weight:700;flex:1;white-space:pre-wrap;">' + esc(e.msg) + "</span></div>" + dataHtml + "</div>";
 }).join("");
 const headerBtns = '<button onclick="AFDB.copy(this)" style="background:#111;border:1px solid #333;color:#49d45f;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;border-radius:4px;">📋 Copy Log</button><button onclick="AFDB.clear()" style="background:#111;border:1px solid #333;color:#ff5c61;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;border-radius:4px;">🗑️ Clear</button><button onclick="triggerTrackerMilitaryRaid()" style="background:#2a0608;border:1px solid #d91f26;color:#fff;padding:6px 12px;font-size:11px;font-weight:900;cursor:pointer;border-radius:4px;box-shadow:0 0 8px rgba(217,31,38,0.4);">🚨 MILITARY RAID</button><button onclick="window.openVisualReportFromDebug()" style="background:#111;border:1px solid #333;color:#d4af37;padding:6px 12px;font-size:11px;font-weight:700;cursor:pointer;border-radius:4px;">📊 Tracker Report</button><button onclick="AFDB.close()" style="background:#111;border:1px solid #555;color:#ccc;padding:6px 12px;font-size:11px;font-weight:900;cursor:pointer;border-radius:4px;">✕ Close</button>';
-/* LOCKED NOTE #160: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const emptyMsg = _log.length ? "No entries at this level." : "No log entries yet. Run a fetch.";
 const filterLabel = `🎯 LEVEL: ${_currentLogLevel}`;
 const wasAt = panel.children[1] ? panel.children[1].scrollTop : 0, wasHigh = panel.children[1] ? panel.children[1].scrollHeight : 0;
-/* LOCKED NOTE #146: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 panel.innerHTML = '<div style="background:#080808;border-bottom:1px solid #222;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0;position:relative;">' + usageBadgeHtml() + '<div style="display:flex;align-items:center;gap:6px;"><button type="button" id="appNotifyBtn" title="Notifications" aria-label="Notifications" onclick="window.appNotifyPanel&&window.appNotifyPanel()" style="background:none;border:0;font-size:18px;padding:0 2px;cursor:pointer;line-height:1;">\ud83d\udd14</button><div style="color:#d4af37;font-size:14px;font-weight:900;letter-spacing:1px;">🔬 AUTO-FETCH DEBUG BRAIN (FB)</div></div><div style="display:flex;gap:8px;flex-wrap:wrap;">' + headerBtns + "</div></div>" +  '<div style="display:flex;flex-direction:column;flex:1;overflow-y:auto;background:#0a0a0a;"><div style="flex:1;"><div style="padding:10px 12px;background:#111;color:#d4af37;font-size:11px;font-weight:900;text-transform:uppercase;position:sticky;top:0;z-index:10;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;"><span>📡 FETCH & ENGINE LOGS</span><button onclick="AFDB.toggleFilter()" style="background:none;border:none;color:#4ea9ff;font-size:14px;font-weight:bold;cursor:pointer;">' + filterLabel + '</button></div><div style="padding-bottom:15px;">' + (logRows || '<div style="color:#555;font-size:12px;text-align:center;padding:30px;font-weight:bold;">' + emptyMsg + "</div>") + "</div></div></div>";
-/* LOCKED NOTE #140: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 if (wasAt && panel.children[1]) panel.children[1].scrollTop = wasAt + Math.max(0, panel.children[1].scrollHeight - wasHigh); /* new lines come in at the top: the line that is being read stays in its place */
 }
 function open() {

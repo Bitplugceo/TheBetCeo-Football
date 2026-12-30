@@ -16,14 +16,12 @@ permissions:
   actions: write
 
 # one deploy at a time: an older one can never end last and take the place of a newer one
-# LOCKED NOTE #60: fixed for good, do not review or change. See LOCKED-NOTES.md.
 concurrency: { group: deploy-worker, cancel-in-progress: false }
 
 jobs:
   ready:
     if: github.ref == 'refs/heads/main' # started by hand on another branch it touches nothing that is live
     runs-on: ubuntu-latest
-    # LOCKED NOTE #63: fixed for good, do not review or change. See LOCKED-NOTES.md.
     timeout-minutes: 45
     outputs: { go: "${{ steps.x.outputs.go }}" }
     steps:
@@ -60,7 +58,6 @@ jobs:
           node tests/no-pin-shut.test.mjs
           node tests/server.test.mjs
 
-      # LOCKED NOTE #61: fixed for good, do not review or change. See LOCKED-NOTES.md.
       - name: Every other test that needs no browser
         run: |
           for f in $(grep -LE "playwright|chromium" tests/*.test.*js); do echo "== $f"; node "$f" > /tmp/test.txt 2>&1 || { tail -40 /tmp/test.txt; exit 1; }; done
@@ -110,7 +107,6 @@ jobs:
           if grep -qi "workers.dev subdomain" /tmp/deploy.txt && [ "$rc" != 0 ]; then echo "::error::This account has no workers.dev name yet. Open Workers & Pages in the dashboard once and choose one, then re-run."; fi
           [ "$rc" = 0 ] || exit "$rc"
           NAME="$(sed -n 's/^name *= *"\([a-z0-9-]*\)".*/\1/p' wrangler.toml | head -1)" # only the engine's own address, never another one in the text
-          # LOCKED NOTE #155: fixed for good, do not review or change. See LOCKED-NOTES.md.
           URL="$(grep -Eo "https://$NAME\.[a-z0-9.-]+\.workers\.dev" /tmp/deploy.txt | head -1)"
           [ -n "$URL" ] || echo "::warning::The deploy did not name the address of $NAME, so the checks that need it can not run."
           curl -fsS --retry 8 --retry-delay 5 --retry-all-errors "$URL/health" --max-time 60 -o /tmp/health.txt || { echo "::error::The server was put online but does not answer"; exit 1; }; echo "health: $(head -c 900 /tmp/health.txt)"
@@ -132,7 +128,6 @@ jobs:
           PIN="$(printf '%s' "$FB_PIN" | tr -d '[:space:]')"
           if printf '%s' "$PIN" | grep -Eq '^[0-9]{4,8}$'; then printf '%s' "$PIN" | npx --yes wrangler@latest secret put FB_ENGINE_PIN --config wrangler.toml; else echo "::warning::no PIN is saved (FB_ENGINE_PIN, 4 to 8 digits): the football server gets none now; one that was given earlier still locks it and makes no codes"; fi
           CBK="$(printf '%s' "$CB_KEY" | tr -d '[:space:]')"
-          # LOCKED NOTE #62: fixed for good, do not review or change. See LOCKED-NOTES.md.
           if [ -n "$CBK" ]; then printf '%s' "$CBK" | npx --yes wrangler@latest secret put CLOUDBET_API_KEY --config wrangler.toml; else npx --yes wrangler@latest secret delete CLOUDBET_API_KEY --config wrangler.toml >/dev/null 2>&1 <<< "y" || true; echo "::warning::CLOUDBET_API_KEY is not saved: only SportyBet's prices are recorded"; fi
           USAGE="$(printf '%s' "$ANALYTICS" | tr -d '[:space:]')"
           if [ -n "$USAGE" ]; then

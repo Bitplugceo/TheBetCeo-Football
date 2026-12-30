@@ -26,9 +26,7 @@ async function status(env) {
   const [now, cov, rep] = await Promise.all([file(env, PREFIX + "now.json"), file(env, PREFIX + "coverage.json"), last ? file(env, last) : null]), days = (cov && cov.days) || {}, gaps = (cov && cov.gaps && cov.gaps.days) || {}, keys = Object.keys(days).sort();
   return Object.assign(h, { at: Date.now(), job: now, since: keys[0] || null, recorded: keys.length, games: keys.reduce((n, d) => n + (days[d].games || 0), 0), days: keys.slice(-10).reverse().map((d) => ({ day: d, games: days[d].games, both: days[d].both, score: days[d].score, silence: gaps[d] || null })), report: rep });
 }
-/* LOCKED NOTE #317: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 /* in a browser only the engines' own pages may read the answers; the public copy of the app stays open to all */
-/* LOCKED NOTE #319: fixed for good, do not review or change. See LOCKED-NOTES.md. */
 const OWN_PAGE = /^https:\/\/(([a-z0-9-]+\.)?thebetceo-(basketball|ice-hockey|american-football|tennis|baseball|football)\.pages\.dev|bitplugceo\.github\.io)$|^http:\/\/127\.0\.0\.1(:\d+)?$/; /* 127.0.0.1: the hourly robots open the page on their own machine */
 export function ownPagesOnly(request, res) {
   const from = request.headers.get("Origin");
@@ -48,7 +46,6 @@ const engine = {
       const lock = await LOCK.route(request, env, url); if (lock) return lock; const read = request.method === "GET", body = (r) => json(r.body, r.status);
       /* counts and times only, so the state of the recorder can be looked at without the PIN */
       if (read && url.pathname === "/health") return json(await health(env)); if (read && url.pathname === "/fb/status") return json(await status(env));
-      /* LOCKED NOTE #17: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       const g = await LOCK.gate(request, env, url); if (g.response) return g.response; request = g.request; url = g.url; const p = url.pathname, push = await pushRoute(request, url, env, PUSH); if (push) return push;
       if (p === "/fb/picks" && request.method === "POST") return body(await picksPost(request, env)); if (p === "/fb/book" && request.method === "POST") return LOCK.configured(env) ? body(await bookPost(request, env)) : json({ ok: false, error: "pin_not_set" }, 403); if (!read) return json({ ok: false, error: "method_not_allowed" }, 405);
       if (p === "/fb/picks") return body(await picksGet(request, env)); if (p === "/usage/v1") return usageRoute(env, json); if (Object.prototype.hasOwnProperty.call(FILES, p)) return await ready(request, env, FILES[p]); return json({ ok: false, error: "not_found" }, 404);
@@ -78,7 +75,6 @@ async function appMirrorRoute(request, url, repoPath) {
   const ext = (/\.([a-z0-9]+)$/i.exec(file) || [])[1] || "";
   if (!Object.prototype.hasOwnProperty.call(APP_MIRROR_TYPES, ext.toLowerCase())) return new Response("not served", { status: 404, headers: H });
   let r;
-  /* LOCKED NOTE #41: fixed for good, do not review or change. See LOCKED-NOTES.md. */
   try { r = await fetch(APP_MIRROR_ORIGIN + repoPath + file, { signal: AbortSignal.timeout(15000), cf: { cacheTtl: 20, cacheEverything: true } }); }
   catch (_e) { return new Response("github unreachable", { status: 502, headers: H }); }
   if (!r.ok) return new Response("github " + r.status, { status: r.status === 404 ? 404 : 502, headers: H });

@@ -1,4 +1,3 @@
-/* LOCKED NOTE #286 (LOCKED #286): fixed for good, see LOCKED-NOTES.md. */
 import F from "../shared/fb-formula.js"; import fs from "fs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798300000000;

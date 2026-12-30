@@ -8,14 +8,14 @@ let pass = 0, fail = 0; const ok = (c, m, x) => { if (c) pass++; else { fail++; 
   eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m, { got: a, want: b });
 const TV = createRequire(import.meta.url)("../shared/table-view.js");
 
-/* LOCKED #278 LOCKED #274 1: Games used UI gone from football page, shared file kept */
+/* LOCKED #12: 1: Games used UI gone from football page, shared file kept */
 { const app = read("app/app.js"), build = read("tools/build.mjs"), page = read("index.html");
   ok(!/GamesUsed|G\.show/.test(app), "app.js does not call GamesUsed");
   ok(!/games-used/.test(build), "build.mjs does not pack games-used");
   ok(fs.existsSync(path.join(ROOT, "shared/games-used.js")), "shared/games-used.js kept for the other engines");
   ok(!/gamesUsed|GamesUsed/.test(page), "built page has no Games used list"); }
 
-/* LOCKED #279 LOCKED #275 2: NaN everywhere a value is missing; old dashes still read as missing */
+/* LOCKED #13 LOCKED #11: 2: NaN everywhere a value is missing; old dashes still read as missing */
 { eq([TV.num(null), TV.num("x"), TV.edge(null), TV.margin(null, "A", "B"), TV.shown(""), TV.shown("—"), TV.shown("–"), TV.shown("-"), TV.shown("NaN"), TV.shown("2.5")],
     ["NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "NaN", "2.5"], "table-view missing word is NaN, old dash read as missing");
   const w = TV.why({ grade: "", noPlay: "NO PLAY — x.", required: "" });
@@ -26,7 +26,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
   ok(!/"—"|"–"|>—</.test(src.replace(/[ab] !== "—"/g, "")), "no dash placeholder left in display sources");
   ok(/a !== "—"[^)]*a !== "NaN"/.test(read("app/phone.html")), "phone sentinel accepts old dash and NaN"); }
 
-/* LOCKED #280 3a: kind detection is a hard exclusion, also at the same kickoff */
+/* 3a: kind detection is a hard exclusion, also at the same kickoff */
 { const t = Date.UTC(2026, 11, 26, 15), pool = (h, a, o = {}) => [Object.assign({ id: 1, t, h, a, hn: [h, h], an: [a, a], c: "England", l: "Premier League" }, o)],
     g = (h, a, l = "Premier League", li = "soccer-england-premier-league") => ({ t, h, a, l, li }), hit = (p, x) => { const r = findSame(p, x); return r && r.g.id; };
   eq([hit(pool("Arsenal", "Chelsea"), g("Arsenal U21", "Chelsea U21")),
@@ -84,7 +84,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
     ok(got.cb1 && got.cb1.fo[0].length === 1 && got.cb1.fo[1].length === 1 && got.cb1.me.length === 1 && !got.cb2, "unjoined game gets season form by name, unknown team gets none", got);
   } }
 
-/* LOCKED #281 4: AP/output parity in the built page sources */
+/* 4: AP/output parity in the built page sources */
 { const app = read("app/app.js");
   ok(/↳/.test(app) && /apWin/.test(app) && /conf-/.test(app), "AP subrow repeats with ↳, Win% cell is apWin, grade carries conf class");
   ok(/p\.list\.forEach/.test(app) && /AUTO PARLAY/.test(app), "five markets in output and Auto Parlay");

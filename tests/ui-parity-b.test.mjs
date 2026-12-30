@@ -1,4 +1,3 @@
-/* LOCKED NOTE #277 (LOCKED #277): fixed for good, see LOCKED-NOTES.md. */
 /* Builder B football UI parity: draw + correct score only, no odds shown, no Auto Parlay.
    Source assertions for wiring + unit extraction of the pure helpers in app/app.js.
    Run: node tests/ui-parity-b.test.mjs */
@@ -31,7 +30,7 @@ ok(!/\["headerErrorBtn", "afdbBtn"\][\s\S]{0,200}classList\.remove\("active"\)/.
 
 /* 2 shadow grade on the result card, like AP/tracker (not play-only) */
 ok(!/td\(d\.play && on \? d\.grade/.test(src), "card grade is not play-only");
-has(/td\(on \? d\.grade : "NaN"/, "card shows the grade for a shadow pick too, NaN when none (LOCKED #279)");
+has(/td\(on \? d\.grade : "NaN"/, "card shows the grade for a shadow pick too, NaN when none");
 
 /* 3 results edge from stored price/chance, All-mode score dedup */
 const edgeOf = load("edgeOf");
