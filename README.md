@@ -10,7 +10,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 |---|---|---|---|
 | 01 | **Start of the page: first safety, addresses, storage, buttons** | [`parts/01-start`](parts/01-start) | 5 |
 | 03 | **Leagues and teams** | [`parts/03-leagues-and-teams`](parts/03-leagues-and-teams) | 1 |
-| 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 1 |
+| 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 2 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 3 |
 | 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 4 |
 | 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 7 |
@@ -21,7 +21,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
 | 20 | **Files that all six engines share** | [`shared`](shared) | 12 |
-| 21 | **Server: its other files** | [`worker`](worker) | 14 |
+| 21 | **Server: its other files** | [`worker`](worker) | 15 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
 | 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 27 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
@@ -47,9 +47,10 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>04. Where games, results and statistics come from</b> (1)</summary>
+<summary><b>04. Where games, results and statistics come from</b> (2)</summary>
 
 - [parts/04-data-sources/01-read-files.js](parts/04-data-sources/01-read-files.js)
+- [parts/04-data-sources/02-prices-now.js](parts/04-data-sources/02-prices-now.js)
 
 </details>
 
@@ -178,9 +179,10 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>21. Server: its other files</b> (14)</summary>
+<summary><b>21. Server: its other files</b> (15)</summary>
 
 - [worker/aim.js](worker/aim.js)
+- [worker/bb-lines.js](worker/bb-lines.js)
 - [worker/book.js](worker/book.js)
 - [worker/books-sport.js](worker/books-sport.js)
 - [worker/books.js](worker/books.js)
@@ -265,7 +267,7 @@ bookmaker, and keeps a pick when SportyBet pays more. Picks run in shadow until 
 - `tools/past-job.mjs` every day: past games, team ratings, the learner; once a week the test on past seasons
 - `tests/` run before every deploy
 
-Secrets (Settings, Secrets and variables, Actions): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDBET_API_KEY`, and `ENGINE_PIN` (4 to 8 digits). Without a PIN the
+Secrets (Settings, Secrets and variables, Actions): `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `ENGINE_PIN` (4 to 8 digits). Without a PIN the
 predictions are open to everybody who knows the address, and no codes are made. Never write a key or a PIN in a file, a note or a commit: this repository is public.
 
 ## Notes

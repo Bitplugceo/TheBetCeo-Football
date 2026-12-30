@@ -24,6 +24,7 @@ function preflightLegs(snapshot) {
 }
 /* each leg against the newest prediction, like basketball: every pick of the table can be booked. A game that has started, or a pick that changed or fell away meanwhile, is told, never booked */
 async function validateLegs(candidates, skipped) {
+  if (APP.now) await APP.now(candidates.map(function (g) { return g.value; })); /* the prices of this moment */
   var why = await APP.fresh(), accepted = []; if (why) { candidates.forEach(function (g) { skipped.push(legName(g) + " (the newest prices could not be read: " + why + ")"); }); return []; }
   candidates.forEach(function (g) {
     var raw = APP.game(g.value), p = raw && raw.t > Date.now() ? APP.tell(raw) : null, m = g.best.marketKey, d = p && p.ok ? p.list.filter(function (x) { return x.market === m; })[0] : null, k = g.best.book, no = "";

@@ -35,7 +35,7 @@ export function nameScore(a, b) {
 const best = (n, list, short) => { const all = list.filter(Boolean).map((x) => nameScore(n, x)), m = Math.max(0, ...all); if (m < 0.95 && all.some((s) => s < 0)) return -1; return m < 0.85 && short && short.length >= 3 && norm(n).split(" ")[0] === norm(short) ? 0.85 : m; };
 /* the age group of a game and whether women play: said by a team's name or by the league's */
 const kind = (h, a, league) => ({ age: age(h) || age(a) || age(league), junior: JUNIOR.test(h + " " + a + " " + league), women: WOMEN.test(h) || WOMEN.test(a) || WOMEN.test(league), second: second(h) || second(a) });
-/* the country in Cloudbet's league key ("soccer-england-premier-league") against Sportradar's. Only a surely different country says no */
+/* the country in a league key ("soccer-england-premier-league") against Sportradar's. Only a surely different country says no */
 const ALIAS = { usa: "united-states", turkiye: "turkey", czechia: "czech-republic", "korea-republic": "south-korea", "ir-iran": "iran" };
 const slug = (s) => { const x = norm(s).replace(/ /g, "-"); return ALIAS[x] || x; }, ANY = /^international|^europe|^world|^asia|^africa|^south-america|^north-america|^club/;
 const country = (key, lands) => { const k = String(key || "").replace(/^soccer-/, ""); let best = ""; for (const l of lands) if ((k + "-").startsWith(l + "-") && l.length > best.length) best = l; if (best) return ALIAS[best] || best; for (const a of Object.keys(ALIAS).sort((x, y) => y.length - x.length)) if ((k + "-").startsWith(a + "-")) return ALIAS[a]; const first = k.split("-")[0]; return first && !ANY.test(first) ? first : ""; };

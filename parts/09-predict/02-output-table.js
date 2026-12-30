@@ -13,7 +13,7 @@
   function whyText(g, d, p) {
     var c = checkOf(g, d), why = d.no || (d.why && d.why[0] !== "shadow" && d.why[0] !== "league" ? d.why[1] : ""), goals = d.market === "ou" || d.market === "tt";
     return TV.why({ grade: d.shown ? d.grade : "", noPlay: d.shown ? "" : cap(why || "there is no price for it"), chance: d.chance, h2h: c.h2h, form: c.form, games: "games", projection: goals ? projected(d, p) : "", line: goals || d.market === "ah" ? lineIn(d.market, d.pick) : "", edge: edgeText(d), unit: "%",
-      required: "edge " + TV.edge(NEED) + "% to " + TV.edge(100 * (F.RULE.top - 1)) + "%", more: [d.shown && why ? cap(why) : "", "Price " + (d.price ? d.price.toFixed(2) : "NaN") + " · fair price " + (d.fair ? d.fair.toFixed(2) : "NaN"),
+      required: "edge " + TV.edge(NEED) + "% to " + TV.edge(100 * (F.RULE.top - 1)) + "%", more: [d.shown && why ? cap(why) : "", "Price " + (d.price ? d.price.toFixed(2) + " at " + d.book + ", read " + Math.max(0, Math.round((Date.now() - d.quoteAt) / MIN)) + " min ago" : "NaN") + " · fair price " + (d.fair ? d.fair.toFixed(2) : "NaN"),
         "Home win " + pct(p.w[0], 0) + ", draw " + pct(p.w[1], 0) + ", away win " + pct(p.w[2], 0), d.voidP ? "A draw gives the stake back (" + pct(d.voidP, 0) + "); the edge counts that" : "", "Expected goals " + p.goals[0].toFixed(1) + " - " + p.goals[1].toFixed(1)] });
   }
   /* the same table as in the other five engines: Pick, Projection, Edge, Model Grade, Prediction; the reason stands behind a tap on the prediction */

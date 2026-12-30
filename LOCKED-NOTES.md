@@ -214,11 +214,11 @@ Now: Owner's order of 30 December 2026: "Every already predicted games should fe
 Where: `.github/workflows/clock.yml`  
 Behaviour test: `tests/every-ten.test.mjs`
 
-**#36 Cloudbet is asked more often**  
-Before: The games of the next three hours were read every 15 minutes and the ones after them every 45 minutes or less.  
-Now: Owner's order of 30 December 2026: "And yes let cloudbet be asked more often". Games that start within three hours are read every 5 minutes, the ones up to eight hours away every 15 minutes, later ones every half hour to every few hours. Each run of the timer makes two reads, so no part of the coming days waits. This changes only how often is asked; what was reversed on 27 December 2026 stays reversed.  
-Where: `worker/lines-sport.js`  
-Behaviour test: `tests/recorder.test.mjs`
+**#36 Two bookmakers alone, and the price read last counts**  
+Before: Cloudbet stood beside SportyBet. Its closed lines had no price, and SportyBet's stored price could be 30 minutes old or more while another bookmaker had one of now.  
+Now: Owner's orders of 30 December 2026: "Then Let's use those 3 alone" (Bangbet, SportyBet and Superbet; "delete the rest permanently") and "We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use". Football only: Superbet sends 3.5 megabytes for one football game, more than the server may read, so here it is Bangbet and SportyBet. For each box the price comes from the bookmaker that was read last and shows it; the other one confirms it and fills a box the newest does not show, with its own name and its own time. Nothing four hours older than the newest read counts, a box nobody shows stays NaN. A game that is opened, run or booked is asked for at Bangbet at that moment (at most once a minute); SportyBet is never asked more often for it. The fair price comes from ESPN's list (DraftKings), which is no bookmaker that is played, and from Bangbet where ESPN has none; a price is never held against the fair price of its own bookmaker. This takes the place of the older choice to ask Cloudbet more often.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/newest.test.mjs`
 
 **#37 Tracked Picks holds the picks of Auto Parlay**  
 Before: Auto Parlay showed every pick with a price and a chance of 55%, Tracked Picks only the few whose price was new and good enough, and a pick stayed there after the engine had dropped it. On 30 December 2026 nineteen games stood in Auto Parlay and none of them in Tracked Picks.  
@@ -228,6 +228,6 @@ Behaviour test: `tests/shown-picks.test.mjs`
 
 **#38 One more bookmaker is read for prices (owner, 30 Dec 2026)**  
 Before: A price could only come from SportyBet or Cloudbet. A line that Cloudbet had closed, or a game whose copy of SportyBet was old, had no price anywhere else.  
-Now: Owner's order of 30 December 2026, after the same was approved for basketball: "Yes. And that's how we will do it for the rest of the engines too". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. They are for the shadow measurement: they change no line and no pick. Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here. When a shown pick has no price of SportyBet, or only an old one, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.  
+Now: Owner's order of 30 December 2026, after the same was approved for basketball: "Yes. And that's how we will do it for the rest of the engines too". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. Since the same day they are the lines of the engine beside SportyBet's (#36). Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here. When a shown pick has no price of SportyBet, or only an old one, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.  
 Where: `worker/books.js`  
 Behaviour test: `tests/books.test.mjs`

@@ -1,11 +1,11 @@
 name: Look at the sources (only reads, by hand)
 
-# Reads SportyBet's, Cloudbet's and Sportradar's football lists once and prints names, numbers and counts. It stores nothing.
+# Reads SportyBet's and Sportradar's football lists once and prints names, numbers and counts. It stores nothing.
 on:
   workflow_dispatch:
     inputs:
       what:
-        description: "sporty, soon, cloudbet, radar, past, season (empty: season)"
+        description: "sporty, soon, radar, past, season (empty: season)"
         default: ""
   push:
     branches: [main]
@@ -33,10 +33,7 @@ jobs:
         env:
           T: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           A: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          C: ${{ secrets.CLOUDBET_API_KEY }}
         run: |
-          for x in "CLOUDFLARE_API_TOKEN:$T" "CLOUDFLARE_ACCOUNT_ID:$A" "CLOUDBET_API_KEY:$C"; do if [ -n "${x#*:}" ]; then echo "${x%%:*}: saved"; else echo "${x%%:*}: NOT saved"; fi; done
+          for x in "CLOUDFLARE_API_TOKEN:$T" "CLOUDFLARE_ACCOUNT_ID:$A"; do if [ -n "${x#*:}" ]; then echo "${x%%:*}: saved"; else echo "${x%%:*}: NOT saved"; fi; done
       - name: One look
-        env:
-          CLOUDBET_API_KEY: ${{ secrets.CLOUDBET_API_KEY }}
         run: node tools/look.mjs ${{ inputs.what || 'season' }}

@@ -1,7 +1,7 @@
-/* Design: The football server. Every five minutes it reads Cloudbet, ESPN and one page of SportyBet when one is due and puts the answers away unread (worker/lines.js, espn.js,
-   sporty.js). The heavy work is done on GitHub every hour (tools/lines-job.mjs, tools/engine-job.mjs) and once a day (tools/past-job.mjs); the server hands out their ready files as they
+/* Design: The football server. Every five minutes it reads one page of SportyBet when one is due, ESPN and the soonest games of Bangbet, and puts the answers away (worker/lines.js, espn.js,
+   sporty.js, books.js). The heavy work is done on GitHub every hour (tools/lines-job.mjs, tools/engine-job.mjs) and once a day (tools/past-job.mjs); the server hands out their ready files as they
    are stored, keeps the owner's own picks, sends the notifications and makes SportyBet codes once a market is open. Everything but the counts is behind the PIN. */
-import { linesRound } from "./lines.js"; import { booksLast } from "./books.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
+import { linesBooks } from "./lines.js"; import { booksLast, booksMeta, booksNow } from "./books.js"; import { readOf } from "./bb-lines.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
 import { createEngineLock } from "./engine-lock.js"; import { pushRoute, pushRenew, pushRetry, pushSettled } from "./push.js"; import { picksGet, picksPost, settleTick } from "./picks.js"; import { bookPost } from "./book.js";
 export const BUILD = "fb-engine-1.0.0"; const LOCK = createEngineLock({ pinVars: ["FB_ENGINE_PIN"], salt: "fb", bucket: (env) => env && env.FB_BUCKET }), PUSH = { engine: "fb", name: "Football", subject: "https://bitplugceo.github.io/TheBetCeo-Football/" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, If-None-Match, X-FB-Key, X-Engine-Proxy-Token", "Access-Control-Expose-Headers": "ETag" };
@@ -15,9 +15,9 @@ const json = (body, status) => new Response(JSON.stringify(body), { status: stat
 const file = async (env, key) => { try { const o = await env.FB_BUCKET.get(key); return o ? JSON.parse(await o.text()) : null; } catch (_e) { return null; } };
 /* times and counts only, never a price */
 async function health(env) {
-  const store = !!(env && env.FB_BUCKET), c = store ? await file(env, PREFIX + "state.json") : null, s = store ? await file(env, STATE) : null, e = store ? await file(env, ESPN) : null, cb = (c && c.cb) || {};
-  return { ok: true, build: BUILD, sport: "Football", store, pin: LOCK.configured(env), cloudbetKey: !!String((env && env.CLOUDBET_API_KEY) || "").trim(),
-    cloudbet: { okAt: cb.okAt || null, tries: cb.tries || 0, oks: cb.oks || 0, err: cb.err || null, errAt: cb.errAt || null }, sportybet: s ? { okAt: s.okAt || null, games: s.totalNum || 0, pages: s.nPages || 0, today: s.count || 0, limited: s.limited || 0, pausedUntil: s.pausedUntil || null, err: s.err || null, errAt: s.errAt || null } : null,
+  const store = !!(env && env.FB_BUCKET), m = store ? await booksMeta({ BRAIN_BUCKET: env.FB_BUCKET }) : null, s = store ? await file(env, STATE) : null, e = store ? await file(env, ESPN) : null, bb = (m && m.bangbet) || {};
+  return { ok: true, build: BUILD, sport: "Football", store, pin: LOCK.configured(env),
+    bangbet: { okAt: bb.okAt || null, games: Object.keys(bb.games || {}).length, reads: bb.reads || 0, failed: bb.failed || 0, pausedUntil: bb.pausedUntil || null, err: bb.err || null, errAt: bb.errAt || null }, sportybet: s ? { okAt: s.okAt || null, games: s.totalNum || 0, pages: s.nPages || 0, today: s.count || 0, limited: s.limited || 0, pausedUntil: s.pausedUntil || null, err: s.err || null, errAt: s.errAt || null } : null,
     espn: e ? { okAt: e.okAt || null, tries: e.tries || 0, oks: e.oks || 0, pausedUntil: e.pausedUntil || null, err: e.err || null, errAt: e.errAt || null } : null };
 }
 /* what the status page (index.html) shows: counts and times, never a price */
@@ -25,6 +25,12 @@ async function status(env) {
   const h = await health(env); if (!h.store) return h; const list = env.FB_BUCKET.list ? await env.FB_BUCKET.list({ prefix: PREFIX + "report/" }).catch(() => null) : null, last = ((list && list.objects) || []).map((o) => o.key).sort().pop();
   const [now, cov, rep] = await Promise.all([file(env, PREFIX + "now.json"), file(env, PREFIX + "coverage.json"), last ? file(env, last) : null]), days = (cov && cov.days) || {}, gaps = (cov && cov.gaps && cov.gaps.days) || {}, keys = Object.keys(days).sort();
   return Object.assign(h, { at: Date.now(), job: now, since: keys[0] || null, recorded: keys.length, games: keys.reduce((n, d) => n + (days[d].games || 0), 0), days: keys.slice(-10).reverse().map((d) => ({ day: d, games: days[d].games, both: days[d].both, score: days[d].score, silence: gaps[d] || null })), report: rep });
+}
+/* Design (owner's order of 30 December 2026: the latest line counts): a game that is opened, played or booked is asked for at Bangbet at that moment. A read younger than a minute is good enough;
+   when nobody answers, the kept one of the last 90 minutes counts, with its own time */
+async function now1(env, id) {
+  if (!/^\d{1,12}$/.test(String(id || ""))) return { ok: false, error: "bad_id" }; const k = (await booksNow({ BRAIN_BUCKET: env.FB_BUCKET }, { fetch: (u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(8000) }, o)) }, id)).find((x) => x.book === "bangbet");
+  return { ok: true, id, at: Date.now(), read: k ? readOf(k) : null, h: k ? k.home : "", a: k ? k.away : "" };
 }
 /* in a browser only the engines' own pages may read the answers; the public copy of the app stays open to all */
 const OWN_PAGE = /^https:\/\/(([a-z0-9-]+\.)?thebetceo-(basketball|ice-hockey|american-football|tennis|baseball|football)\.pages\.dev|bitplugceo\.github\.io)$|^http:\/\/127\.0\.0\.1(:\d+)?$/; /* 127.0.0.1: the hourly robots open the page on their own machine */
@@ -49,20 +55,20 @@ const engine = {
       const rn = await pushRenew(request, url, env); if (rn) return rn; /* a phone with a new address: tells it with the app closed, proves itself with its old one */
       const g = await LOCK.gate(request, env, url); if (g.response) return g.response; request = g.request; url = g.url; const p = url.pathname, push = await pushRoute(request, url, env, PUSH); if (push) return push;
       if (p === "/fb/picks" && request.method === "POST") return body(await picksPost(request, env)); if (p === "/fb/book" && request.method === "POST") return LOCK.configured(env) ? body(await bookPost(request, env)) : json({ ok: false, error: "pin_not_set" }, 403); if (!read) return json({ ok: false, error: "method_not_allowed" }, 405);
-      if (p === "/fb/picks") return body(await picksGet(request, env)); if (p === "/usage/v1") return usageRoute(env, json); if (Object.prototype.hasOwnProperty.call(FILES, p)) return await ready(request, env, FILES[p]); return json({ ok: false, error: "not_found" }, 404);
+      if (p === "/fb/picks") return body(await picksGet(request, env)); if (p === "/fb/now") return json(await now1(env, url.searchParams.get("id"))); if (p === "/usage/v1") return usageRoute(env, json); if (Object.prototype.hasOwnProperty.call(FILES, p)) return await ready(request, env, FILES[p]); return json({ ok: false, error: "not_found" }, 404);
     } catch (e) { return json({ ok: false, error: "worker_exception", detail: String((e && e.message) || e).slice(0, 160) }, 500); }
   },
   async scheduled(event, env, ctx) {
-    /* Design: two more bookmakers are read for the shadow measurement (worker/books.js), after everything else of this run */
+    /* Design: Bangbet is read after everything else of this run (worker/books.js) */
     const last = booksLast(ctx); ctx = last.ctx;
     const at = (event && event.scheduledTime) || Date.now(); if (!(env && env.FB_BUCKET)) { console.log("no storage"); return; }
     const bg = await backgroundAllowed(env); if (!bg.ok) { console.log("background paused: " + bg.used + " requests used today"); return; }
     /* they work on their own: a fault of one never stops the others */
     const run = (name, p) => ctx.waitUntil(p.then((r) => { if (r.task || r.page) console.log(name, JSON.stringify(r)); }).catch((e) => console.log(name + " failed", String((e && e.message) || e))));
     run("push again", pushRetry(env, PUSH).then((r) => (r ? { task: "push", tried: r.tried, sent: r.sent, error: r.error } : {})));
-    run("cloudbet", linesRound(env, env.FB_BUCKET, at)); run("sportybet", sportyTick(env.FB_BUCKET, at)); run("espn", espnTick(env.FB_BUCKET, at));
+    run("sportybet", sportyTick(env.FB_BUCKET, at)); run("espn", espnTick(env.FB_BUCKET, at));
     if (new Date(at).getUTCMinutes() % 10 < 5) run("settle", settleTick(env, at).then(async (r) => { const n = r.notify || []; if (n.length) await pushSettled(env, PUSH, n); return n.length ? { task: "settled", n: n.length } : {}; }));
-    try { last.run(env.FB_BUCKET, at); } catch (_b) {}
+    try { last.run(env.FB_BUCKET, at, (got) => linesBooks(env.FB_BUCKET, got, at)); } catch (_b) {}
   },
 };
 

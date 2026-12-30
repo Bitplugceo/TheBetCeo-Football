@@ -1,4 +1,4 @@
-/* Design: The weekly price report. It reads every finished day file, compares SportyBet with the fair price (ESPN's, else Cloudbet's) and with the market's closing prices (tools/market.mjs), writes the totals to the run's own page and stores them. It prints no single price.
+/* Design: The weekly price report. It reads every finished day file, compares SportyBet with the fair price (ESPN's, else Bangbet's) and with the market's closing prices (tools/market.mjs), writes the totals to the run's own page and stores them. It prints no single price.
    CF_TOKEN=... CF_ACC=... R2_BUCKET=... node tools/report.mjs [--write] */
 import fs from "fs"; import { PREFIX } from "../worker/lines-sport.js"; import { openStore } from "./r2-store.mjs"; import { report, text } from "./value-core.mjs"; import { dayOf } from "./lines-core.mjs"; import { attach, closeReport, closeText, readFiles } from "./market.mjs";
 const store = openStore(), now = Date.now(), days = (await store.list(PREFIX + "days/")).filter((k) => /\d{4}-\d\d-\d\d\.json\.gz$/.test(k) && k.slice(-18, -8) <= dayOf(now)).sort(), games = [];

@@ -1,4 +1,4 @@
-/* Design: A second fair price, from outside. Cloudbet shows most football games without a price (seen on 25 December 2026: 29 of 222 open) and ESPN's are one bookmaker's, so the report also uses
+/* Design: A second fair price, from outside. ESPN's prices are one bookmaker's, so the report also uses
    the free result files of football-data.co.uk: 22 leagues, each game with the closing prices of the Betfair Exchange and the average of about seven bookmakers.
    They come after the game, so they measure and never pick. A game is taken only when the teams, the start and the score after ninety minutes all agree. */
 import { findSame } from "./team-names.mjs"; import { fair, RULE } from "./value-core.mjs";

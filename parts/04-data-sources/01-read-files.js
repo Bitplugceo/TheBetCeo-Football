@@ -8,7 +8,7 @@
     return (busy[k] = (async function () {
       if (!d.js) { var c = await kept(k); if (c && !d.js) { d.js = c.js; d.tag = c.tag; } }
       var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 20000);
-      try { var r = await fetch(BASE + FILES[k], { headers: d.tag && d.js ? { "If-None-Match": d.tag } : {}, cache: "no-store", signal: ctl.signal }); if (r.status !== 304) { if (r.status === 404 && k !== "status") { d.err = "not made yet"; return d.js; } if (!r.ok) throw new Error("the server answered " + r.status); var text = await r.text(), js = JSON.parse(text); d.js = js; d.tag = r.headers.get("ETag") || ""; keep(k, text, d.tag); } d.at = Date.now(); d.err = ""; note("NET", "reading " + k, r.status === 304 ? "unchanged" : "updated"); }
+      try { var r = await fetch(BASE + FILES[k], { headers: d.tag && d.js ? { "If-None-Match": d.tag } : {}, cache: "no-store", signal: ctl.signal }); if (r.status !== 304) { if (r.status === 404 && k !== "status") { d.err = "not made yet"; return d.js; } if (!r.ok) throw new Error("the server answered " + r.status); var text = await r.text(), js = JSON.parse(text); d.js = k === "slate" ? readAgain(js) : js; d.tag = r.headers.get("ETag") || ""; keep(k, text, d.tag); } d.at = Date.now(); d.err = ""; note("NET", "reading " + k, r.status === 304 ? "unchanged" : "updated"); }
       catch (e) { d.err = /abort/i.test(String(e && e.name)) ? "no answer in time" : String(e && e.message || e); fault("reading " + k, d.err); } finally { clearTimeout(t); }
       return d.js;
     })().finally(function () { busy[k] = null; }));

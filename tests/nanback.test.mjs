@@ -64,7 +64,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
   eq(typeof G.dedupRows, "function", "past rows have one dedup");
   if (G.dedupRows) eq(G.dedupRows([[1, 5], [2, 6], [1, 5], [3, 7]]).map((r) => r[0]), [1, 2, 3], "dedupRows keeps each past game once"); }
 
-/* 3d: slate duplicate cb/es */
+/* 3d: slate duplicate es; cb: only the bookmaker that was taken out listed it */
 { const t0 = Date.UTC(2026, 11, 26, 12), t = t0 + 3 * 36e5,
     day = { 501: { t, h: "Arsenal", a: "Chelsea", c: "England", l: "Premier League", li: 17 },
             cb9: { t, h: "Arsenal", a: "Chelsea FC", c: "", l: "Premier League", li: "soccer-england-premier-league" },
@@ -72,7 +72,7 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
             cb10: { t, h: "Liverpool", a: "Everton", c: "", l: "Premier League", li: "soccer-england-premier-league" },
             es10: { t, h: "Liverpool", a: "Everton", c: "England", l: "English Premier League", li: "soccer-england-eng-1" } },
     out = S.slate(new Map([["d", day], ["d2", { 501: day[501] }]]), t0, null);
-  eq(out.map((g) => g.id).sort(), ["501", "es10"], "slate: cb/es copies of a Sporty game and of each other stand once, same id in two day files once"); }
+  eq(out.map((g) => g.id).sort(), ["501", "es10"], "slate: an es copy of a Sporty game stands once, a cb one not at all, same id in two day files once"); }
 
 /* 3e: Jamaica league known; season name-match form for unjoined games */
 { ok(LEAGUES.has(8347) && /jamaica/i.test(LEAGUES.get(8347).land + LEAGUES.get(8347).name), "ESPN Jamaica league 8347 is in the list", LEAGUES.get(8347));

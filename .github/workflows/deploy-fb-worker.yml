@@ -49,6 +49,9 @@ jobs:
           node tests/locked-notes.test.mjs
           node tests/books.test.mjs
           node tests/shadow-price.test.mjs
+          node tests/only-three-books.test.mjs
+          node tests/newest.test.mjs
+          node tests/workflows.test.mjs
           node tests/aim.test.mjs
           node tests/recorder.test.mjs
           node tests/value.test.mjs
@@ -120,11 +123,10 @@ jobs:
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Give the server its PIN, the Cloudbet key and the usage token
+      - name: Give the server its PIN and the usage token
         working-directory: worker
         env:
           FB_PIN: ${{ secrets.FB_ENGINE_PIN || secrets.ENGINE_PIN || secrets.PIN || secrets.ENGINE_LOCK_PIN || secrets.LOCK_PIN || secrets.APP_PIN }}
-          CB_KEY: ${{ secrets.CLOUDBET_API_KEY }}
           RAW: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACC: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ANALYTICS: ${{ secrets.FB_CF_ANALYTICS_TOKEN }}
@@ -132,8 +134,7 @@ jobs:
           export CLOUDFLARE_API_TOKEN="$(printf '%s' "$RAW" | tr -d '[:space:]')" CLOUDFLARE_ACCOUNT_ID="$(printf '%s' "$ACC" | tr -d '[:space:]')"
           PIN="$(printf '%s' "$FB_PIN" | tr -d '[:space:]')"
           if printf '%s' "$PIN" | grep -Eq '^[0-9]{4,8}$'; then printf '%s' "$PIN" | npx --yes wrangler@latest secret put FB_ENGINE_PIN --config wrangler.toml; else echo "::warning::no PIN is saved (FB_ENGINE_PIN, 4 to 8 digits): the football server gets none now; one that was given earlier still locks it and makes no codes"; fi
-          CBK="$(printf '%s' "$CB_KEY" | tr -d '[:space:]')"
-          if [ -n "$CBK" ]; then printf '%s' "$CBK" | npx --yes wrangler@latest secret put CLOUDBET_API_KEY --config wrangler.toml; else npx --yes wrangler@latest secret delete CLOUDBET_API_KEY --config wrangler.toml >/dev/null 2>&1 <<< "y" || true; echo "::warning::CLOUDBET_API_KEY is not saved: only SportyBet's prices are recorded"; fi
+          npx --yes wrangler@latest secret delete CLOUDBET_API_KEY --config wrangler.toml >/dev/null 2>&1 <<< "y" || true # the key of a bookmaker that is no longer read
           USAGE="$(printf '%s' "$ANALYTICS" | tr -d '[:space:]')"
           if [ -n "$USAGE" ]; then
             printf '%s' "$USAGE" | npx --yes wrangler@latest secret put CF_USAGE_TOKEN --config wrangler.toml

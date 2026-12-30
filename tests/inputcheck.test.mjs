@@ -3,7 +3,7 @@ import * as G from "../tools/games-core.mjs";
 import * as Z from "../tools/season-core.mjs";
 import * as P from "../tools/past-job.mjs";
 import * as R from "../tools/ratings-core.mjs";
-import { newStore, foldPiece, joinCloudbet } from "../tools/lines-core.mjs";
+import { newStore, foldPiece, joinEspn } from "../tools/lines-core.mjs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const ev=(id,st="STATUS_FULL_TIME",o={})=>({id:String(id),uid:"s:600~l:700~e:"+id,date:"2026-12-20T15:00Z",competitions:[Object.assign({status:{type:{name:st,completed:true,state:"post"}},competitors:[{homeAway:"home",score:"2",team:{id:"10",displayName:"Alpha"},statistics:[{name:"shotsOnTarget",displayValue:"5"}]},{homeAway:"away",score:"1",team:{id:"20",displayName:"Beta"},statistics:[{name:"shotsOnTarget",displayValue:"3"}]}]},o)]});
 /* one malformed event must not lose the day; bad identity is left out */
@@ -40,9 +40,9 @@ ok(Object.keys(P.idsOf({100:{360:1}})).length===0,"single vote does not map a te
 /* joining: never onto a void fixture; country guard without pool country */
 { const st=newStore(), t=Date.UTC(2026,11,29,15);
   foldPiece(st,{src:"sr",at:t-36e5,g:[{i:1,t,h:["Arsenal","","",""],a:["Chelsea","","",""],hi:11,ai:12,l:"Premier League",li:17,si:9,c:"England",s:70,n:{void:70}}]});
-  foldPiece(st,{src:"cb",at:t-36e5,g:[{i:77,t,h:"Arsenal",a:"Chelsea",l:"Premier League",li:"soccer-england-premier-league",m:{w:[2000,3400,3800]}}]});
-  const j=joinCloudbet(st); const games=[...st.days.values()].flatMap(d=>Object.values(d));
-  ok(!games.find(g=>g.void&&g.cb),"cloudbet does not join void fixture"); }
+  foldPiece(st,{src:"es",at:t-36e5,g:[{i:77,t,h:"Arsenal",a:"Chelsea",l:"Premier League",li:"soccer-england-premier-league",m:{w:[2000,3400,3800]}}]});
+  const j=joinEspn(st); const games=[...st.days.values()].flatMap(d=>Object.values(d));
+  ok(!games.find(g=>g.void&&g.es),"a game of ESPN does not join void fixture"); }
 /* home/away reversal: names, ids and score stay together */
 { const st=newStore(), t=Date.UTC(2026,11,29,15);
   foldPiece(st,{src:"sr",at:t-36e5,g:[{i:1,t,h:["Arsenal","","",""],a:["Chelsea","","",""],hi:11,ai:12,l:"Premier League",li:17,si:9,c:"England",s:0,n:{wait:0}}]});

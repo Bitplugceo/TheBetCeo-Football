@@ -423,15 +423,15 @@
  },
  {
   "n": 36,
-  "title": "Cloudbet is asked more often",
-  "was": "The games of the next three hours were read every 15 minutes and the ones after them every 45 minutes or less.",
-  "now": "Owner's order of 30 December 2026: \"And yes let cloudbet be asked more often\". Games that start within three hours are read every 5 minutes, the ones up to eight hours away every 15 minutes, later ones every half hour to every few hours. Each run of the timer makes two reads, so no part of the coming days waits. This changes only how often is asked; what was reversed on 27 December 2026 stays reversed.",
-  "file": "worker/lines-sport.js",
+  "title": "Two bookmakers alone, and the price read last counts",
+  "was": "Cloudbet stood beside SportyBet. Its closed lines had no price, and SportyBet's stored price could be 30 minutes old or more while another bookmaker had one of now.",
+  "now": "Owner's orders of 30 December 2026: \"Then Let's use those 3 alone\" (Bangbet, SportyBet and Superbet; \"delete the rest permanently\") and \"We should confirm all the lines together. Maybe sportybet own is 30 minutes old and the other two can use latest. That's what we will use\". Football only: Superbet sends 3.5 megabytes for one football game, more than the server may read, so here it is Bangbet and SportyBet. For each box the price comes from the bookmaker that was read last and shows it; the other one confirms it and fills a box the newest does not show, with its own name and its own time. Nothing four hours older than the newest read counts, a box nobody shows stays NaN. A game that is opened, run or booked is asked for at Bangbet at that moment (at most once a minute); SportyBet is never asked more often for it. The fair price comes from ESPN's list (DraftKings), which is no bookmaker that is played, and from Bangbet where ESPN has none; a price is never held against the fair price of its own bookmaker. This takes the place of the older choice to ask Cloudbet more often.",
+  "file": "shared/fb-formula.js",
   "has": [
-   "next: [0, 3, 5, 1, MAIN]",
-   "later: [3, 8, 15, 0, MAIN]"
+   "function newest(base, add) {",
+   "opt.by === x.src ? [\"no_fair\""
   ],
-  "test": "tests/recorder.test.mjs"
+  "test": "tests/newest.test.mjs"
  },
  {
   "n": 37,
@@ -448,11 +448,11 @@
   "n": 38,
   "title": "One more bookmaker is read for prices (owner, 30 Dec 2026)",
   "was": "A price could only come from SportyBet or Cloudbet. A line that Cloudbet had closed, or a game whose copy of SportyBet was old, had no price anywhere else.",
-  "now": "Owner's order of 30 December 2026, after the same was approved for basketball: \"Yes. And that's how we will do it for the rest of the engines too\". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. They are for the shadow measurement: they change no line and no pick. Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here. When a shown pick has no price of SportyBet, or only an old one, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.",
+  "now": "Owner's order of 30 December 2026, after the same was approved for basketball: \"Yes. And that's how we will do it for the rest of the engines too\". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. Since the same day they are the lines of the engine beside SportyBet's (#36). Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here. When a shown pick has no price of SportyBet, or only an old one, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.",
   "file": "worker/books.js",
   "has": [
    "export const BOOKS = {",
-   "AHEAD_MS = 24 * HOUR, MAX_AGE_MS = 90 * MIN",
+   "AHEAD_MS = AHEAD_H * HOUR, MAX_AGE_MS = 90 * MIN",
    "export async function shadowPrices("
   ],
   "test": "tests/books.test.mjs"

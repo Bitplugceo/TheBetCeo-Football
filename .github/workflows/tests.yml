@@ -27,6 +27,12 @@ jobs:
       - name: The shadow price of a saved prediction
         if: ${{ !cancelled() }}
         run: node tests/shadow-price.test.mjs
+      - name: Only three bookmakers, and the newest read counts
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/only-three-books.test.mjs
+          node tests/newest.test.mjs
+          node tests/workflows.test.mjs
       - name: Price report, team names, clock
         if: ${{ !cancelled() }}
         run: node tests/value.test.mjs
@@ -110,6 +116,9 @@ jobs:
       - name: Tracked Picks holds the picks of Auto Parlay (in a real browser)
         if: ${{ !cancelled() }}
         run: node tests/shown-picks-page.test.mjs
+      - name: A game that is opened gets the price of this moment (in a real browser)
+        if: ${{ !cancelled() }}
+        run: node tests/price-now-page.test.mjs
 
       - name: Tracked Picks shows the live score and clock (browser)
         if: ${{ !cancelled() }}
