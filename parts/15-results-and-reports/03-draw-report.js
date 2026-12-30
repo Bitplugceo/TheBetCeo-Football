@@ -43,7 +43,7 @@
     rows.push(x.storageBytes == null ? { name: "Storage size", sev: "watch", detail: "no data: this phone would not say", fix: "open the page again; if picks stop saving, free space" }
       : { name: "Storage size", sev: x.storageBytes > 4500000 ? "bad" : x.storageBytes > 2000000 ? "watch" : "ok", detail: Math.round(x.storageBytes / 1024) + " KB of stored text on this phone", fix: x.storageBytes > 2000000 ? "back up picks, then clear old site data if saving fails" : "nothing to do" });
     rows.push({ name: "Save failures", sev: x.saveFails > 0 ? "bad" : "ok", detail: (x.saveFails || 0) + " failed saves this visit", fix: x.saveFails > 0 ? "free space on this phone, then make any change to save again" : "nothing to do" });
-    rows.push(x.stuck == null ? { name: "Stuck pending", sev: "watch", detail: "no data: picks not read yet", fix: "refresh; settlement runs every hour" }
+    rows.push(x.stuck == null ? { name: "Stuck pending", sev: "watch", detail: "no data: picks not read yet", fix: "refresh; settlement runs every ten minutes" }
       : { name: "Stuck pending", sev: x.stuck > 0 ? "watch" : "ok", detail: x.stuck + " picks waiting over two days", fix: x.stuck > 0 ? "check the result source in Engine Health; settle by hand only if the score is known" : "nothing to do" });
     rows.push(!x.recorder ? { name: "Recorder faults", sev: "watch", detail: "no data: the hourly job has not reported", fix: "refresh in a few minutes; if it stays, the recorder job is down" }
       : { name: "Recorder faults", sev: x.recorder.length ? "bad" : "ok", detail: x.recorder.length ? x.recorder.join("; ") : "none reported", fix: x.recorder.length ? "see Engine Health sources; prices may be stale until it clears" : "nothing to do" });

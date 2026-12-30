@@ -66,7 +66,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 20 | `parts/12-learner/01-learning-page-help.js` | 99 | textOf, style, build, show, close, decorate, queue, install and 1 more | 62, 63, 68, 87 | open |
 | 21 | `parts/12-learner/01-page-edge-lab.html` | 2 | #edgeLab, #elClose, #elTabs, #elBody |  | open |
-| 22 | `parts/12-learner/02-learn-parts.js` | 29 | dn2, marketRows, learnParts, drawLearn | 3, 6, 8, 23, 38, 59, 62 | open |
+| 22 | `parts/12-learner/02-learn-parts.js` | 30 | marketRows, learnParts, drawLearn | 3, 6, 8, 23, 38, 59, 62 | open |
 | 23 | `parts/12-learner/03-draw-lab.js` | 37 | drawHealth, stats, drawLab, copy, file, plain, learnText, csv and 1 more | 3, 4, 8, 22, 38, 59, 62, 65, 68 | open |
 
 ## 14. Auto Parlay

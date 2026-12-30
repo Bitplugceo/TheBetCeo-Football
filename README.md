@@ -255,7 +255,7 @@ bookmaker, and keeps a pick when SportyBet pays more. Picks run in shadow until 
 
 - `shared/fb-formula.js` the formula, one text for page, job and server
 - `worker/` the server: records prices every five minutes, holds the picks, the PIN lock, notifications and SportyBet codes
-- `tools/lines-job.mjs` and `tools/engine-job.mjs` every hour: prices and results, then predictions, settlement, league and market trust
+- `tools/lines-job.mjs` and `tools/engine-job.mjs` every hour, and again every ten minutes in between: prices and results, then predictions, settlement, league and market trust
 - `tools/past-job.mjs` every day: past games, team ratings, the learner; once a week the test on past seasons
 - `tests/` run before every deploy
 
