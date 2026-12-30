@@ -52,6 +52,8 @@ jobs:
           node tests/only-three-books.test.mjs
           node tests/newest.test.mjs
           node tests/workflows.test.mjs
+          node tests/fixture-list.test.mjs
+          node tests/slip-mix.test.mjs
           node tests/aim.test.mjs
           node tests/recorder.test.mjs
           node tests/value.test.mjs

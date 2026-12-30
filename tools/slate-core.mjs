@@ -38,10 +38,15 @@ export function landOf(g, L) {
   if (g.c || !/^soccer-/.test(g.li)) return g.c || ""; const k = String(g.li).slice(7), hit = L.find(([s]) => s && (k === s || k.startsWith(s + "-"))); if (hit) return hit[1];
   const n = slug(g.l), i = n ? k.indexOf("-" + n) : -1, s = i > 0 ? k.slice(0, i) : k.split("-")[0]; return s.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
 }
+/* LOCKED NOTE #40: chosen by the owner, see LOCKED-NOTES.md. A game stands in the list of its day only when SportyBet or Bangbet has it on its own fixture list. A game that only ESPN or the results feed
+   knows is left out, and so is one that the bookmaker took off its list: not seen for a day while that bookmaker's list was read on. */
+export const OFF_LIST = DAY;
+export function fixtures(days) { const last = {}; for (const games of days.values()) for (const g of Object.values(games)) for (const k of ["sb", "bb"]) if (g[k] && g[k].seen > (last[k] || 0)) last[k] = g[k].seen; return last; }
+export const onList = (g, last) => ["sb", "bb"].some((k) => g[k] && !((last[k] || 0) - (g[k].seen || 0) > OFF_LIST));
 export function slate(days, now, rate, forms) {
-  const L = lands(days), waiting = (id) => /^(cb|es)/.test(id);
+  const last = fixtures(days), L = lands(days), waiting = (id) => /^(cb|es)/.test(id);
   /* one game once: the same number in two day files, and an es copy of a game another list already carries, stand once. cb: only the bookmaker that was taken out listed it */
-  const byId = new Map(); for (const games of days.values()) for (const [id, g] of Object.entries(games)) if (g.t > now && g.t <= now + AHEAD && !g.void && g.h && g.a && !id.startsWith("cb")) byId.set(id, g);
+  const byId = new Map(); for (const games of days.values()) for (const [id, g] of Object.entries(games)) if (g.t > now && g.t <= now + AHEAD && !g.void && g.h && g.a && !id.startsWith("cb") && onList(g, last)) byId.set(id, g);
   const entries = [...byId], own = entries.filter(([id]) => !waiting(id)).map(([id, g]) => Object.assign({}, g, { id }));
   const out = []; for (const [id, g] of entries) {
     if (waiting(id) && findSame(own, g)) continue;

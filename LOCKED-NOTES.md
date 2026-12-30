@@ -231,3 +231,15 @@ Before: A price could only come from SportyBet or Cloudbet. A line that Cloudbet
 Now: Owner's order of 30 December 2026, after the same was approved for basketball: "Yes. And that's how we will do it for the rest of the engines too". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. Since the same day they are the lines of the engine beside SportyBet's (#36). Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here. When a shown pick has no price of SportyBet, or only an old one, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.  
 Where: `worker/books.js`  
 Behaviour test: `tests/books.test.mjs`
+
+**#39 The slip of Auto Parlay is mixed over leagues and markets, and EV can be set (owner, 30 Dec 2026)**  
+Before: The slip took the games with the highest chance, whatever league or market they came from, and the EV was worked out but could not be set.  
+Now: Owner's order of 30 December 2026: "I wand it to show the Ev settings too" and "If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. EV (chance times price, less 1) stands in the settings: Off, 0, 3, 5 or 10 percent and more; it begins at Off. On, only picks with a known price that bring at least that much go on the slip, best value first; no price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).  
+Where: `index.html`  
+Behaviour test: `tests/slip-mix.test.mjs`
+
+**#40 The games of a day come from the bookmakers' own fixture list (owner, 30 Dec 2026)**  
+Before: Games that only ESPN or the results feed knew stood in the list too, and a game a bookmaker had taken off its list stayed until its start.  
+Now: Owner's order of 30 December 2026: "for football let's make sure the game it's loading is 100% from the fixture list for that day selected ... It should use either sportybet fixture or bangbet own". A game is in the list, predicted and shown only when SportyBet or Bangbet has it on its own list for that day. When a bookmaker's list was read on for a day without the game, it is off that list. ESPN gives results and a fair price, never a game. Football only: the lists of the other five engines are SportyBet's already.  
+Where: `tools/slate-core.mjs`  
+Behaviour test: `tests/fixture-list.test.mjs`

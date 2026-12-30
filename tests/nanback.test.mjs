@@ -66,13 +66,13 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
 
 /* 3d: slate duplicate es; cb: only the bookmaker that was taken out listed it */
 { const t0 = Date.UTC(2026, 11, 26, 12), t = t0 + 3 * 36e5,
-    day = { 501: { t, h: "Arsenal", a: "Chelsea", c: "England", l: "Premier League", li: 17 },
+    day = { 501: { t, h: "Arsenal", a: "Chelsea", c: "England", l: "Premier League", li: 17, sb: { seen: t0, s: [Math.round(t0 / 6e4)] } },
             cb9: { t, h: "Arsenal", a: "Chelsea FC", c: "", l: "Premier League", li: "soccer-england-premier-league" },
             es9: { t, h: "Arsenal", a: "Chelsea", c: "England", l: "English Premier League", li: "soccer-england-eng-1" },
             cb10: { t, h: "Liverpool", a: "Everton", c: "", l: "Premier League", li: "soccer-england-premier-league" },
             es10: { t, h: "Liverpool", a: "Everton", c: "England", l: "English Premier League", li: "soccer-england-eng-1" } },
     out = S.slate(new Map([["d", day], ["d2", { 501: day[501] }]]), t0, null);
-  eq(out.map((g) => g.id).sort(), ["501", "es10"], "slate: an es copy of a Sporty game stands once, a cb one not at all, same id in two day files once"); }
+  eq(out.map((g) => g.id).sort(), ["501"], "slate: a game that only ESPN has is not in the list (LOCKED #40), an es copy stands once, a cb one not at all, same id in two day files once"); }
 
 /* 3e: Jamaica league known; season name-match form for unjoined games */
 { ok(LEAGUES.has(8347) && /jamaica/i.test(LEAGUES.get(8347).land + LEAGUES.get(8347).name), "ESPN Jamaica league 8347 is in the list", LEAGUES.get(8347));
