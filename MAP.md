@@ -153,7 +153,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 72 | `worker/book.js` | 21 | legs, stop, lane, bookPost, MAX, HEAD | 61, 77, 82, 83 | open |
 | 73 | `worker/books-sport.js` | 8 | OU, PREFIX, MARKETS, FULL, SUPER | 74 | open |
-| 74 | `worker/books.js` | 146 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 17 more | 73, 77, 98 | open |
+| 74 | `worker/books.js` | 177 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 22 more | 73, 77, 91, 98 | open |
 | 75 | `worker/engine-lock.js` | 108 | sha256Hex, hmacHex, sameHex, shortText, callerOf, soundCount, createEngineLock, key and 7 more | 77 | open |
 | 76 | `worker/espn.js` 🔒 | 33 | espnDay, espnNext, ask, espnTick, MIN, DAYS, STATE | 77, 78, 98 | open |
 | 77 | `worker/fb-worker.js` | 90 | ready, health, status, ownPagesOnly, appMirrorRoute, BUILD, CORS, FILES and 6 more | 72, 74, 75, 76, 78, 79, 80, 81, 82, 84 | open |
@@ -180,7 +180,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 88 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 86, 113, 114, 115, 116, 117, 118, 119 | open |
 | 89 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 90 | open |
 | 90 | `tools/clock.mjs` | 23 | late, main | 89, 114 | open |
-| 91 | `tools/engine-job.mjs` | 58 | compact, picksOf, learning, main, DAY, KEEP, shortOf, saidOf | 61, 78, 97, 104, 105, 106, 109, 111, 113, 114 | open |
+| 91 | `tools/engine-job.mjs` | 69 | compact, picksOf, learning, main, DAY, KEEP, shortOf, saidOf and 2 more | 61, 74, 78, 97, 104, 105, 106, 109, 111, 113 | open |
 | 92 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 3, 8, 16, 17, 22, 44, 50, 64, 71 | open |
 | 93 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 95, 97, 104 | open |
 | 94 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 114 | open |
@@ -209,11 +209,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 113 | `.github/workflows/check.yml` | 35 |  | 88, 91, 98 | open |
 | 114 | `.github/workflows/clock.yml` | 91 |  | 88, 90, 91, 94, 98 | open |
-| 115 | `.github/workflows/deploy-fb-worker.yml` | 146 |  | 88 | open |
+| 115 | `.github/workflows/deploy-fb-worker.yml` | 147 |  | 88 | open |
 | 116 | `.github/workflows/look.yml` | 42 |  | 88, 101 | open |
 | 117 | `.github/workflows/past.yml` | 34 |  | 88, 104 | open |
 | 118 | `.github/workflows/report.yml` | 32 |  | 88, 107 | open |
-| 119 | `.github/workflows/tests.yml` | 159 |  | 88 | open |
+| 119 | `.github/workflows/tests.yml` | 162 |  | 88 | open |
 
 ## The paths between the files
 

@@ -21,6 +21,9 @@ jobs:
       - name: The extra bookmakers (Bangbet, Superbet)
         if: ${{ !cancelled() }}
         run: node tests/books.test.mjs
+      - name: The shadow price of a saved prediction
+        if: ${{ !cancelled() }}
+        run: node tests/shadow-price.test.mjs
       - name: Price report, team names, clock
         if: ${{ !cancelled() }}
         run: node tests/value.test.mjs
