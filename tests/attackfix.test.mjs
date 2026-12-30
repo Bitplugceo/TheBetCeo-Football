@@ -1,5 +1,5 @@
 /* Attack fixes: five markets, inputs, Auto Parlay. Run: node tests/attackfix.test.mjs */
-import { APP, SCREENS } from "./page-text.mjs";
+import { APP, PARLAY, SCREENS } from "./page-text.mjs";
 import fs from "fs";
 import F from "../shared/fb-formula.js";
 import * as L from "../tools/lines-core.mjs";
@@ -74,7 +74,7 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
 ok(!F.scoreChances&&!F.fairScores&&!F.scoreIndex,"score helpers deleted");
 /* app static regressions */
 { const app=APP;
-  ok(/apLegs/.test(app)&&!/S\.legs\s*=\s*Math\.max/.test(app),"AP legs count not colliding");
+  ok(/apLegs/.test(PARLAY)&&!/S\.legs\s*=\s*Math\.max/.test(app),"AP legs count not colliding");
   ok(/few_form/.test(app.split("whyText")[1]||""),"whyText knows few_form");
   ok(!/Draw and correct score only/.test(SCREENS),"screens five markets"); }
 /* attack round 2 */

@@ -1,6 +1,6 @@
 /* Owner order (football): no "Games used" list, "NaN" is the missing-value word, the proven fetch faults, AP/output parity.
    Run: node tests/nanback.test.mjs */
-import { APP, PAGE } from "./page-text.mjs";
+import { APP, PAGE, PARLAY } from "./page-text.mjs";
 import fs from "fs"; import path from "path"; import { fileURLToPath } from "url"; import { createRequire } from "module";
 import F from "../shared/fb-formula.js"; import * as G from "../tools/games-core.mjs"; import * as S from "../tools/slate-core.mjs";
 import { findSame, nameScore } from "../tools/team-names.mjs"; import { LEAGUES } from "../tools/espn-leagues.mjs";
@@ -87,8 +87,8 @@ const TV = createRequire(import.meta.url)("../shared/table-view.js");
 
 /* 4: AP/output parity in the built page sources */
 { const app = APP;
-  ok(/↳/.test(app) && /apWin/.test(app) && /conf-/.test(app), "AP subrow repeats with ↳, Win% cell is apWin, grade carries conf class");
-  ok(/p\.list\.forEach/.test(app) && /AUTO PARLAY/.test(app), "five markets in output and Auto Parlay");
+  ok(/↳/.test(PARLAY) && /apWin/.test(PARLAY) && /conf-/.test(app), "AP subrow repeats with ↳, Win% cell is apWin, grade carries conf class");
+  ok(/p\.list\.forEach/.test(app) && /p\.list\.filter/.test(PARLAY) && /AUTO PARLAY/.test(PARLAY), "five markets in output and Auto Parlay");
   ok(/#\s*" \+ \(i \+ 1\)|rank/.test(app), "AP rows carry their rank number");
   ok(/Required:/.test(app) && /Edge/.test(app), "why box shows edge and Required");
   ok(/apFooter/.test(PAGE) && /apSeg|fb-seg/.test(app + PAGE), "AP footer slip and segmented settings controls stand"); }

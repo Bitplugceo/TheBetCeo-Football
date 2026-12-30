@@ -1,7 +1,7 @@
 /* Builder D football UI parity round2: learning/report/health/edge gaps.
    Draw + correct score only, no odds shown (#29), existing data only.
    Run: node tests/ui-parity-d.test.mjs */
-import { APP } from "./page-text.mjs";
+import { APP, PAGE, PARLAY } from "./page-text.mjs";
 import fs from "node:fs";
 const src = APP;
 let pass = 0, fail = 0;
@@ -143,7 +143,7 @@ has(/saveFailCount\+\+|saveFailCount \+= 1/, "save failures are counted, not jus
 has(/watchdogRows\(/, "watchdog section uses the expanded checks");
 
 /* locked scope */
-ok(/AUTO PARLAY/.test(src) && /apLegs/.test(src), "Auto Parlay with legs selector (the owner, 29 Dec)");
+ok(/AUTO PARLAY/.test(PARLAY) && /apLegs/.test(PARLAY), "Auto Parlay with legs selector (the owner, 29 Dec)");
 has(/ou: "Over\/Under Goals"/, "five markets, draw/CS deleted");
 ok(!/moveStats[\s\S]{0,400}two\(|Lines[\s\S]{0,600}sb\.was\)/.test(src), "lines tab shows no odds value");
 

@@ -1,0 +1,48 @@
+<!-- PART of index.html. -->
+<div id="trackerModal" class="tracker-modal" role="dialog" aria-modal="true" aria-labelledby="trackerHeadTitle" aria-hidden="true">
+<div class="tracker-panel">
+<div class="tracker-head">
+<span id="trackerHeadTitle" role="button" tabindex="0" title="Back to tracked picks" style="cursor:pointer">Tracked Picks</span>
+<span id="trackerStatusLabel" style="position: absolute; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 900; pointer-events: none; white-space: nowrap;"></span>
+<div class="tracker-head-actions">
+<button type="button" id="trackerAutoParlayBtn" class="tracker-insights-btn" title="Auto Parlay, and the SportyBet code" aria-label="Auto Parlay">🎯</button>
+<button type="button" id="trackerMilitaryRaidBtn" class="tracker-insights-btn" title="Military Raid: read everything new and settle" aria-label="Military Raid">🚨</button>
+<button type="button" id="trackerConfigBtn" class="tracker-insights-btn" title="Self-learning engine (read-only)" aria-label="Self-learning engine">⚙️</button>
+<button type="button" id="trackerCopyDataBtn" class="tracker-insights-btn" title="Copy tracker data to clipboard" aria-label="Copy tracker data">📋</button>
+<span class="engine-battery" id="engineHealthBatteryWrap" title="Picks that beat the last fair price" style="display:none"><span class="engine-battery-shell"><span class="engine-battery-fill" id="enginePerfFill" style="width: 0%"></span></span><span class="engine-battery-pct" id="enginePerfPct">NaN</span></span>
+<button type="button" id="trackerCloseBtn" class="tracker-close" aria-label="Close">✕</button>
+</div>
+</div>
+<div class="tracker-summary" id="trackerSummary">0 live • 0 wins • 0 losses</div>
+<div class="tracker-body-scroll" id="trackedPicksWrap">
+<div id="view"></div>
+<div id="trackerEmpty" class="tracker-empty">No tracked picks saved yet.</div>
+<div class="table-wrap tracker-table-wrap" id="pickTableWrap">
+<table id="trackedPicksTable">
+<thead><tr><th>Date</th><th>League</th><th>Match</th><th>Market</th><th>Line</th><th>Pick</th><th>Grade</th><th>Status</th></tr></thead>
+<tbody id="trackedPicksBody"></tbody>
+</table>
+</div>
+</div>
+<div id="trackerDeleteConfirm" class="tracker-delete-confirm" aria-hidden="true">
+<div class="tracker-delete-confirm-card" role="dialog" aria-modal="true" aria-labelledby="trackerDeleteConfirmText">
+<p id="trackerDeleteConfirmText"></p>
+<div class="tracker-delete-confirm-actions"><button type="button" id="trackerDeleteCancelBtn">Cancel</button><button type="button" id="trackerDeleteOkBtn" class="tracker-delete-ok">OK</button></div>
+</div>
+</div>
+</div>
+</div>
+<div id="manualSettleOverlay" class="manual-settle-overlay" aria-hidden="true">
+<div class="manual-settle-card" role="dialog" aria-modal="true" aria-labelledby="manualSettleTitle" aria-describedby="manualSettleMarket">
+<p id="manualSettleTitle" class="manual-settle-title"></p>
+<p id="manualSettleMatch" class="manual-settle-match"></p>
+<p id="manualSettleMarket" class="manual-settle-market"></p>
+<div class="manual-settle-teams">
+<label for="manualSettleInputA"><span id="manualSettleLabelA">Team A</span><input id="manualSettleInputA" type="text" inputmode="numeric" autocomplete="off" /></label>
+<label for="manualSettleInputB"><span id="manualSettleLabelB">Team B</span><input id="manualSettleInputB" type="text" inputmode="numeric" autocomplete="off" /></label>
+</div>
+<label id="manualSettleOr" for="manualSettleInput" class="manual-settle-market" style="display:block">or VOID when the game was called off:</label>
+<input id="manualSettleInput" type="text" autocomplete="off" autocapitalize="characters" />
+<div class="manual-settle-actions"><button type="button" id="manualSettleCancelBtn">Cancel</button><button type="button" id="manualSettleOkBtn">OK</button></div>
+</div>
+</div>

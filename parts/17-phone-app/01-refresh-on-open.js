@@ -18,6 +18,7 @@
   }
   ["click", "change", "input"].forEach(function (t) { document.addEventListener(t, touched, true); });
   function busy() {
+    try { if (window.__apRunning && window.__apRunning()) return true; } catch (_e) {}
     try { if (g_manualSettleInFlight) return true; } catch (_e) {}
     try { if (g_trackerSaveInFlight) return true; } catch (_e) {}
     return false;

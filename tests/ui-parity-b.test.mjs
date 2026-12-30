@@ -1,7 +1,7 @@
 /* Builder B football UI parity: draw + correct score only, no odds shown, no Auto Parlay.
    Source assertions for wiring + unit extraction of the pure helpers of the page.
    Run: node tests/ui-parity-b.test.mjs */
-import { APP } from "./page-text.mjs";
+import { APP, PAGE, PARLAY } from "./page-text.mjs";
 import fs from "node:fs";
 const src = APP;
 let pass = 0, fail = 0;
@@ -74,38 +74,11 @@ has(/manualSettleOverlay"\)\.addEventListener\("keydown"/, "custom settle keys a
 has(/e\.key === "Enter"[\s\S]{0,120}customOk\(\)/, "Enter confirms custom settle");
 has(/e\.key === "Escape"[\s\S]{0,120}customEnd\(\)/, "Escape cancels custom settle");
 
-/* 6 AP min-grade + labelled Rank, copy-slip/Slip summary gated, higher-edge leg explicit */
-const gradeAtLeast = load("gradeAtLeast");
-ok(!!gradeAtLeast, "gradeAtLeast helper exists");
-if (gradeAtLeast) eq(
-  [gradeAtLeast("A", ""), gradeAtLeast("", ""), gradeAtLeast("A", "B"), gradeAtLeast("B", "B"), gradeAtLeast("C", "B"), gradeAtLeast("", "C"), gradeAtLeast("C", "C"), gradeAtLeast("A", "A"), gradeAtLeast("B", "A")],
-  [true, true, true, true, false, false, true, true, false], "min-grade ordering A>B>C, ungraded never passes a minimum");
-has(/apMinGrade/, "AP min-grade control is injected from JS");
-has(/Min grade/, "AP min-grade control is labelled");
-has(/Rank: Strongest|Rank.*Strongest/, "Rank Strongest is labelled");
-has(/Rank: Kickoff|Rank.*Kickoff/, "Rank Kickoff is labelled");
-has(/data-rank/, "rank control is a real segmented control");
-has(/gradeAtLeast\(d\.grade, S\.minGrade\)/, "min-grade filters the AP rows themselves, not only games");
-has(/slipLegs\(list, S\.minGrade\)/, "min-grade filters slip legs before choosing");
-has(/Slip: /, "Slip N legs summary exists");
-has(/data-slipcopy|Copy slip/, "copy-slip exists");
-has(/shadow[^\n]{0,80}no code|no code[^\n]{0,80}shadow/i, "shadow slip says no code");
-const chooseLeg = load("chooseLeg", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };");
-ok(!!chooseLeg, "chooseLeg helper exists");
-if (chooseLeg) {
-  const d = (market, edge, play = true) => ({ market, edge, play, ap: play, pick: "Over 2.5", grade: "B", chance: 0.6+edge });
-  /* original identity (pre-parity bookSheet: [draw, score], first playable per game; page.test
-     expects marketId 1 / outcomeId 2). No rule of the owner replaced it with higher-edge. */
-  eq(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).d.market, "btts", "both playable: strongest first");
-  eq(chooseLeg([d("ou", 0.09), d("btts", 0.03)]).d.market, "ou", "both playable: strongest edge wins");
-  eq(chooseLeg([d("ou", 0.03, false), d("btts", 0.09)]).d.market, "btts", "ou not playable: btts is the leg");
-  ok(/strongest/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).why) && /one leg per game/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09)]).why), "the choice says why");
-  eq(chooseLeg([d("ou", 0.03), d("btts", 0.09, false)]).d.market, "ou", "a shadow leg is never chosen over a play leg");
-  eq(chooseLeg([d("ou", 0.03, false), d("btts", 0.09, false)]), null, "no play leg, no slip leg");
-  ok(/strongest/.test(chooseLeg([d("ou", 0.03), d("btts", 0.09, false)]).why), "single playable market is said");
-}
-ok(!/at " \+ two\(x\.d\.price\)/.test(src), "book sheet shows no odds price (#29)");
-has(/chooseLeg\(p\.list, minGrade\)/, "book/AP slip uses strongest-edge choice");
+/* 6 Auto Parlay is the page of the other five engines (owner's order of 30 December 2026); what it does is tested in page.test.mjs */
+ok(/data-g="B"/.test(PAGE) && /data-r="TIME"/.test(PAGE), "min grade and Rank by stand under Settings");
+ok(/if \(gradeRank\(x\.grade\) < gradeRank\(S\.cfg\.minGrade \|\| "B"\)\) return false;/.test(PARLAY), "min-grade filters every pick, so the slip too");
+ok(/Copy slip/.test(PARLAY) && !/two\(x\.d\.price\)|\.price/.test(PARLAY), "Copy slip, and no price anywhere on the page (#29)");
+ok(!/chooseLeg|bookSheet|drawAp|apToolsB/.test(src + PARLAY), "nothing of football's old page is left");
 
 /* 7 share backup with download fallback */
 has(/navigator\.share/, "backup uses navigator.share when available");
@@ -120,44 +93,10 @@ has(/addEventListener\("offline"|addEventListener\("online"/, "online/offline re
 has(/replayLog|unsent/, "notes made before the debugger existed are replayed into it");
 
 /* locked scope: draw + correct score only, no Auto Parlay feature added */
-ok(/AUTO PARLAY/.test(src) && /apLegs/.test(src), "Auto Parlay with legs selector (the owner, 29 Dec)");
+ok(/AUTO PARLAY/.test(PARLAY) && /apLegs/.test(PARLAY), "Auto Parlay with legs selector (the owner, 29 Dec)");
 has(/ou: "Over\/Under Goals"/, "five markets, draw/CS deleted");
 
 
-/* attack round: AP filters reach the sheet, honest counts/messages, 50 cap, dedupe, ASCII copy */
-has(/function bookSheet\(fromAp\)/, "bookSheet knows whether it was opened in AP");
-has(/fromAp \? \(S\.apLegs \|\| \[\]\)\.slice\(\)/, "opened in AP: the sheet books S.apLegs (day/leagues/min grade as chosen)");
-has(/apBook"\)\.addEventListener\("click", function \(\) \{ bookSheet\(true\); \}\)/, "the AP button opens the sheet from AP");
-has(/All coming games, not the Auto Parlay filters/, "global entry is labelled as all coming games");
-has(/From Auto Parlay: the day, leagues and min grade you chose/, "AP entry is labelled with its filters");
-ok(!/names\.length\) \+ " chosen"/.test(src), "league chosen count is not the search-filtered count");
-has(/Object\.keys\(by\)\.length\) \+ " chosen"/, "league chosen count counts all chosen leagues while searching");
-has(/Untick/, "over 50 legs: the sheet tells the owner to untick");
-ok(!/Split into codes/.test(src), "over 50 legs: no Split instruction in the sheet");
-has(/legs\.length > 50/, "booking itself refuses over 50 ticked legs before SlipBook");
-const tickFirst = load("tickFirst");
-ok(!!tickFirst, "tickFirst helper exists");
-if (tickFirst) {
-  const legs55 = Array.from({ length: 55 }, (_, i) => ({ d: { market: "ou", edge: i / 100 } }));
-  const t = tickFirst(legs55);
-  ok(t.filter(Boolean).length === 50 && !t[0] && !t[4] && t[5] && t[54], "55 legs: only the strongest 50 by edge are pre-ticked");
-  ok(tickFirst(legs55.slice(0, 50)).every(Boolean), "50 legs: all ticked");
-  const mixed = tickFirst([{ d: { market: "ou", edge: null } }, { d: { market: "ou", edge: 0.5 } }].concat(Array.from({ length: 49 }, () => ({ d: { market: "ou", edge: 0.1 } }))));
-  ok(mixed.filter(Boolean).length === 50 && !mixed[0] && mixed[1], "a leg with no edge is ticked last, not first");
-}
-const slipLegs = load("slipLegs", "var MARKET = { ou: 'Over/Under', btts: 'BTTS' };" + (extract("chooseLeg") || ""));
-ok(!!slipLegs, "slipLegs helper exists");
-if (slipLegs) {
-  const g = (id) => ({ g: { id }, p: { ok: true, list: [{ market: "ou", play: true, ap: true, grade: "B", pick: "Over 2.5", edge: 0.03, chance: 0.5, price: 2 }, { market: "btts", play: true, ap: true, grade: "B", pick: "Yes", edge: 0.09, chance: 0.5, price: 2 }] } });
-  eq(slipLegs([g(71), g("71"), g(72)]).map((x) => String(x.g.id)), ["71", "72"], "slipLegs dedupes by game id (number and string are one game)");
-}
-const slipText = load("slipText", "var pct = function (x) { return Math.round(100 * x) + '%'; }; var when = function () { return 'today'; }; var MARKET = { ou: 'Over/Under Goals' }; var nb = function (t) { return String(t).replace(/(\d)-(\d)/g, '$1\u2011$2'); };");
-ok(!!slipText, "slipText helper exists");
-if (slipText) {
-  const txt = slipText([{ g: { h: "A", a: "B", t: 1 }, d: { market: "ou", pick: "Over 2.5", grade: "B", chance: 0.2, price: 2 }, why: "strongest - one leg per game" }]);
-  ok(txt.includes("Over/Under Goals Over 2.5") && txt.includes("Combined chance"), "copied slip market + combined chance: " + txt);
-  ok(!/[\u2011\u2014]/.test(txt), "copied slip has no non-breaking hyphen or em dash");
-}
 const trackerEmptyText = load("trackerEmptyText");
 ok(!!trackerEmptyText, "trackerEmptyText helper exists");
 if (trackerEmptyText) {

@@ -91,18 +91,11 @@ if (swScript) {
   ok("throttle window is five minutes", /300000/.test(swScript));
 }
 
-/* All Predictions table: seven columns, Pick (5th) bold, no 8th column rule */
-const widthOf = (css, n) => { const m = new RegExp("nth-child\\(" + n + "\\)[^}]*\\{width:(\\d+(?:\\.\\d+)?)%\\}").exec(css); return m ? Number(m[1]) : null; };
-const lookWidths = [1, 2, 3, 4, 5, 6, 7].map((n) => widthOf(look, n));
-ok("look.css gives all seven columns a width", lookWidths.every((w) => w !== null), JSON.stringify(lookWidths));
-ok("look.css seven widths add to 100", lookWidths.reduce((a, b) => a + (b || 0), 0) === 100, JSON.stringify(lookWidths));
-ok("look.css has no 8th AP column", !/:is\(#apAllTbl,#apSpecTbl\)[^{]*nth-child\(8\)/.test(look));
-ok("look.css bolds Pick, the 5th column", /:is\(#apAllTbl,#apSpecTbl\) td:nth-child\(5\)\{font-weight:900\}/.test(look));
-ok("look.css no longer bolds Grade as if it were Pick", !/:is\(#apAllTbl,#apSpecTbl\) td:nth-child\(6\)\{font-weight:900\}/.test(look));
-const appWidths = [1, 2, 3, 4, 5, 6, 7].map((n) => { const m = new RegExp("#apAllTbl\\.apFull :is\\(th, td\\):nth-child\\(" + n + "\\) \\{ width: (\\d+(?:\\.\\d+)?)%; \\}").exec(appCss); return m ? Number(m[1]) : null; });
-ok("app.css seven widths add to 100", appWidths.every((w) => w !== null) && appWidths.reduce((a, b) => a + b, 0) === 100, JSON.stringify(appWidths));
-ok("app.css widths match look.css", JSON.stringify(appWidths) === JSON.stringify(lookWidths), JSON.stringify(appWidths) + " vs " + JSON.stringify(lookWidths));
-ok("app.css bolds Pick too", /#apAllTbl\.apFull td:nth-child\(5\) \{ font-weight: 900; \}/.test(appCss));
+/* Auto Parlay table: the eight columns of the other engines, with their widths */
+const widths = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => { const m = new RegExp("#apAllTbl td:nth-child\\(" + n + "\\)\\{width:(\\d+)%\\}").exec(look); return m ? Number(m[1]) : null; });
+ok("the eight columns have the widths of the other engines", JSON.stringify(widths) === "[11,12,18,14,9,12,10,10]", JSON.stringify(widths));
+ok("Pick, the 6th column, is bold", /#apAllTbl td:nth-child\(6\)\{font-weight:900\}/.test(look));
+ok("football has no Auto Parlay style of its own", !/apAllTbl|apSeg|apFooter/.test(appCss));
 
 /* small phones: AP toolbar at 440 and 380, learning grid at 420, like basketball */
 ok("440px AP toolbar", /@media \(max-width:440px\)\{#apToolbar\{gap:6px;padding:10px 8px\}#apToolbar \.apTool\{padding:8px 8px\}/.test(look));

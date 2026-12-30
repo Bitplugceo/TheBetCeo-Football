@@ -32,9 +32,10 @@
 /* LOCKED NOTE #28: chosen by the owner, see LOCKED-NOTES.md. */
 /* LOCKED NOTE #29: chosen by the owner, see LOCKED-NOTES.md. */
 @@ shared/look.js
+@@ shared/match-list.js
 </script>
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@1,800;1,900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Nunito:ital,wght@1,800;1,900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <title>TheBetCeo ⚽</title>
 <script>(function () { try { var ios = /iPhone|iPad|iPod/.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), m = document.querySelector('meta[name="viewport"]'); if (ios && m) m.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"); var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null, applyTheme = function () { var dark = !!(mq && mq.matches); document.documentElement.classList.toggle("dark-mode", dark); if (document.body) document.body.classList.toggle("dark-mode", dark); }; applyTheme(); document.addEventListener("DOMContentLoaded", applyTheme); if (mq && mq.addEventListener) mq.addEventListener("change", applyTheme); else if (mq && mq.addListener) mq.addListener(applyTheme); } catch (_e) {} })();</script>
 <script>(function () { if (!("serviceWorker" in navigator) || !/^https:/.test(location.protocol)) return; window.addEventListener("load", function () { var hadController = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!hadController) { hadController = true; return; } try { var btn = document.getElementById("fbSwReloadBtn"); if (!btn && document.body) { btn = document.createElement("button"); btn.id = "fbSwReloadBtn"; btn.type = "button"; btn.textContent = "Update ready — reload"; btn.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#d4af37;color:#111;border:none;padding:10px 14px;font-weight:900;cursor:pointer;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.4)"; btn.onclick = function () { window.location.reload(); }; document.body.appendChild(btn); } } catch (_e) {} }); navigator.serviceWorker.register("sw-app.js?v=20261228").then(function (reg) { if (!reg) return; var lastCheck = 0; window.__fbSwCheckUpdate = function () { try { var now = Date.now(); if (now - lastCheck < 300000) return Promise.resolve(false); lastCheck = now; return reg.update().then(function () { if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_e) {} } return true; }).catch(function () { return false; }); } catch (_e) { return Promise.resolve(false); } }; window.__fbSwCheckUpdate(); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") window.__fbSwCheckUpdate(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) window.__fbSwCheckUpdate(); }); if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_e) {} } }).catch(function () {}); }); })();</script>
@@ -44,7 +45,9 @@
 @@ parts/18-look/03-page-3-dark-mode-engine-alert.css
 @@ parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye.css
 @@ parts/18-look/05-page-5-edge-lab-tracked-picks-table.css
-@@ parts/18-look/06-page-6-bbom-ap-all-tbl.css
+@@ parts/18-look/06-window-flow.css
+@@ parts/18-look/06-auto-parlay.css
+@@ parts/18-look/06-learning-page.css
 </style>
 </head>
 <body>
@@ -59,7 +62,14 @@
 </span>
 </header>
 <script>window.Look && Look.paint();</script>@@ parts/09-predict/01-page-league-section.html
+@@ parts/10-tracked-picks/01-page-tracker.html
+@@ parts/14-auto-parlay/01-page-ap-modal.html
+@@ parts/05-games-and-lines/01-page-day-menu.html
+@@ parts/16-debug/01-page-debug.html
+@@ parts/12-learner/01-page-edge-lab.html
+@@ parts/10-tracked-picks/01-page-card.html
 <script>
+@@ shared/one-rule.js
 @@ shared/fb-formula.js
 </script>
 <script>
@@ -83,15 +93,37 @@
 @@ parts/12-learner/01-learning-page-help.js
 </script>
 <script>
-@@ parts/04-data-sources/01-sync-with-server.js
-@@ parts/09-predict/02-draw-home.js
-@@ parts/10-tracked-picks/01-draw-picks.js
-@@ parts/14-auto-parlay/01-draw-ap.js
-@@ parts/15-results-and-reports/02-draw-report.js
+@@ parts/01-start/01-words-and-log.js
+@@ parts/04-data-sources/01-read-files.js
+@@ parts/10-tracked-picks/01-own-picks.js
+@@ parts/05-games-and-lines/01-days-leagues-matches.js
+@@ parts/05-games-and-lines/02-match-boxes.js
+@@ parts/09-predict/02-output-table.js
+@@ parts/09-predict/03-run.js
+@@ parts/10-tracked-picks/02-draw-picks.js
+@@ parts/10-tracked-picks/03-settle-by-hand.js
+@@ parts/15-results-and-reports/02-edge-of-a-pick.js
+@@ parts/15-results-and-reports/03-draw-report.js
 @@ parts/12-learner/02-learn-parts.js
 @@ parts/12-learner/03-draw-lab.js
-@@ parts/14-auto-parlay/02-book-sheet.js
-@@ parts/01-start/01-taps.js
+@@ parts/10-tracked-picks/04-backup-and-notes.js
+@@ parts/15-results-and-reports/04-results-rows.js
+@@ parts/01-start/02-screens.js
+@@ parts/01-start/03-taps.js
+@@ parts/01-start/04-boot.js
+</script>
+<script>
+@@ parts/14-auto-parlay/02-settings.js
+@@ parts/14-auto-parlay/03-games-and-picks.js
+@@ parts/14-auto-parlay/04-run-and-status.js
+@@ parts/14-auto-parlay/05-table.js
+@@ parts/14-auto-parlay/06-slip.js
+@@ parts/14-auto-parlay/07-check-the-legs.js
+@@ parts/14-auto-parlay/08-book-slip.js
+@@ parts/14-auto-parlay/09-split-codes.js
+@@ parts/14-auto-parlay/10-random-codes.js
+@@ parts/14-auto-parlay/11-leagues.js
+@@ parts/14-auto-parlay/12-taps.js
 </script>
 <script>
 @@ parts/17-phone-app/01-refresh-on-open.js

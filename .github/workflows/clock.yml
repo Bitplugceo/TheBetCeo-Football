@@ -71,6 +71,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         run: node tools/engine-job.mjs --write
+      - name: Fold the newest prices again every ten minutes, and predict every coming game with them (storage and Sportradar only)
+        if: ${{ !cancelled() && steps.guard.outputs.skip != '1' }}
+        continue-on-error: true
+        run: node tools/every-ten.mjs "$T0" -- bash -c "node tools/lines-job.mjs --write && node tools/engine-job.mjs --write"
       - name: Start the next hour
         if: always() && steps.guard.outputs.skip != '1' && github.ref == 'refs/heads/main'
         env:

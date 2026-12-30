@@ -1,0 +1,15 @@
+/* PART of index.html. */
+  /* Owner's order of 30 Dec 2026: a chosen match that is predicted already shows its table by itself, as if Run was pressed. Until Run is pressed it is only shown: no pick is saved and the learner writes nothing. */
+  function showPredicted() { var g = S.id && gameOf(S.id); S.ran = !g || g.t <= Date.now() ? null : { id: g.id, name: g.h + " vs " + g.a, p: F.predict(g, settings(), trust(), Date.now()), g: g }; drawOut(); if (S.ran) $("results").scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+  /* Run reads the lines of now, at most once a minute, and predicts again */
+  async function run() {
+    var b = $("runBtn"); b.disabled = true; try { if (Date.now() - ((data.slate || {}).at || 0) > MIN) await pull("slate", true); } finally { b.disabled = false; }
+    var g = S.id && gameOf(S.id); if (!g) { say("Select a match first."); return; } if (g.t <= Date.now()) { drawHome(); say("This game has started."); return; } var p = F.predict(g, settings(), trust(), Date.now()), kept = []; S.ran = { id: g.id, name: g.h + " vs " + g.a, p: p, g: g }; note("ENGINE", "Run", S.ran.name + (p.ok ? ": " + p.list.map(function (d) { return MARKET[d.market] + " " + d.pick + " " + pct(d.chance); }).join(", ") + ", from " + p.from : ": " + p.why[1]));
+    if (p.ok) { p.list.forEach(function (d) { if (!d.rule) return; var sig = g.id + "|" + d.market, own = mine.rows[sig]; if (own) { kept.push(MARKET[d.market] + " was tracked before"); return; } var gone = mine.del[sig], saved = put({ id: g.id, t: g.t, m: d.market, pick: d.pick, x: d.price, p: Math.round(1e4 * d.chance) / 1e4, voidP: d.voidP || 0, k: p.src, g: d.grade, play: d.play, h: g.h, a: g.a, l: g.l, c: g.c, li: g.li, f: p.v, at: Date.now(), back: gone ? Date.now() : 0 }); kept.push(MARKET[d.market] + " " + d.pick + " is tracked" + (saved ? "" : " — ⚠️ but could not be saved on this phone")); }); S.ran.kept = kept.length ? kept.join(". ") + "." : "Not tracked as a pick. The engine keeps this prediction in its own record and settles it."; }
+    drawHome(); drawOut(); $("results").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+  function openGame(id) { var g = gameOf(id); if (!g || g.t <= Date.now()) return false; var k = dayKey(g.t); S.day = k === dayAt(0) ? "0" : k === dayAt(1) ? "1" : (dayList().find(function (d) { return /^[2-6]$/.test(d.k) && d.keys[0] === k; }) || { k: "all" }).k; setLeague(leagueOf(g)); S.id = id; closeAll(); drawHome(); fill(); run(); return true; }
+  /* a team's name typed in: its coming games */
+  function drop(el, box) { var q = el.value.trim().toLowerCase(), b = $(box), l = q.length < 2 ? [] : games().filter(function (g) { return (g.h + "\n" + g.a).toLowerCase().indexOf(q) >= 0; }).slice(0, 12); b.innerHTML = l.map(function (g) { return '<div data-game="' + esc(g.id) + '">' + esc(g.h + " vs " + g.a) + "<br>" + when(g.t) + " · " + esc(leagueOf(g)) + "</div>"; }).join(""); b.style.display = l.length ? "block" : "none"; }
+
+  var nb = function (t) { return String(t).replace(/(\d)-(\d)/g, "$1\u2011$2"); }; /* a score never breaks into two lines */
