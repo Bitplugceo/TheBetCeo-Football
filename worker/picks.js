@@ -37,12 +37,18 @@ export async function picksGet(request, env, now = Date.now()) {
   for (const r of one.values()) (r.del ? deleted : rows).push(r);
   return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => ["ou","btts","dc","ah","tt"].includes(r.m) && r.t > now - 35 * DAY), deleted } };
 }
-/* tells the phones what was settled: only when the hourly job wrote new results. told keeps what was said once */
+/* tells the phones what was settled, of the owner's own picks and, since the owner's order of 30 December 2026 (LOCKED #37), of every pick of the engine in Tracked Picks, as the other engines do: only when the hourly job wrote new results. told keeps what was said once */
 export async function settleTick(env, now) {
   if (!hasStore(env)) return { ok: false }; const head = env.FB_BUCKET.head ? await env.FB_BUCKET.head(PREFIX + "slate/results.json") : null, st = (await getJson(env, "mine/told.json", { seen: "", told: {} })).value; if (!head || head.etag === st.seen) return { ok: true, same: true };
-  const doc = (await getJson(env, "slate/results.json", null)).value || {}, res = doc.games || {}, shown = doc.shown || {}, users = Object.keys(((await getJson(env, "mine/users.json", { users: {} })).value || {}).users || {}).slice(0, 30), notify = [], told = {};
+  const doc = (await getJson(env, "slate/results.json", null)).value || {}, res = doc.games || {}, shown = doc.shown || {}, users = Object.keys(((await getJson(env, "mine/users.json", { users: {} })).value || {}).users || {}).slice(0, 30), notify = [], told = {}, own = new Set();
   for (const user of users) for (const m of new Set([monthOf(now - 3 * DAY), monthOf(now)])) for (const r of Object.values(((await getJson(env, key(user, m), null)).value || {}).rows || {})) {
-    if (r.del || r.hand || !(r.t < now && r.t > now - 4 * DAY)) continue; const x = res[r.id], pick = F.follow(r, shown[r.id]), o = x && pick && F.settle(r.m, pick, x[0] === "void" ? "void" : x), k = user + "|" + r.sig; if (!o) continue; told[k] = o;
-    if (st.seen && st.told[k] !== o) notify.push(Object.assign(pushItemOf({ pick: pick + (r.play ? "" : " (shadow)"), homeTeam: r.h, awayTeam: r.a }, o, null), x[0] === "void" ? {} : { sc: x[0] + "-" + x[1] })); }
-  await putJson(env, "mine/told.json", { seen: head.etag, told }); return { ok: true, notify, users: users.length };
+    own.add(r.id + "|" + r.m); if (r.del || r.hand || !(r.t < now && r.t > now - 4 * DAY)) continue; const x = res[r.id], pick = F.follow(r, shown[r.id]), o = x && pick && F.settle(r.m, pick, x[0] === "void" ? "void" : x), k = user + "|" + r.sig; if (!o) continue; told[k] = o;
+    if (st.seen && st.told[k] !== o) notify.push(Object.assign(pushItemOf({ pick: pick, homeTeam: r.h, awayTeam: r.a }, o, null), x[0] === "void" ? {} : { sc: x[0] + "-" + x[1] })); }
+  /* auto: 1 since the engine's own picks are told; the first look only writes down what is settled already */
+  const auto = ((await getJson(env, "slate/picks.json", null)).value || {}).picks;
+  for (const p of Array.isArray(auto) ? auto : []) {
+    if (!p || p.no || own.has(p.id + "|" + p.m) || !/^(win|loss|push|void)$/.test(p.st) || !(p.t < now && p.t > now - 4 * DAY)) continue; const k = "auto|" + p.id + "|" + p.m, x = p.r || res[p.id]; told[k] = p.st;
+    if (st.auto && st.told[k] !== p.st) notify.push(Object.assign(pushItemOf({ pick: p.pick, homeTeam: p.h, awayTeam: p.a }, p.st, null), Array.isArray(x) && x[0] !== "void" ? { sc: x[0] + "-" + x[1] } : {}));
+  }
+  await putJson(env, "mine/told.json", { seen: head.etag, auto: 1, told }); return { ok: true, notify, users: users.length };
 }

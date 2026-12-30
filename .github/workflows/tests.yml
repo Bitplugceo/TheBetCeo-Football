@@ -56,6 +56,8 @@ jobs:
         run: node tests/every-ten.test.mjs
       - name: Tracked Picks holds the picks of Auto Parlay
         run: node tests/shown-picks.test.mjs
+      - name: Notifications come without the app being opened
+        run: node tests/push-all.test.mjs
       - name: The owner's rules
         if: ${{ !cancelled() }}
         run: node tests/owner-rules.test.mjs

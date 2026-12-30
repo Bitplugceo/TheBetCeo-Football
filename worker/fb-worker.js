@@ -2,7 +2,7 @@
    sporty.js). The heavy work is done on GitHub every hour (tools/lines-job.mjs, tools/engine-job.mjs) and once a day (tools/past-job.mjs); the server hands out their ready files as they
    are stored, keeps the owner's own picks, sends the notifications and makes SportyBet codes once a market is open. Everything but the counts is behind the PIN. */
 import { linesRound } from "./lines.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
-import { createEngineLock } from "./engine-lock.js"; import { pushRoute, pushSettled } from "./push.js"; import { picksGet, picksPost, settleTick } from "./picks.js"; import { bookPost } from "./book.js";
+import { createEngineLock } from "./engine-lock.js"; import { pushRoute, pushRenew, pushRetry, pushSettled } from "./push.js"; import { picksGet, picksPost, settleTick } from "./picks.js"; import { bookPost } from "./book.js";
 export const BUILD = "fb-engine-1.0.0"; const LOCK = createEngineLock({ pinVars: ["FB_ENGINE_PIN"], salt: "fb", bucket: (env) => env && env.FB_BUCKET }), PUSH = { engine: "fb", name: "Football", subject: "https://bitplugceo.github.io/TheBetCeo-Football/" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, If-None-Match, X-FB-Key, X-Engine-Proxy-Token", "Access-Control-Expose-Headers": "ETag" };
 /* the ready files, by the address they are asked at */
@@ -46,6 +46,7 @@ const engine = {
       const lock = await LOCK.route(request, env, url); if (lock) return lock; const read = request.method === "GET", body = (r) => json(r.body, r.status);
       /* counts and times only, so the state of the recorder can be looked at without the PIN */
       if (read && url.pathname === "/health") return json(await health(env)); if (read && url.pathname === "/fb/status") return json(await status(env));
+      const rn = await pushRenew(request, url, env); if (rn) return rn; /* a phone with a new address: tells it with the app closed, proves itself with its old one */
       const g = await LOCK.gate(request, env, url); if (g.response) return g.response; request = g.request; url = g.url; const p = url.pathname, push = await pushRoute(request, url, env, PUSH); if (push) return push;
       if (p === "/fb/picks" && request.method === "POST") return body(await picksPost(request, env)); if (p === "/fb/book" && request.method === "POST") return LOCK.configured(env) ? body(await bookPost(request, env)) : json({ ok: false, error: "pin_not_set" }, 403); if (!read) return json({ ok: false, error: "method_not_allowed" }, 405);
       if (p === "/fb/picks") return body(await picksGet(request, env)); if (p === "/usage/v1") return usageRoute(env, json); if (Object.prototype.hasOwnProperty.call(FILES, p)) return await ready(request, env, FILES[p]); return json({ ok: false, error: "not_found" }, 404);
@@ -56,6 +57,7 @@ const engine = {
     const bg = await backgroundAllowed(env); if (!bg.ok) { console.log("background paused: " + bg.used + " requests used today"); return; }
     /* they work on their own: a fault of one never stops the others */
     const run = (name, p) => ctx.waitUntil(p.then((r) => { if (r.task || r.page) console.log(name, JSON.stringify(r)); }).catch((e) => console.log(name + " failed", String((e && e.message) || e))));
+    run("push again", pushRetry(env, PUSH).then((r) => (r ? { task: "push", tried: r.tried, sent: r.sent, error: r.error } : {})));
     run("cloudbet", linesRound(env, env.FB_BUCKET, at)); run("sportybet", sportyTick(env.FB_BUCKET, at)); run("espn", espnTick(env.FB_BUCKET, at));
     if (new Date(at).getUTCMinutes() % 10 < 5) run("settle", settleTick(env, at).then(async (r) => { const n = r.notify || []; if (n.length) await pushSettled(env, PUSH, n); return n.length ? { task: "settled", n: n.length } : {}; }));
   },
