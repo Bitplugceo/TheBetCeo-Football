@@ -55,7 +55,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 16 | `parts/10-tracked-picks/01-own-picks.js` | 42 | cleanStored, save, sync, put, gone, look, ownPicks, picks and 1 more | 9, 15, 21, 47, 62, 66, 74 | open |
+| 16 | `parts/10-tracked-picks/01-own-picks.js` | 43 | cleanStored, save, sync, put, gone, look, ownPicks, picks and 1 more | 9, 15, 21, 47, 62, 66, 74 | open |
 | 17 | `parts/10-tracked-picks/01-page-card.html` | 2 | #sheet, #sheetCard | 97 | open |
 | 18 | `parts/10-tracked-picks/01-page-tracker.html` | 48 | #trackerModal, #trackerHeadTitle, #trackerStatusLabel, #trackerAutoParlayBtn, #trackerMilitaryRaidBtn, #trackerConfigBtn, #trackerCopyDataBtn, #engineHealthBatteryWrap and 26 more | 62, 97 | open |
 | 19 | `parts/10-tracked-picks/02-draw-picks.js` | 23 | statusCell, trackerEmptyText, drawPicks | 3, 9, 15, 20, 22, 74 | open |
