@@ -29,7 +29,8 @@ async function validateLegs(candidates, skipped) {
   candidates.forEach(function (g) {
     var raw = APP.game(g.value), p = raw && raw.t > Date.now() ? APP.tell(raw) : null, m = g.best.marketKey, d = p && p.ok ? p.list.filter(function (x) { return x.market === m; })[0] : null, k = g.best.book, no = "";
     if (!p) no = "already started"; else if (!d || !d.ap || APP.against(raw, d)) no = "no play now"; else if (d.pick !== g.best.own) no = "another pick by now, tap Predict";
-    if (no) skipped.push(legName(g) + " (" + no + ")"); else accepted.push({ ok: true, game: g, sure: true, warn: [], others: function () { return []; }, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
+    /* the chance and the price of this moment */
+    if (!no) no = root.SlipBook.worth({ evp: d.voidP > 0 && d.voidP < 1 ? d.chance / (1 - d.voidP) : d.chance }, d.price); if (no) skipped.push(legName(g) + " (" + no + ")"); else accepted.push({ ok: true, game: g, sure: true, warn: [], others: function () { return []; }, book: { eventId: k.eventId, marketId: k.marketId, specifier: k.specifier, outcomeId: k.outcomeId } });
   }); return accepted;
 }
 /* the warnings of the games that are on the code, and of no others */
