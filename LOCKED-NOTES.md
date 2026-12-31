@@ -274,8 +274,8 @@ Now: Owner's order of 31 December 2026: the two refund-on-draw picks are deleted
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/double-chance-only.test.mjs`
 
-**#46 Every slip gets a Bangbet code as a backup (owner, 31 Dec 2026)**  
-Before: Auto Parlay booked at SportyBet only; when SportyBet paused or refused there was no code at all.  
-Now: Owner's order of 31 December 2026: "there should be a backup. It should book on bang bet too and I will convert with the app I showed you". One tap makes both codes: the SportyBet code as before, and beside it a Bangbet code out of the same games, also for Split and Random codes. The page asks Bangbet itself, so the code comes also when SportyBet pauses, refuses or does not answer. It carries Bangbet's own lines and prices of now; a game or a line Bangbet does not have is left out and named, never made up. No account and no money.  
-Where: `shared/slip-bangbet.js`  
-Behaviour test: `tests/slip-bangbet.test.mjs`
+**#46 SportyBet-first: only listed games and markets are predicted (owner, 31 Dec 2026)**  
+Before: Bangbet/Superbet lines could make a pick on a market SportyBet does not offer, so the pick could not be booked where she plays.  
+Now: Owner's order of 31 December 2026: she only plays games on SportyBet. The engine sees the SportyBet catalogue first (cached, minimal calls, budget and refusal backoff), predicts only listed games/markets/lines, and Bangbet/Superbet only complete lines or prices inside that list, never introduce a market. Not listed, or a stale catalogue after a rate limit, is NO PLAY with a plain reason. Football only in this note; the same order was given for every engine.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/sportybet-first.test.mjs`

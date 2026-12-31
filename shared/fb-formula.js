@@ -73,15 +73,49 @@
   function newest(base, add) {
     if (!add || !(add.at > 0)) return base || null; var top = Math.max(base ? base.at : 0, add.at), o = { at: top, w: [0, 0, 0] }, by = {}, ats = base ? Object.assign({}, base.ats || { sb: base.at }) : {};
     var from = function (b) { return (base && base.by && base.by[b]) || "sb"; }, when = function (b) { return ats[from(b)]; }, late = function (at) { return top - at > RULE.fresh * MIN; };
+    var cat = add.k === "sb" ? { known: true, boxes: boxesOf(add), at: add.at } : sportyCatalogue({ sb: base });
     ["w", "ou"].concat(Object.keys(BOXES)).forEach(function (b) {
       var old = base ? box(base, b) : null, now = late(add.at) ? null : box(add, b), k = from(b); if (old && (late(when(b)) || k === add.k && add.at >= when(b))) old = null; /* too old beside a newer read, or gone from its own bookmaker's newer read */
+      if (cat.known && cat.boxes.indexOf(b) < 0) { old = null; now = null; } /* fill-only: another bookmaker never introduces a market SportyBet did not list */
       var take = !!now && (!old || add.at >= when(b)), x = take ? now : old; if (!x) return; by[b] = take ? add.k : k;
       if (b === "w") o.w = x; else if (b === "ou") o.t = x; else { o.mk = o.mk || {}; o.mk[BOXES[b][0]] = Object.assign(o.mk[BOXES[b][0]] || {}, x); }
     });
-    ats[add.k] = Math.max(ats[add.k] || 0, add.at); if (Object.keys(ats).some(function (k) { return k !== "sb"; })) { o.by = by; o.ats = ats; } if (base && base.was && by.w === "sb") o.was = base.was; return o;
+    ats[add.k] = Math.max(ats[add.k] || 0, add.at); if (Object.keys(ats).some(function (k) { return k !== "sb"; })) { o.by = by; o.ats = ats; } if (base && base.was && by.w === "sb") o.was = base.was;
+    if (cat.known) o.sporty = { at: cat.at, boxes: cat.boxes }; return o;
   }
   /* whose price a pick has, and when it was read */
-  function quote(sb, pick) { var p = String(pick), b = /^(Over|Under)/.test(p) ? "ou" : /^(Yes|No)$/.test(p) ? "btts" : /^(1X|X2|12)$/.test(p) ? "dc" : /^(Home -|Away \+)/.test(p) ? "ah-" : /^(Home \+|Away -)/.test(p) ? "ah+" : /^Home/.test(p) ? "tth" : "tta", k = (sb && sb.by && sb.by[b]) || "sb"; return { by: k, at: sb ? (sb.ats ? sb.ats[k] : sb.at) : null }; }
+  function quote(sb, pick) { var p = String(pick), b = /^(Over|Under)/.test(p) ? "ou" : /^(Yes|No)$/.test(p) ? "btts" : /^(1X|X2|12)$/.test(p) ? "dc" : /^(Home -|Away \+)/.test(p) ? "ah-" : /^(Home \+|Away -)/.test(p) ? "ah+" : /^Home/.test(p) ? "tth" : "tta", k = (sb && sb.by && sb.by[b]) || "sb"; return { by: k, b: b, at: sb ? (sb.ats ? sb.ats[k] : sb.at) : null }; }
+  /* SportyBet-first (owner order 31 Dec 2026): she only plays on SportyBet. Its catalogue is
+     seen first and cached; Bangbet/Superbet only fill a line or price inside the listed
+     games/markets, never introduce one. Not listed, or a stale catalogue, is NO PLAY. */
+  var ALL_BOXES = ["w", "ou", "btts", "dc", "ah-", "ah+", "tth", "tta"];
+  function boxesOf(x) { return x ? ALL_BOXES.filter(function (b) { return !!box(x, b); }) : []; }
+  function sportyCatalogue(g) {
+    var ex = g && (g.sporty || (g.sb && g.sb.sporty)), sb = g && g.sb, boxes = null, at = null;
+    if (ex && Array.isArray(ex.boxes)) { boxes = ex.boxes.filter(function (b) { return ALL_BOXES.indexOf(b) >= 0; }); at = ex.at; }
+    else if (sb) { boxes = boxesOf(sb).filter(function (b) { return !sb.by || !sb.by[b] || sb.by[b] === "sb"; }); at = sb.ats && sb.ats.sb ? sb.ats.sb : sb.at; }
+    var known = boxes !== null && isFinite(at);
+    return { known: known, boxes: boxes || [], at: known ? at : null,
+      listed: function (b) { return known && boxes.indexOf(b) >= 0; } };
+  }
+  /* rate-limit guard for SportyBet reads: cache first, spacing, daily budget, refusal
+     backoff that stops calling until the window passes. Design budgets, not promised
+     SportyBet limits (terms unverified); the worker timer enforces its own pace too. */
+  function sportyGuard(opts) {
+    var o = Object.assign({ dailyCap: 150, spacingMs: 600000, ttlMs: 240000, backoffMs: 900000 }, opts || {}), calls = [], lastCall = -Infinity, backoffUntil = 0, refusals = 0;
+    var day = function (t) { return new Date(t).toISOString().slice(0, 10); };
+    return {
+      shouldCall: function (now, cacheAt) {
+        if (cacheAt && now - cacheAt < o.ttlMs) return { call: false, why: "cache" };
+        if (now < backoffUntil) return { call: false, why: "backoff", retryAt: backoffUntil };
+        if (calls.filter(function (t) { return day(t) === day(now); }).length >= o.dailyCap) return { call: false, why: "budget" };
+        if (now - lastCall < o.spacingMs) return { call: false, why: "spacing", retryAt: lastCall + o.spacingMs };
+        return { call: true, why: "stale" }; },
+      recordCall: function (now) { calls.push(now); lastCall = now; },
+      recordRefusal: function (now) { refusals++; backoffUntil = now + Math.min(3600000, o.backoffMs * Math.pow(2, refusals - 1)); },
+      recordOk: function () { refusals = 0; backoffUntil = 0; },
+      state: function () { return { calls: calls.length, backoffUntil: backoffUntil, refusals: refusals }; } };
+  }
   /* a game of the list with a read that came after the list was made: the played price, and the fair price where ESPN shows none */
   function withRead(g, add) {
     if (!g || !add || !(add.at > 0) || g.sb && g.sb.ats && g.sb.ats[add.k] >= add.at) return g; var o = Object.assign({}, g, { sb: newest(g.sb, add) }), w = box(add, "w");
@@ -122,7 +156,7 @@
     /* a price is never held against the fair price of its own bookmaker: that says nothing */
     o.why = stop || (price > 1 && opt.by === x.src ? ["no_fair", "only " + BOOK[opt.by] + " shows a price, so there is nothing to hold it against"] : null) || rule(name, chance, price, edge, BOOK[opt.by]);
     if (o.why) { /* Auto Parlay like basketball: strongest priced prediction is a SHADOW leg with a grade, even when stale/apart/early/no-fair/value stops PLAY. Never invented: price required, kind/few/started/too-good excluded. */
-      var blocked = ["started", "kind", "few_form", "no_price", "no_price_market", "too_good", "no_data"];
+      var blocked = ["started", "kind", "few_form", "no_price", "no_price_market", "too_good", "no_data", "not_listed", "sporty_stale"];
       if (price > 1 && price <= 20 && chance >= 0.55 && (edge == null || edge + 1 <= RULE.top) && isFinite(g.sb && g.sb.at) && g.sb.at <= at + MIN && blocked.indexOf(o.why[0]) < 0) { o.grade = grade(edge == null ? 0 : edge, chance) || "C"; o.ap = true; }
       return o; }
     o.rule = true; o.grade = grade(edge, chance); o.ap = true;
@@ -165,7 +199,13 @@
       list.sort(function (a, b) { return (b.edge == null ? -9 : b.edge) - (a.edge == null ? -9 : a.edge) || b.chance - a.chance; });
       /* a too-good price on one side never blocks a valid opposite side */
       var best = list.find(function (o) { return o.edge !== null && o.edge >= RULE.value - 1 && o.edge + 1 <= RULE.top; }) || list.find(function (o) { return o.edge === null || o.edge + 1 <= RULE.top; }) || list[0];
-      var m = market(name, g, x, best, stop, trust, at); m.pick = best.pick; m.options = list; markets[name] = m;
+      var cat = sportyCatalogue(g), staleCat = cat.known && (cat.at > at + MIN || at - cat.at > RULE.fresh * MIN),
+        listed = cat.known && !staleCat && cat.listed(quote(g.sb, best.pick).b || name),
+        listedStop = staleCat ? ["sporty_stale", "the SportyBet list is too old to trust (rate limit or no fresh read), so no pick: NO PLAY until SportyBet is read again"]
+          : cat.known && !listed ? ["not_listed", "No pick: this market is not offered on SportyBet, and she only plays there. Other bookmakers only complete SportyBet lines."] : null;
+      var m = market(name, g, x, best, listedStop || stop, trust, at); m.pick = best.pick; m.options = list;
+      m.bookable = cat.known ? listed : null; m.bookableLabel = !cat.known ? "SportyBet offer not verified" : listed ? "Bookable on SportyBet" : "Not offered on SportyBet";
+      markets[name] = m;
     });
     if (!x.solid) warn.push(x.src === "rt" ? (g.few ? "No bookmaker's price and few past games of these teams: this prediction is little more than the average of the league." : "No bookmaker's fair price: this prediction comes from our own team ratings, which are weaker.") : "Only one bookmaker has a price: this prediction repeats its opinion without its margin.");
     return { ok: true, v: VERSION, src: x.src, from: SOURCE[x.src], w: [pr.hw, pr.dr, pr.aw], fairW: x.w, goals: zg, line: x.line, rt: x.rt, markets: markets, list: MARKETS.map(function (k) { return markets[k]; }), warn: warn };
@@ -218,7 +258,7 @@
     return h.toString(36);
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
-  VERSION = plus("fb-2.0", [RULE, GRADES, SETTINGS, TABLE, clamp, cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, formGoals, predict, settle, newest, box, quote, BOXES], "five-markets");
-  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle, book: book, check: check, follow: follow, newest: newest, shows: function (x, b) { return !!box(x, b); }, quote: quote, withRead: withRead, BOOK: BOOK };
+  VERSION = plus("fb-2.0", [RULE, GRADES, SETTINGS, TABLE, clamp, cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned, halfLine, chances, String(ODD), String(SECOND), odd, grade, gate, rule, market, formGoals, predict, settle, newest, box, quote, BOXES, sportyCatalogue, sportyGuard], "five-markets");
+  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, GRADES: GRADES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, tableOf: tableOf, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, rule: rule, predict: predict, settle: settle, book: book, check: check, follow: follow, newest: newest, shows: function (x, b) { return !!box(x, b); }, quote: quote, withRead: withRead, sportyCatalogue: sportyCatalogue, sportyGuard: sportyGuard, BOOK: BOOK };
 });
 /* === FB-FORMULA END === */
