@@ -1,3 +1,4 @@
+/* LOCKED NOTE #41 (LOCKED #41): fixed for good, see LOCKED-NOTES.md. */
 /* The look of the page is one text in all six engines: shared/look.js and shared/look.css. Whoever changes one of them changes it in all six, and this list too (the five others keep it in their own tests/shared-same.test.mjs). */
 import fs from "node:fs"; import { createHash } from "node:crypto";
 const SAME = {
@@ -5,7 +6,7 @@ const SAME = {
   "look.js": "e0dd49b824183bdc",
   "match-list.js": "4da663fccb807356",
   "data-quality.js": "e03df868f81f52d6",
-  "one-rule.js": "95d2847d201df1ea",
+  "one-rule.js": "85f3d9efdd5370f0",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
   "slip-book.js": "45e4b0ec0576cce7",

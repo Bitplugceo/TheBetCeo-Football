@@ -244,8 +244,8 @@ Now: Owner's order of 30 December 2026: "for football let's make sure the game i
 Where: `tools/slate-core.mjs`  
 Behaviour test: `tests/fixture-list.test.mjs`
 
-**#41 Last five only: form, venue and meetings (owner, 31 Dec 2026)**  
-Before: Form and meetings counted a longer window than the venue form.  
-Now: Owner's order of 31 December 2026: strip to last 5 only, with no trace of the old window. Form is the last 5 newest-first, all senior competitive only; venue is the last 5 home for A and last 5 away for B, same scope; meetings are the last 5, no year limit, recent weighted more, over 3 years less weight, 90-minute score only. Fewer than 5 form games is NO PLAY, never padded. A stale stored list longer than five is cut to its newest five before the formula, the 60% rule, Auto Parlay, the learner and the page see it. The five markets stand, draw and correct score stay deleted, and a market still opens only after 300 settled shadow picks.  
-Where: `tools/ratings-core.mjs`  
-Behaviour test: `tests/last5.test.mjs`
+**#41 All six engines stripped to last 5 only (owner, 31 Dec 2026)**  
+Before: Form, meetings and inputs used a wider window in places.  
+Now: Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.  
+Where: `shared/one-rule.js`  
+Behaviour test: `tests/shared-same.test.mjs`

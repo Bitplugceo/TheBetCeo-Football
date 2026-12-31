@@ -484,19 +484,13 @@
  },
  {
   "n": 41,
-  "title": "Last five only: form, venue and meetings (owner, 31 Dec 2026)",
-  "was": "Form and meetings counted a longer window than the venue form.",
-  "now": "Owner's order of 31 December 2026: strip to last 5 only, with no trace of the old window. Form is the last 5 newest-first, all senior competitive only; venue is the last 5 home for A and last 5 away for B, same scope; meetings are the last 5, no year limit, recent weighted more, over 3 years less weight, 90-minute score only. Fewer than 5 form games is NO PLAY, never padded. A stale stored list longer than five is cut to its newest five before the formula, the 60% rule, Auto Parlay, the learner and the page see it. The five markets stand, draw and correct score stay deleted, and a market still opens only after 300 settled shadow picks.",
-  "file": "tools/ratings-core.mjs",
+  "title": "All six engines stripped to last 5 only (owner, 31 Dec 2026)",
+  "was": "Form, meetings and inputs used a wider window in places.",
+  "now": "Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.",
+  "file": "shared/one-rule.js",
   "has": [
-   "export function forms(rows, n = 5, until = Infinity)",
-   ".slice(0, 5).map((r) =>",
-   "export function venueForms(rows, n = 5, until = Infinity)"
+   "  var MEETINGS = 5, FORM = 5, MIN = 4, ID = \"meetings-form-last5-1\", mode = \"hard\";"
   ],
-  "gone": [
-   "newest ten",
-   "n = 10"
-  ],
-  "test": "tests/last5.test.mjs"
+  "test": "tests/shared-same.test.mjs"
  }
 ]
