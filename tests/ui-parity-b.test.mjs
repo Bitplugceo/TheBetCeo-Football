@@ -77,7 +77,7 @@ has(/e\.key === "Escape"[\s\S]{0,120}customEnd\(\)/, "Escape cancels custom sett
 /* 6 Auto Parlay is the page of the other five engines (owner's order of 30 December 2026); what it does is tested in page.test.mjs */
 ok(/data-g="B"/.test(PAGE) && /data-r="TIME"/.test(PAGE), "min grade and Rank by stand under Settings");
 ok(/if \(gradeRank\(x\.grade\) < gradeRank\(S\.cfg\.minGrade \|\| "C"\)\) return false;/.test(PARLAY), "min-grade filters every pick, so the slip too");
-ok(/Copy slip/.test(PARLAY) && !/two\(x\.d\.price\)|\.price/.test(PARLAY.replace("paid: d.price > 1 ? d.price : undefined", "")) /* known to the EV setting only */ && !/\.paid/.test(PARLAY), "Copy slip, and no price anywhere on the page (#29)");
+ok(/Copy slip/.test(PARLAY) && !/two\(x\.d\.price\)|\.price/.test(PARLAY.replace("paid: d.price > 1 ? d.price : undefined", "").replace(": d.chance }, d.price); if (no)", "")) /* known to the slip and to the last look before booking only, never shown */ && !/\.paid/.test(PARLAY), "Copy slip, and no price anywhere on the page (#29)");
 ok(!/chooseLeg|bookSheet|drawAp|apToolsB/.test(src + PARLAY), "nothing of football's old page is left");
 
 /* 7 share backup with download fallback */

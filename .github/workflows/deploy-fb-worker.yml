@@ -54,6 +54,7 @@ jobs:
           node tests/workflows.test.mjs
           node tests/fixture-list.test.mjs
           node tests/slip-mix.test.mjs
+          node tests/no-staking.test.mjs
           node tests/learner-honest.test.mjs
           node tests/aim.test.mjs
           node tests/recorder.test.mjs

@@ -29,7 +29,7 @@
     if (s && typeof s === "object" && s.cfg && typeof s.cfg === "object") was = s.cfg;
     var c = Object.assign(freshCfg(), was);
     if (s && !(s.v >= 2)) c.minGrade = "C"; /* saved while the page began at B: it begins at C, like basketball */
-    return { v: 2, games: {}, run: { active: false, forgot: s && s.forgot ? 1 : 0 }, cfg: { legs: clampInt(c.legs, 1, SlipMix.MAX, SlipMix.MAX), day: c.day === 1 ? 1 : 0, minGrade: ["C", "B", "A"].indexOf(c.minGrade) >= 0 ? c.minGrade : "C", rankBy: c.rankBy === "TIME" ? "TIME" : "WIN",
+    return { v: 2, games: {}, run: { active: false, forgot: s && s.forgot ? 1 : 0 }, cfg: { legs: SlipMix.keep(c), noCap: 1, day: c.day === 1 ? 1 : 0, minGrade: ["C", "B", "A"].indexOf(c.minGrade) >= 0 ? c.minGrade : "C", rankBy: c.rankBy === "TIME" ? "TIME" : "WIN",
       leagues: (Array.isArray(c.leagues) ? c.leagues : []).filter(function (v, i, a) { return typeof v === "string" && v && a.indexOf(v) === i; }) } };
   }
   function save() { var full = "Could not save memory (storage full?)"; try { localStorage.setItem(LS_KEY, JSON.stringify({ v: 2, cfg: S.cfg, forgot: S.run.forgot ? 1 : 0 })); if (ctx.lastErr === full) ctx.lastErr = ""; } catch (e) { ctx.lastErr = full; } }
