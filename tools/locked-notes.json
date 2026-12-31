@@ -527,5 +527,16 @@
    "bankroll"
   ],
   "test": "tests/no-staking.test.mjs"
+ },
+ {
+  "n": 45,
+  "title": "Double Chance alone in its market (owner, 31 Dec 2026)",
+  "was": "The dc market held five picks: the three Double Chance picks and two more that refunded on a draw.",
+  "now": "Owner's order of 31 December 2026: the two refund-on-draw picks are deleted permanently, everywhere: prediction, output table, Auto Parlay, tracked picks, learner, graduation, bookmaker reading, booking codes, settings, tests and docs, with zero trace. Double Chance stays as one of the five markets with exactly 1X, X2 and 12. Settled records already stored are untouched. Football only: no other engine has this market.",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "      dc: [[\"1X\", pr.hw + pr.dr, P(mk.dc && mk.dc[\"1X\"])], [\"X2\", pr.aw + pr.dr, P(mk.dc && mk.dc[\"X2\"])], [\"12\", pr.hw + pr.aw, P(mk.dc && mk.dc[\"12\"])]],"
+  ],
+  "test": "tests/double-chance-only.test.mjs"
  }
 ]
