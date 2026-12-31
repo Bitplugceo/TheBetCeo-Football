@@ -10,7 +10,8 @@ const SAME = {
   "one-rule.js": "7f70465b1ecba475",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
-  "slip-book.js": "45e4b0ec0576cce7",
+  "slip-mix.js": "6ac7c6955c15c49f",
+  "slip-book.js": "94c38955d168446a",
   "table-view.js": "7b47a3bc29ece8cc",
 };
 const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); let bad = 0;

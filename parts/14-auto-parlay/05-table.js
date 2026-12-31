@@ -128,7 +128,7 @@
       }
     });
     if (ctx.fullView !== true && liveRows.length) rows.push.apply(rows, liveRows);
-    var countHead = (ctx.fullView !== true && groups.length) ? '<div class="apSectionTitle">Qualifying plays · ' + groups.length + " · Selected legs · " + slipSel().length + " (" + (ctx.sortTime === true || S.cfg.rankBy === "TIME" ? "TIME" : "WIN") + SlipMix.said(evOut) + ")</div>" : '';
+    var countHead = (ctx.fullView !== true && groups.length) ? '<div class="apSectionTitle">Qualifying plays · ' + groups.length + " · Selected legs · " + slipSel().length + " (" + (ctx.sortTime === true || S.cfg.rankBy === "TIME" ? "TIME" : "WIN") + SlipMix.said(evOut) + ")" + slipSel().filter(function (g) { return g.best && g.best.trial === true; }).map(function (g) { return " · one leg from a market on probation: " + esc(g.best.market); }).join("") + "</div>" : '';
     wrap.innerHTML = countHead + capNote + '<div class="apTblWrap"><table id="apAllTbl"' + (ctx.fullView === true ? ' class="apFull"' : '') + '><thead><tr>'
       + '<th>Time</th><th>League</th><th>Match</th><th>Market</th><th>Line</th><th>Pick</th><th>Grade</th><th>Win%</th>'
       + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
