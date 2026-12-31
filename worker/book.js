@@ -1,7 +1,7 @@
 /* Design: A SportyBet code for picks the engine may play. It never places a bet: it asks SportyBet for a share code, and the owner decides. Owner's order of 30 December
    2026 ("auto parley is still not working 100% as basketball"): every pick that Auto Parlay shows can be booked, as in the other five engines. The server looks at its own predictions, not at what the page says. One request at a time, at least four seconds apart, at most sixty a day, and none while SportyBet
    asked us to wait, also when it was the recorder that was told so. */
-import { getJson, update } from "./store.js"; import { STATE } from "./sporty.js"; import F from "../shared/fb-formula.js"; import { booksRead } from "./books.js"; import { readOf } from "./bb-lines.js";
+import { getJson, update } from "./store.js"; import { STATE } from "./sporty.js"; import F from "../shared/fb-formula.js"; import { booksRead } from "./books.js"; import { readOf } from "./bb-lines.js"; import { bookNote } from "./book-log.js";
 export const MAX = 50, GAP = 4000, DAILY = 60; const API = "https://www.sportybet.com/api/ng/orders/share";
 const HEAD = { "Content-Type": "application/json", Accept: "application/json", clientid: "web", operid: "2", platform: "web", "User-Agent": "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Mobile Safari/537.36" };
 /* [{ id, m, pick }]: a pick of one of the five markets, written as the formula writes it; its SportyBet numbers come from the formula too */
@@ -18,6 +18,8 @@ export async function bookPost(request, env, now = Date.now(), get = fetch) {
   const wait = await lane(env, now); if (wait) return { status: 429, body: Object.assign({ ok: false, error: "rate_limited" }, wait) };
   let r, js = null; try { r = await get(API, { method: "POST", headers: HEAD, body: JSON.stringify({ selections: L.legs.map((l) => l.sel) }), signal: AbortSignal.timeout(20000) }); js = JSON.parse(await r.text()); } catch (_e) { /* said below */ }
   if (!r || !js) { if (r && (r.status === 429 || r.status === 403)) await update(env, "book/state.json", {}, (s) => { s.pause = now + 6e5; return s; }); return r && (r.status === 429 || r.status === 403) ? { status: 429, body: { ok: false, error: "rate_limited", retryAt: now + 6e5 } } : { status: 502, body: { ok: false, error: "sportybet_not_reached" } }; }
+  /* what SportyBet said is kept, so a refusal can be explained */
+  await bookNote(env.FB_BUCKET, "fb/v1/book-log.json", L.legs.map((l) => l.sel), { ok: Number(js.bizCode) === 10000, bizCode: js.bizCode, message: js.message }, now);
   const biz = Number(js.bizCode); if (biz === 19411 || r.status === 429 || r.status === 403 || biz !== 10000 && /too many (requests|attempts)|rate.?limit|too frequent|slow down/.test(String(js.message || "").toLowerCase())) { await update(env, "book/state.json", {}, (s) => { s.pause = now + 6e5; return s; }); return { status: 429, body: { ok: false, error: "rate_limited", bizCode: biz, retryAt: now + 6e5 } }; }
   if (biz === 10000 && js.data && typeof js.data.shareCode === "string" && js.data.shareCode.trim()) return { status: 200, body: { ok: true, code: js.data.shareCode.trim(), url: [js.data.shareURL, js.data.shareUrl].find((x) => typeof x === "string" && x) || "" } };
   return { status: 422, body: { ok: false, error: String(js.message || "refused").slice(0, 160), reason: "upstream_rejected", bizCode: Number.isFinite(biz) ? biz : null } };

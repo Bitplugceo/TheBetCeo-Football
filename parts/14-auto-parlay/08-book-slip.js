@@ -4,6 +4,17 @@
     opts = Object.assign({}, opts || {}); if (ctl) opts.signal = ctl.signal;
     return fetch(url, opts).finally(function () { if (to) clearTimeout(to); });
   }
+/* Design (owner's order of 31 Dec 2026): the same games get a Bangbet code too, as a backup that the owner turns into a SportyBet code with the converter. It runs beside SportyBet, waits for nothing and
+   stops nothing; the code stands in Booked codes as soon as it is there. Returns the words for the text above. */
+async function bangCode(legs, label, batch) {
+  try {
+    var r = await root.BangBook.make(legs, { sport: 1, name: function (v) { return legName(v.game); } });
+    if (!codesLost.bk) bkLoad(); BK.codes = BK.codes.filter(function (c) { return c.code !== r.code; }); bkSave(); /* the same slip has the same code: it stands in the list once */
+    bkAdd(r.code, label, sortByKickoff(r.legs, function (v) { return v.game; }).map(function (v) { return legLine(v.game); }), batch, r.out, r.moved);
+    return "Bangbet code " + r.code + " holds " + r.legs.length + " of " + legs.length + " game" + (legs.length === 1 ? "" : "s") + (r.checked ? "" : ", not opened again to check") + ": it is in Booked codes below, ready for the converter";
+  } catch (e) { return "No Bangbet code: " + String(e && e.message || e) + (e && e.out && e.out.length ? " · " + e.out.slice(0, 5).join(" · ") : ""); }
+}
+function bangHtml(t) { return t ? '<div class="apMuted" data-bang="1" style="padding:2px 0">' + esc(t) + "</div>" : ""; }
 async function postBook(accepted) {
   var got = accepted.map(function (v) { return JSON.stringify(v.book); }), want = accepted.map(function (v) { return JSON.stringify(v.game.best.book); }); if (got.join() !== want.join()) throw new Error("booking payload did not match the validated selections exactly");
   var wait = 4200 - (Date.now() - (postBook.last || 0)); if (wait > 0) await sleep(wait); postBook.last = Date.now(); /* the server takes one slip every four seconds */
@@ -65,6 +76,7 @@ async function bookSlipNow(sel, btn, out, expectedKey) {
     if (btn) { btn.disabled = false; btn.textContent = old; }
     return;
   }
+  var bang = null, batch = "";
   out.innerHTML = '<div class="apMuted">Checking each leg against the newest prices…</div>';
   try {
     var accepted = await validateLegs(pf.candidates, skipped);
@@ -77,11 +89,12 @@ async function bookSlipNow(sel, btn, out, expectedKey) {
       return;
     }
     btn && (btn.textContent = "Booking " + accepted.length + " valid leg" + (accepted.length === 1 ? "" : "s") + "…");
+    batch = "b" + Date.now() + "_" + (++bkBatchSeq); bang = bangCode(accepted, "Bangbet code (backup)", batch);
     var booked = await bookSafe(accepted, skipped, out), code = booked.code; accepted = booked.legs;
-    bkAdd(code, "SportyBet booking code", sortByKickoff(accepted, function (v) { return v.game; }).map(function (v) { return legLine(v.game); }), null, skipped, booked.moved, warnsOf(booked.legs || accepted));
-    out.innerHTML = '<div class="apMuted" style="padding:4px 0">Booked · ' + accepted.length + " leg" + (accepted.length === 1 ? "" : "s") + (skipped.length ? " · " + skipped.length + " skipped" : "") + " · code is in Booked codes below</div>" + movedHtmlOf(booked.moved) + warnHtmlOf(warnsOf(booked.legs || accepted)) + skipHtmlOf(skipped);
+    bkAdd(code, "SportyBet booking code", sortByKickoff(accepted, function (v) { return v.game; }).map(function (v) { return legLine(v.game); }), batch, skipped, booked.moved, warnsOf(booked.legs || accepted));
+    out.innerHTML = '<div class="apMuted" style="padding:4px 0">Booked · ' + accepted.length + " leg" + (accepted.length === 1 ? "" : "s") + (skipped.length ? " · " + skipped.length + " skipped" : "") + " · code is in Booked codes below</div>" + bangHtml(await bang) + movedHtmlOf(booked.moved) + warnHtmlOf(warnsOf(booked.legs || accepted)) + skipHtmlOf(skipped);
   } catch (e) {
-    out.innerHTML = '<div class="apNote" style="color:#d92d2a">Could not book: ' + esc(e && e.message ? e.message : e) + "</div>" + skipHtmlOf(skipped);
+    out.innerHTML = '<div class="apNote" style="color:#d92d2a">Could not book on SportyBet: ' + esc(e && e.message ? e.message : e) + "</div>" + bangHtml(bang && await bang) + skipHtmlOf(skipped);
   } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
 }
 

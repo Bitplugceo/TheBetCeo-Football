@@ -273,3 +273,9 @@ Before: The dc market held five picks: the three Double Chance picks and two mor
 Now: Owner's order of 31 December 2026: the two refund-on-draw picks are deleted permanently, everywhere: prediction, output table, Auto Parlay, tracked picks, learner, graduation, bookmaker reading, booking codes, settings, tests and docs, with zero trace. Double Chance stays as one of the five markets with exactly 1X, X2 and 12. Settled records already stored are untouched. Football only: no other engine has this market.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/double-chance-only.test.mjs`
+
+**#46 Every slip gets a Bangbet code as a backup (owner, 31 Dec 2026)**  
+Before: Auto Parlay booked at SportyBet only; when SportyBet paused or refused there was no code at all.  
+Now: Owner's order of 31 December 2026: "there should be a backup. It should book on bang bet too and I will convert with the app I showed you". One tap makes both codes: the SportyBet code as before, and beside it a Bangbet code out of the same games, also for Split and Random codes. The page asks Bangbet itself, so the code comes also when SportyBet pauses, refuses or does not answer. It carries Bangbet's own lines and prices of now; a game or a line Bangbet does not have is left out and named, never made up. No account and no money.  
+Where: `shared/slip-bangbet.js`  
+Behaviour test: `tests/slip-bangbet.test.mjs`
