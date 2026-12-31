@@ -63,13 +63,13 @@ export function shownOf(s, p, was, at) {
     o[d.market] = Object.assign({ at: old && old.pick === d.pick ? old.at : at, pick: d.pick, g: d.grade, play: d.play, why: d.why && d.why[0], no: against(s, d) }, small(p, d)); }
   return o;
 }
-const small = (p, m) => ({ p: r4(m.chance), pc: m.voidP ? r4(m.chance / (1 - m.voidP)) : undefined, voidP: m.voidP ? r4(m.voidP) : undefined, x: r4(m.price), by: m.by && m.by !== "sb" ? m.by : undefined, k: p.src, e: r4(m.edge) });
+const small = (p, m) => ({ p: r4(m.chance), x: r4(m.price), by: m.by && m.by !== "sb" ? m.by : undefined, k: p.src, e: r4(m.edge) });
 /* one game of the record: ou/btts/dc/ah/tt are the picks (or missing), p what the prediction said at the last look before the start */
 export function record(row, id, g, now, ctx) {
   const o = row || { t: g.t, h: g.h, a: g.a, l: g.l || "", c: g.c || "", li: String(g.li ?? "") }, started = now >= g.t, at = Math.min(now, g.t - 1), say = (when) => F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when);
   o.h = g.h || o.h; o.a = g.a || o.a; o.l = g.l || o.l; o.c = g.c || o.c; o.li = String(g.li ?? o.li ?? ""); if (g.w) o.wm = 1; else delete o.wm; if (!started || !o.end) o.t = g.t;
   delete o.d; delete o.s; delete o.bd; delete o.bs; if (o.end && g.t > now) { delete o.end; delete o.last; } /* postponed: judged again at the new start */
-  const PICKS = { ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12", "DNB Home", "DNB Away"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] }; for (const m of F.MARKETS) for (const k of [m, "b" + m]) if (o[k] && !(PICKS[m].includes(o[k].pick) && o[k].x > 1 && o[k].p > 0 && o[k].p < 1)) delete o[k]; /* draw and correct score are deleted, also from old rows */
+  const PICKS = { ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] }; for (const m of F.MARKETS) for (const k of [m, "b" + m]) if (o[k] && !(PICKS[m].includes(o[k].pick) && o[k].x > 1 && o[k].p > 0 && o[k].p < 1)) delete o[k]; /* draw and correct score are deleted, also from old rows */
   { const s0 = snapshot(id, g, at, ctx);
     /* a pick made before the inputs were corrected does not survive: proven kind, or proven fewer than 5 form games.
        Unknown form (source missing) never deletes; missing prices never mask it; ended rows too. */
@@ -89,17 +89,16 @@ export function record(row, id, g, now, ctx) {
   /* the score after ninety minutes only (tools/ninety.mjs) */
   if (g.void) { o.r = "void"; } else if (g.r && g.r.ft) o.r = g.r.ft.slice(0, 2); else if (o.r) delete o.r; return o;
 }
-/* the last fair price before the start: the fair chance of every five-market pick, and whose it was. Only a price of the last two hours counts.
-   DNB fair chance is win/(1-draw), so price x fairChance - 1 is the true edge against the closing price. */
+/* the last fair price before the start: the fair chance of every five-market pick, and whose it was. Only a price of the last two hours counts. */
 export function closing(g, ctx) { const cands = [];
   for (const k of ["es", "bb"]) { const b = g[k]; if (!b) continue;
     for (const m of looks(b).filter((x) => x * MIN <= g.t && g.t - x * MIN <= 2 * HOUR)) { const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (f) cands.push({ k, m }); } }
   cands.sort((a, b) => b.m - a.m || (a.k === "es" ? -1 : 1)); /* the last fair price, whichever book showed it */
   for (const { k, m } of cands) { const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "bb" : "es"]: null }), g.t - 1, { min: m, fn: [5, 5] }),
       p = F.predict(snap, Object.assign({}, ctx && ctx.settings, { mix: 0, form: 0, draw: 0 }), null, g.t - 1); /* closing is the bookmaker's price, not our model */
-    if (p.ok && snap.fair && snap.fair.t && snap.fair.t[0] % 1 === 0.5) return { k, void: r4(p.w[1]), mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; }
+    if (p.ok && snap.fair && snap.fair.t && snap.fair.t[0] % 1 === 0.5) return { k, mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; }
   return null; }
 /* how a pick did against the last fair price: + is better than the price the market ended at */
 const marketOf = (m) => (F.MARKETS.includes(m) ? m : m.slice(1)); /* brain legs are bou/bbtts/...; plain btts is a market */
-export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = marketOf(m), p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4((/^DNB/.test(x.pick) ? (1 - (L.void ?? x.voidP ?? 0)) : 1) * (x.x * p - 1)) : null; }
+export function beat(row, m) { const x = row[m], L = row.last; if (!x || !L || !L.mk) return null; const key = marketOf(m), p = L.mk[key] && L.mk[key][x.pick]; return p > 0 ? r4(x.x * p - 1) : null; }
 export const outcome = (row, m) => F.settle(marketOf(m), row[m] && row[m].pick, row.r);

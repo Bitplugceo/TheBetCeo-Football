@@ -4,7 +4,7 @@
 import F from "../shared/fb-formula.js"; export const LEARN = { min: 800, again: 200, steps: { rho: [-0.12, -0.09, -0.03, 0, -0.06], table: [0, 0.5, 1.5, 1], mix: [0.1, 0.2, 0.3], draw: [-0.06, -0.03, 0.03, 0.06, 0], form: [0.05, 0.1, 0.2, 0] } };
 const LL = (p) => -Math.log(Math.max(1e-6, p)), mean = (l) => l.reduce((a, b) => a + b, 0) / l.length, r5 = (x) => Math.round(x * 1e5) / 1e5;
 /* how surprised a setting is by one result, over the five markets' own outcomes:
-   home/draw/away (double chance, DNB, handicap), over 2.5, both scored, each team over 1.5 */
+   home/draw/away (double chance, handicap), over 2.5, both scored, each team over 1.5 */
 export function loss(x, s) { if (x.odd || (Array.isArray(x.fn) && x.fn.some((n) => !(Number.isInteger(n) && n === 5)))) return null;
   const p = F.predict({ t: (x.t || 0) + 36e5, h: "H", a: "A", l: "", c: "", li: "", fn: [5, 5], fo: x.fo ? x.fo.map((l) => l.slice(0, 5)) : null, ve: x.ve ? x.ve.map((l) => l.slice(0, 5)) : null, me: x.me ? x.me.slice(0, 5) : null,
     fair: { k: "es", at: x.t || 0, w: x.fw, t: x.ft }, rt: Array.isArray(x.z2) && x.z2.length === 2 ? x.z2 : null }, s, null, x.t || 0);

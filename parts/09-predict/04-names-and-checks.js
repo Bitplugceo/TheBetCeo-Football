@@ -3,11 +3,11 @@
      h and a are the names the page shows: "Team A" and "Team B" on Home, the teams themselves in Tracked Picks and Auto Parlay. The pick itself stays as the formula wrote it. */
   function marketName(m, pick, h, a) {
     pick = String(pick || ""); if (m === "ou") return "FT Total"; if (m === "tt") return (/^Home\b/.test(pick) ? h : a) + " Total"; if (m === "ah") return "FT Handicap";
-    return m === "dc" ? (/^DNB\b/.test(pick) ? "Draw No Bet" : "Double Chance") : MARKET[m] || String(m || "NaN");
+    return m === "dc" ? "Double Chance" : MARKET[m] || String(m || "NaN");
   }
   function pickName(m, pick, h, a) {
     pick = String(pick || ""); var x = /\b(Over|Under) (\d+(?:\.\d+)?)$/.exec(pick); if (x) return (x[1] + " " + x[2]).toUpperCase();
-    if ((x = /^(Home|Away) ([+-]\d+(?:\.\d+)?)$/.exec(pick))) return TV.team(x[1] === "Home" ? h : a, Number(x[2])); if ((x = /^DNB (Home|Away)$/.exec(pick))) return x[1] === "Home" ? h : a; return pick.toUpperCase();
+    if ((x = /^(Home|Away) ([+-]\d+(?:\.\d+)?)$/.exec(pick))) return TV.team(x[1] === "Home" ? h : a, Number(x[2])); return pick.toUpperCase();
   }
   /* the 60% rule of the other engines on a pick of the formula: { no, form, h2h } */
   function checkOf(raw, d) { return F.check(raw, d, engineRule); }

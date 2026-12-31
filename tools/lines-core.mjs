@@ -7,7 +7,7 @@
      BOOK = { id, first, last, seen, n, s: when it looked, in minutes, each as the difference to the one before,
        w: [[minute, home, draw, away, own chance home, draw, away], ...]   every change of 1X2
        o: [[minute, over 2.5, under 2.5, own chance over], ...]            every change of over/under 2.5
-       mk: [[minute, { btts, dc, dnb, ah, tt }]]                            five-market prices, every change; an empty {} means gone
+       mk: [[minute, { btts, dc, ah, tt }]]                            five-market prices, every change; an empty {} means gone
        t: [[minute, line, over, under], ...]                               only es: every change of its one goal line
        ol: [minute, [[line, over, under], ...]] }                          the newest list of all goal lines
      A price is stored x1000; 0 means that nothing can be bet there: closed, suspended or not shown. A chance is in 1/10000, or null. */
@@ -26,8 +26,8 @@ export function sportyMarkets(markets, odd = {}, teams = {}) {
     if (!m) continue; const id = String(m.id), open = Number(m.status) === 0 && m.suspended !== true, by = new Map((Array.isArray(m.outcomes) ? m.outcomes : []).filter((o) => o && typeof o === "object").map((o) => [String(o.id), o])), P = (o) => (o ? price(o.odds, open && Number(o.isActive) === 1) : 0), C = (o) => chance(o && o.probability);
     if (id === S.SPORTY.result) { const x = [I.home, I.draw, I.away].map((k) => by.get(k)); if (x.some((o) => !o)) { strange(odd, "sb 1X2 outcomes " + [...by.keys()].join(",")); continue; } out.w = x.map(P).concat(x.map(C)); }
     else if (id === S.SPORTY.total) { const line = parseFloat(part(m.specifier, "total")), a = by.get(I.over), b = by.get(I.under); if (!Number.isFinite(line) || !a || !b) { strange(odd, "sb total " + m.specifier); continue; } (out.ol = out.ol || []).push([line, P(a), P(b)]); if (line === 2.5) out.o = [P(a), P(b), C(a)]; }
-    else if (["10", "11", "16", "19", "20", "29"].includes(id)) {
-      /* five-market prices, by market number only (10 double chance, 11 draw no bet, 16 Asian handicap,
+    else if (["10", "16", "19", "20", "29"].includes(id)) {
+      /* five-market prices, by market number only (10 double chance, 16 Asian handicap,
          19 home team total, 20 away team total, 29 both teams to score). Any other market is ignored, never guessed by words. */
       const spec = String(m.specifier || ""), line = parseFloat(part(spec, "hcp") ?? part(spec, "handicap") ?? part(spec, "total"));
       const hn = String(teams.h || "").trim().toLowerCase().replace(/\s/g, ""), an = String(teams.a || "").trim().toLowerCase().replace(/\s/g, "");
@@ -36,7 +36,6 @@ export function sportyMarkets(markets, odd = {}, teams = {}) {
         if (id === "29" && (d === "yes" || oid === "74")) (mk.btts = mk.btts || {}).yes = pr;
         else if (id === "29" && (d === "no" || oid === "76")) (mk.btts = mk.btts || {}).no = pr;
         else if (id === "10" && ["1x", "x2", "12", "homeordraw", "draworaway", "homeoraway"].includes(raw)) (mk.dc = mk.dc || {})[{ homeordraw: "1X", draworaway: "X2", homeoraway: "12" }[raw] || raw.toUpperCase()] = pr;
-        else if (id === "11" && side) (mk.dnb = mk.dnb || {})[side] = pr;
         else if (id === "16" && side && Number.isFinite(line) && Math.abs(Math.abs(line) - 0.5) < 1e-9) { const v = side === "home" ? line : -line; (mk.ah = mk.ah || {})[side + (v > 0 ? "+" : "") + v] = pr; }
         else if ((id === "19" || id === "20") && line === 1.5 && (d === "over" || oid === "12")) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-over-1.5"] = pr;
         else if ((id === "19" || id === "20") && line === 1.5 && (d === "under" || oid === "13")) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-under-1.5"] = pr;
@@ -96,7 +95,7 @@ export function packScores(js, day, at) {
 const flipW = (w) => [w[2], w[1], w[0], w[5], w[4], w[3]];
 /* five-market prices turned to the other side: 1X<->X2, home<->away everywhere */
 export function flipMk(mk) { if (!mk) return mk; const sw = (o, pairs) => { if (!o) return o; const out = Object.assign({}, o); for (const [a, b] of pairs) { if (o[a] !== undefined) out[b] = o[a]; else delete out[b]; if (o[b] !== undefined) out[a] = o[b]; else delete out[a]; } return out; };
-  return Object.assign({}, mk, mk.dc && { dc: sw(mk.dc, [["1X", "X2"]]) }, mk.dnb && { dnb: sw(mk.dnb, [["home", "away"]]) },
+  return Object.assign({}, mk, mk.dc && { dc: sw(mk.dc, [["1X", "X2"]]) },
     mk.ah && { ah: sw(mk.ah, [["home-0.5", "away-0.5"], ["home+0.5", "away+0.5"]]) },
     mk.tt && { tt: sw(mk.tt, [["home-over-1.5", "away-over-1.5"], ["home-under-1.5", "away-under-1.5"]]) }); }
 export const turn = (m) => Object.assign({}, m, m.w && { w: flipW(m.w) }, m.mk && { mk: flipMk(m.mk) });

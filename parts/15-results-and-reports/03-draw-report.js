@@ -4,7 +4,7 @@
   /* diagnostics from data the page already has: settled chance/result, stored price, CLV (b), slate movement. Nothing invented: absent data stays null and is said so. No odds are shown (#29): movement is direction and counts only. */
   function calibStats(l) {
     var d = (l || []).filter(function (p) { return /win|loss/.test(p.resultStatus) && typeof p.p === "number" && isFinite(p.p) && p.p >= 0 && p.p <= 1; }), buckets = {}, brier = 0, wins = 0, due = 0;
-    d.forEach(function (p) { var y = p.resultStatus === "win" ? 1 : 0, pc = p.voidP ? p.p / (1 - p.voidP) : p.p, k = Math.min(9, Math.floor(pc * 10)); brier += (pc - y) * (pc - y); wins += y; due += pc; var b = buckets[k] || (buckets[k] = { n: 0, due: 0, won: 0 }); b.n++; b.due += pc; b.won += y; });
+    d.forEach(function (p) { var y = p.resultStatus === "win" ? 1 : 0, pc = p.p, k = Math.min(9, Math.floor(pc * 10)); brier += (pc - y) * (pc - y); wins += y; due += pc; var b = buckets[k] || (buckets[k] = { n: 0, due: 0, won: 0 }); b.n++; b.due += pc; b.won += y; });
     if (!d.length) return { n: 0, brier: null, ece: null, winRate: null, promised: null };
     var ece = 0; Object.keys(buckets).forEach(function (k) { var b = buckets[k]; ece += b.n / d.length * Math.abs(b.won / b.n - b.due / b.n); });
     return { n: d.length, brier: brier / d.length, ece: ece, winRate: wins / d.length, promised: due / d.length };

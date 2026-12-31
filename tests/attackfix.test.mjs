@@ -10,13 +10,12 @@ import * as P from "../tools/past-job.mjs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798300000000, open={markets:Object.fromEntries(F.MARKETS.map(m=>[m,{state:"open"}])),leagues:{}};
 const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier League",li:"17",h:"Home FC",a:"Away FC",fn:[5,5],
- sb:{at:now-10*6e4,w:[2400,3700,3100],t:[2.5,2100,1800],mk:{btts:{yes:1900,no:1900},dc:{"1X":1500,"X2":1600,"12":1400},dnb:{home:1870,away:2100},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"home-under-1.5":1700,"away-over-1.5":2600,"away-under-1.5":1500}}},
+ sb:{at:now-10*6e4,w:[2400,3700,3100],t:[2.5,2100,1800],mk:{btts:{yes:1900,no:1900},dc:{"1X":1500,"X2":1600,"12":1400},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"home-under-1.5":1700,"away-over-1.5":2600,"away-under-1.5":1500}}},
  fair:{k:"es",at:now-12*6e4,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
-/* DNB edge is true EV with void refund, not conditional chance x price */
-{ const p=F.predict(game(),F.SETTINGS,open,now), d=p.markets.dc, opt=d.options.find(o=>o.pick==="DNB Home");
-  const hw=p.w[0], dr=p.w[1]; /* grid hw/dr close to fair w; EV must be below conditional edge */
-  ok(opt.edge < (hw/(hw+p.w[2]))*1.87-1-0.003,"DNB edge void-adjusted: "+opt.edge);
-  ok(opt.chance<0.6&&opt.win===opt.chance,"DNB chance is unconditional win chance "+opt.chance); }
+/* Double Chance alone: 1X chance is home or draw, edge is chance x price - 1 */
+{ const p=F.predict(game(),F.SETTINGS,open,now), d=p.markets.dc, opt=d.options.find(o=>o.pick==="1X");
+  ok(d.options.map(o=>o.pick).sort().join()==="12,1X,X2","dc options "+d.options.map(o=>o.pick));
+  ok(Math.abs(opt.chance-(p.w[0]+p.w[1]))<1e-9&&Math.abs(opt.edge-(opt.chance*1.5-1))<1e-9,"1X chance/edge "+JSON.stringify(opt)); }
 /* NaN/corrupt settings never PLAY */
 { const p=F.predict(game(),{rho:NaN,table:NaN,mix:NaN,draw:NaN},open,now);
   ok(p.list.every(m=>isFinite(m.chance)&&m.chance>0&&m.chance<1),"NaN settings sanitised "+JSON.stringify(p.list.map(m=>m.chance))); }
@@ -37,8 +36,8 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
   ok((b.mk.btts||{}).yes===1900,"unknown Yes market ignored, BTTS id29 kept "+JSON.stringify(b.mk));
   ok((b.mk.tt||{})["home-over-1.5"]===2200&&(b.mk.tt||{})["away-under-1.5"]===1500,"team totals by id 19/20 "+JSON.stringify(b.mk.tt)); }
 /* mk flip on swap + history/freshness */
-{ const t=L.turn({w:[2000,3000,4000,0,0,0],mk:{dc:{"1X":1500,"X2":1600,"12":1400},dnb:{home:1700,away:2100},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"away-over-1.5":2600}}});
-  ok(t.mk.dc["1X"]===1600&&t.mk.dnb.home===2100&&t.mk.ah["home+0.5"]===1600&&t.mk.ah["away-0.5"]===2400&&t.mk.tt["home-over-1.5"]===2600,"turn flips mk "+JSON.stringify(t.mk));
+{ const t=L.turn({w:[2000,3000,4000,0,0,0],mk:{dc:{"1X":1500,"X2":1600,"12":1400},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"away-over-1.5":2600}}});
+  ok(t.mk.dc["1X"]===1600&&t.mk.dc["X2"]===1500&&t.mk.ah["home+0.5"]===1600&&t.mk.ah["away-0.5"]===2400&&t.mk.tt["home-over-1.5"]===2600,"turn flips mk "+JSON.stringify(t.mk));
   const book={}, t0=now; L.addLook(book,t0,{w:[2400,3700,3100,0,0,0],mk:{btts:{yes:1900}}});
   L.addLook(book,t0+30*6e4,{w:[2400,3700,3100,0,0,0]}); /* market gone: expires */
   const g={t:t0+5*36e5,h:"H",a:"A",l:"L",c:"C",li:"1",sb:book};
@@ -47,7 +46,7 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
 /* closing carries five-market fair chances; beat works */
 { const g={t:now,h:"H",a:"A",l:"L",c:"C",li:"1",es:{s:[Math.floor((now-30*6e4)/6e4)],w:[[Math.floor((now-30*6e4)/6e4),2450,3300,2950,0,0,0]],t:[[Math.floor((now-30*6e4)/6e4),2.5,1950,1870]]}};
   const last=S.closing(g,{settings:F.SETTINGS});
-  ok(last&&last.mk&&last.mk.ou["Over 2.5"]>0&&last.mk.dc["DNB Home"]>0&&!last.c&&!last.d,"closing five markets "+JSON.stringify(last));
+  ok(last&&last.mk&&last.mk.ou["Over 2.5"]>0&&last.mk.dc["1X"]>0&&!last.c&&!last.d,"closing five markets "+JSON.stringify(last));
   const row={last,ou:{pick:"Over 2.5",x:2.1}}; ok(S.beat(row,"ou")!==null,"beat computable "+S.beat(row,"ou")); }
 /* record revalidates <5 and deletes old draw/CS even when ended */
 { const g={t:now+5*36e5,h:"H",a:"A",l:"L",c:"C",li:"1",sb:{s:[Math.floor((now-10*6e4)/6e4)],w:[[Math.floor((now-10*6e4)/6e4),2400,3700,3100,0,0,0]],o:[[Math.floor((now-10*6e4)/6e4),2100,1800,0]]},es:{s:[Math.floor((now-12*6e4)/6e4)],w:[[Math.floor((now-12*6e4)/6e4),2450,3300,2950,0,0,0]],t:[[Math.floor((now-12*6e4)/6e4),2.5,1950,1870]]}};

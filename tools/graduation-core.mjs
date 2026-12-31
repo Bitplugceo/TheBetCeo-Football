@@ -9,8 +9,8 @@ export const G = { every: 50, from: 300, days: 365, first: 500, need: 1000, eff:
 export const PLAYED = ["probation", "open"], MARKETS = ["ou", "btts", "dc", "ah", "tt"]; const DAY = 864e5, HOUR = 36e5;
 const r4 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 1e4) / 1e4), sum = (l) => l.reduce((a, b) => a + b, 0), mean = (l) => (l.length ? sum(l) / l.length : null), sd = (l) => { if (l.length < 2) return null; const m = mean(l); return Math.sqrt(sum(l.map((x) => (x - m) ** 2)) / (l.length - 1)); }, middle = (l) => { if (!l.length) return null; const s = [...l].sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 const units = (p, k = 1) => (p.won ? p.x * k - 1 : -1), total = (l, k) => sum(l.map((p) => units(p, k)));
-/* the bets inside a market: "dc" holds two different bets, team totals have two pairs of sides */
-export const sidesOf = (m, pick) => (m === "ou" ? [pick.split(" ")[0]] : m === "btts" ? [pick] : m === "dc" ? [/^DNB/.test(pick) ? "Draw No Bet" : "Double Chance"] : m === "ah" ? [pick.split(" ")[0]] : pick.split(" ").slice(0, 2));
+/* the bets inside a market: team totals have two pairs of sides; an old pick of a deleted kind keeps its own name */
+export const sidesOf = (m, pick) => (m === "ou" ? [pick.split(" ")[0]] : m === "btts" ? [pick] : m === "dc" ? [/^(1X|X2|12)$/.test(pick) ? "Double Chance" : pick] : m === "ah" ? [pick.split(" ")[0]] : pick.split(" ").slice(0, 2));
 /* the picks of one market. rows: the settled games of the last months, oldest first (compact in tools/engine-job.mjs) */
 export function ledger(rows, m, now) {
   const rule = [], shown = [], pairs = new Map(), out = { rule, shown, refunds: 0, unknown: 0, many: 0, waiting: 0, made: 0 };
@@ -51,7 +51,7 @@ export function gates(m, list, book, now, full) {
   return { gates: out, ok: out.every((g) => g.ok), figures: f, sides };
 }
 /* a side that has shown too little stays in shadow, also when its market is played */
-export const quiet = (m, sides, n, full) => { const need = m === "dc" ? (full ? G.type2 : G.type) : G.side * n, all = { ou: ["Over", "Under"], btts: ["Yes", "No"], dc: ["Double Chance", "Draw No Bet"], ah: ["Home", "Away"], tt: ["Home", "Away", "Over", "Under"] }[m]; return all.filter((k) => !(((sides.find((s) => s.k === k) || {}).n || 0) >= need)); };
+export const quiet = (m, sides, n, full) => { const need = m === "dc" ? (full ? G.type2 : G.type) : G.side * n, all = { ou: ["Over", "Under"], btts: ["Yes", "No"], dc: ["Double Chance"], ah: ["Home", "Away"], tt: ["Home", "Away", "Over", "Under"] }[m]; return all.filter((k) => !(((sides.find((s) => s.k === k) || {}).n || 0) >= need)); };
 export function block(list) { const f = figures(list), top = share(list, (p) => p.li)[0], out = [["F1", "fresh picks, over days", f.n + " over " + Math.round(f.days), G.block + " over " + G.blockDays, f.n >= G.block && f.days >= G.blockDays], ["F2", "units", r4(f.units), 0, f.units >= 0], ["F3", "better than the last fair price", r4(f.beat), 0, f.beatN >= G.cover * f.n && f.beat > 0], ["F4", "units at a price 2% worse", r4(f.worse), G.blockWorse, f.worse >= G.blockWorse], ["F5", "largest league, share of picks", top ? r4(top.n / f.n) : null, G.blockLeague, top && top.n <= G.blockLeague * f.n]].map(([id, what, seen, ask, ok]) => ({ id, what, seen, ask, ok: !!ok })); return { gates: out, ok: out.every((g) => g.ok), figures: f }; }
 /* one market, once an hour. prev: what was kept of it. Upward only at a look (every 50 counted picks), down at a look or at once when something is broken */
 export function market(m, rows, prev, now) {

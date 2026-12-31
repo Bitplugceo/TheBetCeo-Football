@@ -15,7 +15,7 @@
   function lockOf(r) { return r.isLock === true ? 1 : 0; }
   function edgeOf(r) { var e = Number(r.edge); return r.edge != null && r.edge !== "" && Number.isFinite(e) ? Math.abs(e) : 0; }
   function cmpPick(a, b) { return lockOf(b) - lockOf(a) || winOf(b) - winOf(a) || gradeScore(b.grade) - gradeScore(a.grade) || edgeOf(b) - edgeOf(a) || String(a.pick).localeCompare(String(b.pick)); }
-  /* Football five markets after ninety minutes win, lose or are void (Draw No Bet draw refunds). A legacy
+  /* Football five markets after ninety minutes win, lose or are void. A legacy
      push row is shown as void, never with a PUSH badge. */
   function statusOf(r) { var s = String((r && r.status) || "pending").toLowerCase(); return s === "push" ? "void" : /^(win|loss|void|live|pending)$/.test(s) ? s : "pending"; }
   function dayKey(t) { var d = new Date(Number(t) || 0); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }

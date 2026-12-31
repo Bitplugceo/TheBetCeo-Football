@@ -1,5 +1,5 @@
 /* Design: The question the recorder is here for: how often does SportyBet pay more than the fair price in the five markets
-   (Over/Under goals, Both Teams To Score, Double Chance / Draw No Bet, Asian Handicap, Team total goals), and by how much?
+   (Over/Under goals, Both Teams To Score, Double Chance, Asian Handicap, Team total goals), and by how much?
    The fair chance is ESPN's (DraftKings), Bangbet's where ESPN has none, margin out by powers, then the goal grid.
    Only prices seen within an hour of each other are compared. Draw and correct score are deleted. */
 import F from "../shared/fb-formula.js"; import { mkList } from "./lines-core.mjs"; export const { RULE, fair } = F;
@@ -25,7 +25,7 @@ export function moments(g, settings) {
     const snap = { t: g.t, h: g.h, a: g.a, l: g.l, c: g.c, li: String(g.li ?? ""), fn: [5, 5],
       sb: { at: min * 6e4, w: w.slice(1, 4), t: o ? [2.5, o[1], o[2]] : null, mk: mkE && min - mkE[0] <= RULE.fresh ? mkE[1] : null }, fair: fairBook };
     const p = F.predict(snap, settings || F.SETTINGS, null, min * 6e4); if (!p.ok) continue;
-    out.push({ min, left: g.t / 36e5 - min / 60, k: fairBook.k, markets: p.list.map((m) => ({ market: m.market, pick: m.pick, chance: m.chance, price: m.price, edge: m.edge, rule: m.rule, voidP: m.voidP || 0, fairChance: m.options.find((x) => x.pick === m.pick)?.fairChance })) });
+    out.push({ min, left: g.t / 36e5 - min / 60, k: fairBook.k, markets: p.list.map((m) => ({ market: m.market, pick: m.pick, chance: m.chance, price: m.price, edge: m.edge, rule: m.rule, fairChance: m.options.find((x) => x.pick === m.pick)?.fairChance })) });
   }
   return out;
 }
@@ -57,7 +57,7 @@ export function report(games0, now, settings) { const seen = new Set(), games = 
       const pick = ms.map((x) => x.markets.find((m) => m.market === name)).find((m) => m && m.rule);
       if (pick) { R.markets[name].picks++;
         const lastFair = ms[ms.length - 1].markets.find((m) => m.market === name && m.pick === pick.pick);
-        if (lastFair && lastFair.fairChance) close.push((1 - (lastFair.voidP ?? pick.voidP ?? 0)) * (pick.price * lastFair.fairChance - 1));
+        if (lastFair && lastFair.fairChance) close.push(pick.price * lastFair.fairChance - 1);
         if (ft) { const st = F.settle(name, pick.pick, ft); if (st) { const v = st === "void" ? 0 : st === "win" ? pick.price - 1 : -1; bets.push(v); marketBets[name].push(v); if (st === "win") R.markets[name].won++; } }
         else R.open = (R.open || 0) + 1; }
     }
@@ -73,7 +73,7 @@ export function report(games0, now, settings) { const seen = new Set(), games = 
 const pct = (x, d = 1) => (x === null || x === undefined ? "?" : (100 * x).toFixed(d) + "%");
 export function text(R, days) {
   const L = Object.entries(R.leagues).filter(([, x]) => x.games).sort((a, b) => b[1].good - a[1].good || b[1].games - a[1].games), share = (n) => n + " (" + pct(R.compared ? n / R.compared : null) + ")";
-  const names = { ou: "Over/Under goals", btts: "Both Teams To Score", dc: "Double Chance / Draw No Bet", ah: "Asian Handicap", tt: "Team total goals" };
+  const names = { ou: "Over/Under goals", btts: "Both Teams To Score", dc: "Double Chance", ah: "Asian Handicap", tt: "Team total goals" };
   return ["## Price report, " + days + " days", "", "Finished games with SportyBet and ESPN or Bangbet: **" + R.games + "**, with prices close enough in time to compare: **" + R.compared + "** (fair price from ESPN " + R.from.es + ", from Bangbet " + R.from.bb + "), with a score after 90 minutes: " + R.results, "",
     "| Question | Answer |", "|---|---|", "| Games where SportyBet once paid more than fair in a five market (last 24 hours) | " + share(R.good["0%"]) + " |", "| ... 2% or more above fair | **" + share(R.good["2%"]) + "** |", "| ... 5% or more above fair | " + share(R.good["5%"]) + " |", "| Too good to be true (over 25%), left out | " + R.tooGood + " |",
     "| Margin on home, draw, away: SportyBet / ESPN / Bangbet | " + pct(R.margin.sportybet) + " / " + pct(R.margin.espn) + " / " + pct(R.margin.bangbet) + " |",

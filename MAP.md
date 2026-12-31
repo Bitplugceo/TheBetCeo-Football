@@ -136,7 +136,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 61 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 2, 31 | open |
-| 62 | `shared/fb-formula.js` | 225 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 19 more | 14, 25, 77, 85, 92, 96, 102, 110, 115, 118 | open |
+| 62 | `shared/fb-formula.js` | 223 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 19 more | 14, 25, 77, 85, 92, 96, 102, 110, 115, 118 | open |
 | 63 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 112 | open |
 | 64 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 25, 62, 74 | open |
 | 65 | `shared/look.css` | 87 |  | 9, 74 | open |
@@ -164,7 +164,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 82 | `worker/fb-worker.js` | 96 | ready, health, status, now1, ownPagesOnly, appMirrorRoute, BUILD, CORS and 7 more | 76, 77, 79, 80, 81, 83, 84, 85, 86, 87 | open |
 | 83 | `worker/lines-sport.js` 🔒 | 11 | PREFIX, BLOCKED, SPORTY, ENDED | 81, 82, 84, 96, 103, 104, 109, 110, 113 | open |
 | 84 | `worker/lines.js` | 21 | linesPage, linesBooks, JSON_TYPE, piece, whole, BOOK_SRC | 82, 83, 87 | open |
-| 85 | `worker/picks.js` | 54 | userOf, cleanPick, picksPost, picksGet, settleTick, DAY, newer | 62, 82, 86, 88 | open |
+| 85 | `worker/picks.js` | 53 | userOf, cleanPick, picksPost, picksGet, settleTick, DAY, newer | 62, 82, 86, 88 | open |
 | 86 | `worker/push.js` | 203 | pushBucket, pushB64u, pushUnb64u, pushCat, pushHmac, pushLoad, pushChange, pushKeysOk and 22 more | 82, 85 | open |
 | 87 | `worker/sporty.js` 🔒 | 50 | nextPage, ask, sportyTick, GAP_MS, STATE, HEADERS, pagePath, limited and 1 more | 75, 77, 82, 84, 104 | open |
 | 88 | `worker/store.js` | 18 | getJson, update, PREFIX, putJson | 77, 85 | open |
@@ -192,7 +192,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 100 | `tools/games-core.mjs` | 48 | dedupRows, packGames, addDay, missing, readDay, BASE, dayOf, whole | 98, 110 | open |
 | 101 | `tools/graduation-core.mjs` | 81 | ledger, effective, figures, gates, block, market, G, PLAYED and 7 more | 117 | open |
 | 102 | `tools/learn-core.mjs` | 37 | loss, learn, LL, compare | 62, 92, 110 | open |
-| 103 | `tools/lines-core.mjs` 🔒 | 179 | sportyMarkets, packSporty, packBangbet, american, packEspn, packScores, flipMk, newStore and 25 more | 76, 83, 96, 98, 104, 107, 109, 110, 113, 115 | open |
+| 103 | `tools/lines-core.mjs` 🔒 | 178 | sportyMarkets, packSporty, packBangbet, american, packEspn, packScores, flipMk, newStore and 25 more | 76, 83, 96, 98, 104, 107, 109, 110, 113, 115 | open |
 | 104 | `tools/lines-job.mjs` | 66 | troubles, gaps, readScores, coming, main, HOUR, scoreDays, ago and 1 more | 75, 79, 81, 83, 87, 103, 111, 119, 120 | open |
 | 105 | `tools/lock-inputs.mjs` 🔒 | 30 | read, lockedFiles, unread, check, root, sha, skip |  | open |
 | 106 | `tools/locked-notes.mjs` | 62 | check, markdown, ROOT, at, load, bare, bareOf |  | open |
@@ -204,7 +204,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 112 | `tools/ratings-core.mjs` | 43 | fit, expect, forms, meetings, venueForms, HALF, r3, pack and 3 more | 63, 96, 110, 115 | open |
 | 113 | `tools/report.mjs` | 7 | store, M | 83, 103, 108, 111, 118, 124 | open |
 | 114 | `tools/season-core.mjs` | 23 | packSeason, readSeasons, seasonRows, DAY, SEASONS, badSeason, seasonNames | 110 | open |
-| 115 | `tools/slate-core.mjs` | 105 | snapshot, lands, landOf, fixtures, slate, shownOf, record, closing and 14 more | 62, 68, 96, 103, 112, 116 | open |
+| 115 | `tools/slate-core.mjs` | 104 | snapshot, lands, landOf, fixtures, slate, shownOf, record, closing and 14 more | 62, 68, 96, 103, 112, 116 | open |
 | 116 | `tools/team-names.mjs` | 60 | near, nameScore, candidates, findSame, set, CLUB, OTHER, JUNIOR and 13 more | 103, 108, 110, 115 | open |
 | 117 | `tools/trust-core.mjs` | 33 | numbers, fitZ, judge, mean, clearly | 96, 101 | open |
 | 118 | `tools/value-core.mjs` | 85 | moments, report, text, looks, beside, FAIR, margin, ownLooks and 3 more | 62, 103, 108, 113 | open |

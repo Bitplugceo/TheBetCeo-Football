@@ -1,6 +1,6 @@
 /* === FB-FORMULA BEGIN === */
 /* Design: The football formula, one text for the page and for the hourly job: shared/fb-formula.js, copied into index.html as it is (tools/build.mjs).
-   Five markets: over/under goals, both teams to score, double chance / draw no bet, Asian handicap, team total goals. Draw and correct score are deleted. All count ninety minutes. The chances come from the fair price of a second bookmaker (ESPN shows DraftKings, then Bangbet) with
+   Five markets: over/under goals, both teams to score, double chance, Asian handicap, team total goals. Draw and correct score are deleted. All count ninety minutes. The chances come from the fair price of a second bookmaker (ESPN shows DraftKings, then Bangbet) with
    the margin taken out by powers. Without one they come from our own team ratings, and without those from the bookmaker's own price; then the game is predicted too, but never
    played. From home, draw, away and the goal line two goal numbers are found, and from them the chance of every score: Poisson with the low scores corrected (rho) and a
    table measured on 197,915 past games. The price that
@@ -64,7 +64,7 @@
   /* Design (owner's order of 30 December 2026: "maybe SportyBet's own is 30 minutes old and the other can use latest, that's what we will use"): the bookmakers are read at different moments. For each
      box the newest read that shows a price counts; the other one confirms it, and steps in for a box the newest does not show. A price stays with its own line, its own bookmaker (by) and its own
      moment (ats). A box that no bookmaker shows stays empty. base: what is known; add: one more read, { k, at, w, t, mk } */
-  var BOXES = { btts: ["btts", ["yes", "no"]], dc: ["dc", ["1X", "X2", "12"]], dnb: ["dnb", ["home", "away"]], "ah-": ["ah", ["home-0.5", "away+0.5"]], "ah+": ["ah", ["home+0.5", "away-0.5"]], tth: ["tt", ["home-over-1.5", "home-under-1.5"]], tta: ["tt", ["away-over-1.5", "away-under-1.5"]] };
+  var BOXES = { btts: ["btts", ["yes", "no"]], dc: ["dc", ["1X", "X2", "12"]], "ah-": ["ah", ["home-0.5", "away+0.5"]], "ah+": ["ah", ["home+0.5", "away-0.5"]], tth: ["tt", ["home-over-1.5", "home-under-1.5"]], tta: ["tt", ["away-over-1.5", "away-under-1.5"]] };
   var on = function (x) { return typeof x === "number" && x > 1000 && isFinite(x); };
   function box(x, b) {
     if (b === "w") return Array.isArray(x.w) && x.w.length >= 3 && x.w.slice(0, 3).every(on) ? x.w.slice(0, 3) : null; if (b === "ou") return x.t && x.t[0] === 2.5 && (on(x.t[1]) || on(x.t[2])) ? x.t : null;
@@ -81,7 +81,7 @@
     ats[add.k] = Math.max(ats[add.k] || 0, add.at); if (Object.keys(ats).some(function (k) { return k !== "sb"; })) { o.by = by; o.ats = ats; } if (base && base.was && by.w === "sb") o.was = base.was; return o;
   }
   /* whose price a pick has, and when it was read */
-  function quote(sb, pick) { var p = String(pick), b = /^(Over|Under)/.test(p) ? "ou" : /^(Yes|No)$/.test(p) ? "btts" : /^DNB/.test(p) ? "dnb" : /^(1X|X2|12)$/.test(p) ? "dc" : /^(Home -|Away \+)/.test(p) ? "ah-" : /^(Home \+|Away -)/.test(p) ? "ah+" : /^Home/.test(p) ? "tth" : "tta", k = (sb && sb.by && sb.by[b]) || "sb"; return { by: k, at: sb ? (sb.ats ? sb.ats[k] : sb.at) : null }; }
+  function quote(sb, pick) { var p = String(pick), b = /^(Over|Under)/.test(p) ? "ou" : /^(Yes|No)$/.test(p) ? "btts" : /^(1X|X2|12)$/.test(p) ? "dc" : /^(Home -|Away \+)/.test(p) ? "ah-" : /^(Home \+|Away -)/.test(p) ? "ah+" : /^Home/.test(p) ? "tth" : "tta", k = (sb && sb.by && sb.by[b]) || "sb"; return { by: k, at: sb ? (sb.ats ? sb.ats[k] : sb.at) : null }; }
   /* a game of the list with a read that came after the list was made: the played price, and the fair price where ESPN shows none */
   function withRead(g, add) {
     if (!g || !add || !(add.at > 0) || g.sb && g.sb.ats && g.sb.ats[add.k] >= add.at) return g; var o = Object.assign({}, g, { sb: newest(g.sb, add) }), w = box(add, "w");
@@ -109,7 +109,7 @@
     return null;
   }
   /* the rule itself: null when the price is good enough */
-  /* ev: true expected return per unit (DNB refunds on a draw, so ev is not chance x price - 1 there) */
+  /* ev: true expected return per unit, chance x price - 1 */
   function rule(market, chance, price, ev, book) {
     if (!(price > 1) || !isFinite(price)) return ["no_price_market", "no bookmaker has shown a price for this market yet, so it cannot be played"];
     if (!(chance > 0 && chance < 1) || !isFinite(ev)) return ["no_data", "no true chance can be worked out for this market, so it cannot be played"];
@@ -118,7 +118,7 @@
   }
   /* trust = { markets: { ou: { state }, ... }, leagues: { "li": { state, why } } }. rule true: the price rule holds, so it is a pick; play: it may be played */
   function market(name, g, x, opt, stop, trust, at) {
-    var chance = opt.chance, price = opt.price, T = (trust && trust.markets && trust.markets[name]) || { state: "shadow" }, L = trust && trust.leagues && trust.leagues[g.li], edge = price > 1 && isFinite(opt.edge) ? opt.edge : null, o = { market: name, chance: chance, win: chance, voidP: opt.voidP || 0, price: price > 1 ? price : null, fair: opt.fair > 1 ? opt.fair : null, edge: edge, grade: "", rule: false, play: false, why: null, book: price > 1 ? BOOK[opt.by] : undefined, by: price > 1 ? opt.by : undefined, quoteAt: price > 1 ? opt.at : undefined };
+    var chance = opt.chance, price = opt.price, T = (trust && trust.markets && trust.markets[name]) || { state: "shadow" }, L = trust && trust.leagues && trust.leagues[g.li], edge = price > 1 && isFinite(opt.edge) ? opt.edge : null, o = { market: name, chance: chance, win: chance, price: price > 1 ? price : null, fair: opt.fair > 1 ? opt.fair : null, edge: edge, grade: "", rule: false, play: false, why: null, book: price > 1 ? BOOK[opt.by] : undefined, by: price > 1 ? opt.by : undefined, quoteAt: price > 1 ? opt.at : undefined };
     /* a price is never held against the fair price of its own bookmaker: that says nothing */
     o.why = stop || (price > 1 && opt.by === x.src ? ["no_fair", "only " + BOOK[opt.by] + " shows a price, so there is nothing to hold it against"] : null) || rule(name, chance, price, edge, BOOK[opt.by]);
     if (o.why) { /* Auto Parlay like basketball: strongest priced prediction is a SHADOW leg with a grade, even when stale/apart/early/no-fair/value stops PLAY. Never invented: price required, kind/few/started/too-good excluded. */
@@ -127,7 +127,7 @@
       return o; }
     o.rule = true; o.grade = grade(edge, chance); o.ap = true;
     if (L && L.state === "paused") o.why = ["league", "this league is paused: " + (L.why || "its picks did badly") + ". The pick is kept in shadow"];
-    else if (T.state !== "open" && T.state !== "probation") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 500) + " settled picks)"]; else if ((T.hold || []).some(function (s) { return s === "Draw No Bet" ? /^DNB/.test(opt.pick) : s === "Double Chance" ? !/^DNB/.test(opt.pick) : opt.pick.split(" ").indexOf(s) >= 0; })) o.why = ["shadow", "in shadow: this side of the market has not proven itself yet"]; else o.play = true;
+    else if (T.state !== "open" && T.state !== "probation") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 500) + " settled picks)"]; else if ((T.hold || []).some(function (s) { return s === "Double Chance" ? /^(1X|X2|12)$/.test(opt.pick) : opt.pick.split(" ").indexOf(s) >= 0; })) o.why = ["shadow", "in shadow: this side of the market has not proven itself yet"]; else o.play = true;
     return o;
   }
   var MARKETS = ["ou", "btts", "dc", "ah", "tt"];
@@ -153,15 +153,14 @@
     var opts = {
       ou: [["Over 2.5", pr.over, P(ouT && ouT[0] === 2.5 && ouT[1])], ["Under 2.5", 1 - pr.over, P(ouT && ouT[0] === 2.5 && ouT[2])]],
       btts: [["Yes", pr.btts, P(mk.btts && mk.btts.yes)], ["No", 1 - pr.btts, P(mk.btts && mk.btts.no)]],
-      dc: [["1X", pr.hw + pr.dr, P(mk.dc && mk.dc["1X"])], ["X2", pr.aw + pr.dr, P(mk.dc && mk.dc["X2"])], ["12", pr.hw + pr.aw, P(mk.dc && mk.dc["12"])],
-           ["DNB Home", pr.hw, P(mk.dnb && mk.dnb.home), pr.dr], ["DNB Away", pr.aw, P(mk.dnb && mk.dnb.away), pr.dr]],
+      dc: [["1X", pr.hw + pr.dr, P(mk.dc && mk.dc["1X"])], ["X2", pr.aw + pr.dr, P(mk.dc && mk.dc["X2"])], ["12", pr.hw + pr.aw, P(mk.dc && mk.dc["12"])]],
       ah: [["Home -0.5", pr.hw, P(mk.ah && mk.ah["home-0.5"])], ["Away +0.5", pr.aw + pr.dr, P(mk.ah && mk.ah["away+0.5"])], ["Away -0.5", pr.aw, P(mk.ah && mk.ah["away-0.5"])], ["Home +0.5", pr.hw + pr.dr, P(mk.ah && mk.ah["home+0.5"])]],
       tt: [["Home Over 1.5", pr.hOver, P(mk.tt && mk.tt["home-over-1.5"])], ["Home Under 1.5", 1 - pr.hOver, P(mk.tt && mk.tt["home-under-1.5"])],
            ["Away Over 1.5", pr.aOver, P(mk.tt && mk.tt["away-over-1.5"])], ["Away Under 1.5", 1 - pr.aOver, P(mk.tt && mk.tt["away-under-1.5"])]]
     }, markets = {}, warn = [];
     MARKETS.forEach(function (name) {
-      /* chance is the plain win chance; DNB also carries voidP (draw refunds), so edge = win x price + void - 1 and fair = (1-void)/win */
-      var list = opts[name].map(function (o) { var voidP = o[3] || 0; var q = quote(g.sb, o[0]); return { pick: o[0], by: q.by, at: q.at, chance: o[1], win: o[1], voidP: voidP, price: o[2], fair: o[1] > 0 ? (1 - voidP) / o[1] : null, fairChance: o[1] > 0 ? o[1] / (1 - voidP) : null, edge: o[2] ? o[1] * o[2] + voidP - 1 : null }; });
+      /* chance is the plain win chance, so edge = chance x price - 1 and fair = 1 / chance */
+      var list = opts[name].map(function (o) { var q = quote(g.sb, o[0]); return { pick: o[0], by: q.by, at: q.at, chance: o[1], win: o[1], price: o[2], fair: o[1] > 0 ? 1 / o[1] : null, fairChance: o[1] > 0 ? o[1] : null, edge: o[2] ? o[1] * o[2] - 1 : null }; });
       list.sort(function (a, b) { return (b.edge == null ? -9 : b.edge) - (a.edge == null ? -9 : a.edge) || b.chance - a.chance; });
       /* a too-good price on one side never blocks a valid opposite side */
       var best = list.find(function (o) { return o.edge !== null && o.edge >= RULE.value - 1 && o.edge + 1 <= RULE.top; }) || list.find(function (o) { return o.edge === null || o.edge + 1 <= RULE.top; }) || list[0];
@@ -175,7 +174,7 @@
     var win = null;
     if (market === "ou") win = pick === "Over 2.5" ? h + a > 2.5 : pick === "Under 2.5" ? h + a < 2.5 : null;
     else if (market === "btts") win = pick === "Yes" ? h > 0 && a > 0 : pick === "No" ? h === 0 || a === 0 : null;
-    else if (market === "dc") { if (pick === "DNB Home" || pick === "DNB Away") { if (h === a) return "void"; win = pick === "DNB Home" ? h > a : a > h; } else win = pick === "1X" ? h >= a : pick === "X2" ? a >= h : pick === "12" ? h !== a : null; }
+    else if (market === "dc") win = pick === "1X" ? h >= a : pick === "X2" ? a >= h : pick === "12" ? h !== a : null;
     else if (market === "ah") win = pick === "Home -0.5" ? h > a : pick === "Away -0.5" ? a > h : pick === "Home +0.5" ? h >= a : pick === "Away +0.5" ? a >= h : null;
     else if (market === "tt") win = pick === "Home Over 1.5" ? h > 1.5 : pick === "Home Under 1.5" ? h < 1.5 : pick === "Away Over 1.5" ? a > 1.5 : pick === "Away Under 1.5" ? a < 1.5 : null;
     return win === null ? null : win ? "win" : "loss"; }
@@ -188,7 +187,7 @@
     else if (d.market === "btts") { side = pick === "Yes" ? "OVER" : "UNDER"; f = function (x) { return Math.min(own(x), let_(x)); }; }
     else if (d.market === "tt" && (m = /^(Home|Away) (Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) { one = m[1]; side = m[2].toUpperCase(); line = Number(m[3]); f = own; }
     else if (pick === "12") f = function (x) { return Math.abs(own(x) - let_(x)); };
-    else { m = /^(1X|DNB Home|Home -0\.5|Home \+0\.5)$/.test(pick) ? "Home" : /^(X2|DNB Away|Away -0\.5|Away \+0\.5)$/.test(pick) ? "Away" : ""; if (!m) return { no: "form", h2h: null, form: null }; line = /^DNB/.test(pick) ? 0 : / -0\.5$/.test(pick) ? 0.5 : -0.5; one = "side " + m; f = function (x) { return own(x) - let_(x); }; }
+    else { m = /^(1X|Home -0\.5|Home \+0\.5)$/.test(pick) ? "Home" : /^(X2|Away -0\.5|Away \+0\.5)$/.test(pick) ? "Away" : ""; if (!m) return { no: "form", h2h: null, form: null }; line = / -0\.5$/.test(pick) ? 0.5 : -0.5; one = "side " + m; f = function (x) { return own(x) - let_(x); }; }
     var turn = function (g) { return function (x) { return 0 - g(x); }; }, A = f, B = f, M = f, teams;
     if (one === "side Home") B = turn(f); else if (one === "side Away") { A = turn(f); M = turn(f); } else if (one === "Away") M = let_; /* the meetings are written from the home team's side */
     teams = one === "Home" ? { A: fo[0].map(A) } : one === "Away" ? { B: fo[1].map(B) } : { A: fo[0].map(A), B: fo[1].map(B) };
@@ -199,7 +198,7 @@
      not know the game. The answer is the pick that counts now, or null when it dropped out. n: the pick was made in Normal */
   function follow(p, sh) { var x = sh ? sh[p.m] : p.pick; if (!x) return null; if (x.charAt(0) !== "!") return x; return p.n ? x.slice(1) : null; }
   /* SportyBet's own numbers of a pick, for a booking code, as its list writes them: 18 total (12 over, 13 under), 19 and 20 the home and the away team's total, 29 both teams to score (74 yes, 76 no),
-     10 double chance (9 1X, 10 12, 11 X2), 11 draw no bet (4 home, 5 away), 16 handicap (1714 home, 1715 away, its line is the home team's). null for anything else */
+     10 double chance (9 1X, 10 12, 11 X2), 16 handicap (1714 home, 1715 away, its line is the home team's). null for anything else */
   function book(id, market, pick) {
     var x, o = function (m, s, k) { return { eventId: "sr:match:" + id, marketId: m, specifier: s, outcomeId: k }; }; pick = String(pick);
     if (!/^\d{1,12}$/.test(String(id))) return null;
@@ -207,7 +206,6 @@
     if (market === "tt" && (x = /^(Home|Away) (Over|Under) 1\.5$/.exec(pick))) return o(x[1] === "Home" ? "19" : "20", "total=1.5", x[2] === "Over" ? "12" : "13");
     if (market === "btts" && /^(Yes|No)$/.test(pick)) return o("29", "", pick === "Yes" ? "74" : "76");
     if (market === "dc" && { "1X": 1, "12": 1, X2: 1 }[pick]) return o("10", "", { "1X": "9", "12": "10", X2: "11" }[pick]);
-    if (market === "dc" && (x = /^DNB (Home|Away)$/.exec(pick))) return o("11", "", x[1] === "Home" ? "4" : "5");
     if (market === "ah" && (x = /^(Home|Away) ([+-])0\.5$/.exec(pick))) return o("16", "hcp=" + ((x[1] === "Home") === (x[2] === "-") ? "-0.5" : "0.5"), x[1] === "Home" ? "1714" : "1715");
     return null;
   }

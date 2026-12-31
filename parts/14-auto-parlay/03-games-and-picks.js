@@ -8,7 +8,7 @@
     if (!raw) { g.status = "gone"; g.err = "Not in the match list right now"; return; } if (!p) { g.status = "gone"; g.err = "Already started"; return; }
     g.eventDate = raw.t; g.home = raw.h; g.away = raw.a; if (!p.ok) { g.status = "nodata"; g.err = String(p.why[1] || "").slice(0, 160); return; }
     var dq = APP.quality(raw), list = APP.picksOf(raw, p); g.hid = p.list.some(function (d) { return d.ap; }) && !list.length;
-    g.alts = list.map(function (d, i) { return { market: APP.marketName(d.market, d.pick, raw.h, raw.a), marketKey: d.market, own: d.pick, pick: APP.pickName(d.market, d.pick, raw.h, raw.a), line: lineOfPick(d), side: "", projection: null, grade: d.grade, win: d.chance, paid: d.price > 1 ? d.price : undefined, pPush: d.voidP || 0, evp: d.voidP > 0 && d.voidP < 1 ? d.chance / (1 - d.voidP) : d.chance, edge: d.edge, lock: i === 0, dq: dq, play: d.play, rank: d.play ? 2 : d.rule ? 1 : 0, book: bookOf(raw, d) }; });
+    g.alts = list.map(function (d, i) { return { market: APP.marketName(d.market, d.pick, raw.h, raw.a), marketKey: d.market, own: d.pick, pick: APP.pickName(d.market, d.pick, raw.h, raw.a), line: lineOfPick(d), side: "", projection: null, grade: d.grade, win: d.chance, paid: d.price > 1 ? d.price : undefined, pPush: 0, evp: d.chance, edge: d.edge, lock: i === 0, dq: dq, play: d.play, rank: d.play ? 2 : d.rule ? 1 : 0, book: bookOf(raw, d) }; });
     g.best = g.alts[0] || null; g.status = g.best ? "play" : "noplay";
   }
   /* the leagues of the chosen day, with the number of games and of those that are predicted */

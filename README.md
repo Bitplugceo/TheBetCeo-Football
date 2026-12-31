@@ -261,7 +261,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 
 ## About this engine
 
-The sixth TheBetCeo engine: five markets — **Over/Under goals, Both Teams To Score, Double Chance / Draw No Bet, Asian Handicap, Team total goals** — after ninety minutes, with basketball-style Auto Parlay. Draw and correct score are deleted. It predicts every game that has a price, holds SportyBet's price against the fair price of a second
+The sixth TheBetCeo engine: five markets — **Over/Under goals, Both Teams To Score, Double Chance, Asian Handicap, Team total goals** — after ninety minutes, with basketball-style Auto Parlay. Draw and correct score are deleted. It predicts every game that has a price, holds SportyBet's price against the fair price of a second
 bookmaker, and keeps a pick when SportyBet pays more. Picks run in shadow until 300 settled ones beat the last fair price before the start; then their market opens by itself. It places no bet.
 
 - `shared/fb-formula.js` the formula, one text for page, job and server

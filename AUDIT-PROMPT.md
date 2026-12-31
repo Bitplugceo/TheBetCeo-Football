@@ -108,7 +108,7 @@ When all ten have been used, begin again at the first, with other numbers.
 | American football | overtime; a draw; a week without a game; neutral field; few games in a season; college against professional |
 | Tennis | a player who gives up or does not start; three sets against five; tiebreaks in the count of games; surface; doubles; two players with one surname |
 | Baseball | extra innings; a home team that does not bat in the last inning; a shortened game; two games on one day; another starting pitcher |
-| Football | ninety minutes against extra time and penalties; draw no bet that is void; a game moved to another day; two legs; the side of the team total |
+| Football | ninety minutes against extra time and penalties; a game moved to another day; two legs; the side of the team total |
 
 **The learner.** A result that is used before it was known. A test on the same games it learned from. Too few games for the conclusion. A change that can not be taken back. A pick that is learned twice, or never. Something counted as a win or a loss that was a void. A learned value that is saved but never used, or used after it was withdrawn.
 

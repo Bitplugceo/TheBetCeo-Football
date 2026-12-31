@@ -173,7 +173,7 @@ jobs:
       - name: "Auto Parlay selects legs, grades, price freshness"
         if: ${{ !cancelled() }}
         run: node tests/apfix.test.mjs
-      - name: "Attack fixes: DNB edge, parser signs, closing prices, inputs, Auto Parlay"
+      - name: "Attack fixes: Double Chance edge, parser signs, closing prices, inputs, Auto Parlay"
         if: ${{ !cancelled() }}
         run: node tests/attackfix.test.mjs
       - name: "Auto Parlay selects legs, grades always shown"

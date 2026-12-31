@@ -5,7 +5,7 @@ import * as G from "../tools/games-core.mjs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798300000000;
 const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier League",li:"17",h:"Home FC",a:"Away FC",fn:[5,5],
- sb:{at:now-10*6e4,w:[2400,3700,3100],t:[2.5,2100,1800],mk:{btts:{yes:1900,no:1900},dc:{"1X":1500,"X2":1600,"12":1400},dnb:{home:1700,away:2100},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"home-under-1.5":1700,"away-over-1.5":2600,"away-under-1.5":1500}}},
+ sb:{at:now-10*6e4,w:[2400,3700,3100],t:[2.5,2100,1800],mk:{btts:{yes:1900,no:1900},dc:{"1X":1500,"X2":1600,"12":1400},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"home-under-1.5":1700,"away-over-1.5":2600,"away-under-1.5":1500}}},
  fair:{k:"es",at:now-12*6e4,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
 const open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"open"}])),leagues:{}};
 { const p=F.predict(game(),F.SETTINGS,open,now);
@@ -18,7 +18,7 @@ const open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{s
   eqSettle(); }
 function eqSettle(){
   const cases=[["ou","Over 2.5",[2,1],"win"],["ou","Under 2.5",[2,1],"loss"],["btts","Yes",[1,1],"win"],["btts","No",[1,0],"win"],
-   ["dc","1X",[1,1],"win"],["dc","X2",[2,0],"loss"],["dc","12",[1,1],"loss"],["dc","DNB Home",[1,1],"void"],["dc","DNB Away",[0,2],"win"],
+   ["dc","1X",[1,1],"win"],["dc","X2",[2,0],"loss"],["dc","12",[1,1],"loss"],["dc","X2",[1,1],"win"],
    ["ah","Home -0.5",[1,0],"win"],["ah","Away +0.5",[1,1],"win"],["tt","Home Over 1.5",[2,0],"win"],["tt","Away Under 1.5",[2,1],"win"]];
   for(const [m,pick,r,w] of cases) ok(F.settle(m,pick,r)===w,`settle ${m} ${pick} ${r}=${w} got ${F.settle(m,pick,r)}`);
 }

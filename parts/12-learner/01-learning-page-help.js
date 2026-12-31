@@ -74,7 +74,7 @@
         if (e) { e.preventDefault(); e.stopPropagation(); }
         show(title + " — information",
           (desc || "This box presents learning information for “" + title + "”.") + "\n" +
-          "Use the displayed counts and state together. These diagnostics are descriptive; they do not guarantee future prediction outcomes. Opening this help does not change engine settings or stored results. Five markets only: Over/Under goals, Both Teams To Score, Double Chance / Draw No Bet, Asian Handicap, Team total goals.",
+          "Use the displayed counts and state together. These diagnostics are descriptive; they do not guarantee future prediction outcomes. Opening this help does not change engine settings or stored results. Five markets only: Over/Under goals, Both Teams To Score, Double Chance, Asian Handicap, Team total goals.",
           btn);
       });
       box.__fbInfoBtn = btn;
