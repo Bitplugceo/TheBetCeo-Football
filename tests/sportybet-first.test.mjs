@@ -31,9 +31,9 @@ ok(!F.sportyCatalogue({}).known && !F.sportyCatalogue(null).known, "no SportyBet
   const p = F.predict(g, null, open, now); ok(p.markets.ou.why[0] === "not_listed" && !p.markets.ou.ap, "Bangbet-only OU box never becomes a pick", p.markets.ou.why); }
 
 /* stale catalogue (rate-limit cache too old) is NO PLAY even with fresh Bangbet fill */
-{ const p = say({ sporty: { at: now - 241 * MIN, boxes: ["w", "ou", "btts", "dc", "ah-", "ah+", "tth", "tta"] } });
+{ const p = say({ sporty: { at: now - 91 * MIN, boxes: ["w", "ou", "btts", "dc", "ah-", "ah+", "tth", "tta"] } });
   ok(p.list.every((m) => !m.play && !m.ap && m.why[0] === "sporty_stale"), "stale catalogue: every market NO PLAY", p.list.map((m) => m.why)); }
-{ const p = say({ sporty: { at: now - 239 * MIN, boxes: ["w", "ou", "btts", "dc", "ah-", "ah+", "tth", "tta"] } });
+{ const p = say({ sporty: { at: now - 89 * MIN, boxes: ["w", "ou", "btts", "dc", "ah-", "ah+", "tth", "tta"] } });
   ok(p.markets.ou.bookable === true, "catalogue inside freshness still counts"); }
 
 /* fill-only merge: Bangbet completes listed boxes, never introduces a market */

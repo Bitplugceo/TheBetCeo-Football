@@ -279,3 +279,9 @@ Before: Bangbet/Superbet lines could make a pick on a market SportyBet does not 
 Now: Owner's order of 31 December 2026: she only plays games on SportyBet. The engine sees the SportyBet catalogue first (cached, minimal calls, budget and refusal backoff), predicts only listed games/markets/lines, and Bangbet/Superbet only complete lines or prices inside that list, never introduce a market. Not listed, or a stale catalogue after a rate limit, is NO PLAY with a plain reason. Football only in this note; the same order was given for every engine.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/sportybet-first.test.mjs`
+
+**#47 Football sealed: price hidden, 90-minute freshness, intervals, kill switches (owner, 31 Dec 2026)**  
+Before: Price was shown, freshness was 240 minutes, Bangbet-only games were listed, no intervals or kill switch.  
+Now: Owner approved all recommendations 31 Dec 2026: price never shown; shadow bookable labelled max one probation leg; ratings history kept with last-5 form and min-4; Bangbet-only hidden and Bangbet only for SportyBet-listed ids, absence immediate; football is SportyBet+Bangbet (Superbet not read); unknown league NO PLAY; 90-minute per-box freshness and EV at SportyBet price; alternate/quarter lines push-counted; intervals with grade on lower end; kill switches; graduation gate kept; free sources only, no manual injuries; one SportyBet budget; evidence receipts and retention caps.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/batch1-correctness.test.mjs`

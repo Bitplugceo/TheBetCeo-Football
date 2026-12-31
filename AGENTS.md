@@ -2,7 +2,7 @@
 
 These rules are for every person and every model that reviews, audits, fixes or builds anything here.
 
-## Rule 1: a fix for one is a fix for all
+## Rule 1: this engine only (owner order 31 Dec 2026; fix-for-all deleted)
 
 There are six engines, and they are one product:
 
@@ -15,12 +15,9 @@ There are six engines, and they are one product:
 | Baseball | `Bitplugceo/TheBetCeo-Baseball` |
 | Football (soccer) | `Bitplugceo/TheBetCeo-Football` |
 
-This repository is **football** (soccer). It has five markets and never more: **Over/Under goals, Both Teams To Score, Double Chance, Asian Handicap, Team total goals**, all after ninety minutes. Draw and correct score are deleted permanently (the owner, 29 Dec 2026). Auto Parlay is basketball-style, adapted to the five markets. Input rules: form last 5 newest-first, all senior competitive only (league, domestic cup, league cup, super cup, continental; no friendlies/youth/reserve/women); venue last 5 home A / away B same scope; H2H last 5, no year limit, recent weighted more, over 3 years less weight, 90-minute score only; fewer than 5 form games = NO PLAY, never padded. Price and edge are shown; PLAY only when there is edge. Every game is predicted; the picks of the price rule run in shadow until their market has proven itself, then it opens by itself. Auto Parlay and Tracked Picks show the same picks (LOCKED-NOTES.md #37): also those of a market that is still being tested, with a code, and they are settled; the learner counts the picks of the price rule alone.
+This repository is **football** (soccer). It has five markets and never more: **Over/Under goals, Both Teams To Score, Double Chance, Asian Handicap, Team total goals**, all after ninety minutes. Draw and correct score are deleted permanently (the owner, 29 Dec 2026). Auto Parlay is basketball-style, adapted to the five markets. Input rules: form last 5 newest-first, all senior competitive only (league, domestic cup, league cup, super cup, continental; no friendlies/youth/reserve/women); venue last 5 home A / away B same scope; H2H last 5, no year limit, recent weighted more, over 3 years less weight, 90-minute score only; fewer than 4 form games = NO PLAY (min-4, last-5 form; ratings history kept labelled), never padded. Price is never shown. Football reads SportyBet and Bangbet only (Superbet not read: too large); SportyBet-listed only, Bangbet fill-only. Every game is predicted; the picks of the price rule run in shadow until their market has proven itself, then it opens by itself. Auto Parlay and Tracked Picks show the same picks (LOCKED-NOTES.md #37): also those of a market that is still being tested, with a code, and they are settled; the learner counts the picks of the price rule alone.
 
-- Whatever you fix, change or add in one engine, you do in the other five too, as far as they have that part, in the same piece of work. The owner must never have to ask for it.
-- Before you say that something is done, look in all six. The same feature has the same name, the same look, the same place and the same behaviour in each.
-- **The only exception:** the fix is personal to that engine alone and does not fit the others (a rule of one sport, a market or a data source that only one has). Then say so plainly in your report: which engine, and why it does not fit the rest.
-- If you can not reach one of the six repositories, say which one is still open. Do not call the work finished.
+- Deal only with football when football is named. Do not mirror fixes to other engines.
 
 ## Rule 2: only the owner's choices are locked
 

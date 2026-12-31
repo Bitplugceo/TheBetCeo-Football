@@ -47,7 +47,7 @@ export function landOf(g, L) {
    knows is left out, and so is one that the bookmaker took off its list: not seen for a day while that bookmaker's list was read on. */
 export const OFF_LIST = DAY;
 export function fixtures(days) { const last = {}; for (const games of days.values()) for (const g of Object.values(games)) for (const k of ["sb", "bb"]) if (g[k] && g[k].seen > (last[k] || 0)) last[k] = g[k].seen; return last; }
-export const onList = (g, last) => ["sb", "bb"].some((k) => g[k] && !((last[k] || 0) - (g[k].seen || 0) > OFF_LIST));
+export const onList = (g, last) => !!(g.sb && !((last.sb || 0) - (g.sb.seen || 0) > OFF_LIST)); /* SportyBet-listed only: Bangbet-only games hidden, Bangbet fetched only for listed ids */
 export function slate(days, now, rate, forms) {
   const last = fixtures(days), L = lands(days), waiting = (id) => /^(cb|es)/.test(id);
   /* one game once: the same number in two day files, and an es copy of a game another list already carries, stand once. cb: only the bookmaker that was taken out listed it */
@@ -64,6 +64,7 @@ export const against = (g, d) => F.check(g, d, globalThis.engineRule).no || unde
 /* LOCKED #37: what Auto Parlay shows of a game at this moment, with the same rule as the page (picksOf in parts/09-predict). It stands beside the picks of the price rule, which alone teach the learner:
    a new pick of a market takes the place of the old one, one that drops out leaves, and what was shown at the last look before the start stays and is settled. no: Hard does not show it */
 export function shownOf(s, p, was, at) {
+  if (was && at >= s.t) return was; /* frozen at start: stale catalogue after kickoff never erases a shown pick */
   const o = {}; if (p.ok) for (const d of p.list) { if (!d.ap || (d.why && d.why[0] === "league")) continue; const old = was && was[d.market];
     o[d.market] = Object.assign({ at: old && old.pick === d.pick ? old.at : at, pick: d.pick, g: d.grade, play: d.play, why: d.why && d.why[0], no: against(s, d) }, small(p, d)); }
   return o;
@@ -78,12 +79,12 @@ export function record(row, id, g, now, ctx) {
   { const s0 = snapshot(id, g, at, ctx);
     /* a pick made before the inputs were corrected does not survive: proven kind, or proven fewer than 5 form games.
        Unknown form (source missing) never deletes; missing prices never mask it; ended rows too. */
-    if (F.odd(s0) || (s0.fo && s0.fn.some((n) => n > 0 && !(Number.isInteger(n) && n === 5))) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n === 5)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; if (o.sh) delete o.sh[m]; } }
+    if (F.odd(s0) || (s0.fo && s0.fn.some((n) => n > 0 && !(Number.isInteger(n) && n >= 4 && n <= 5))) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n >= 4 && n <= 5)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; if (o.sh) delete o.sh[m]; } }
   if (started && (!o.last || !o.last.mk)) { const last = closing(g, ctx); if (last) o.last = last; }
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
     if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), mk: Object.fromEntries(p.list.map((m) => [m.market, { pick: m.pick, p: r4(m.chance), x: r4(m.price), e: r4(m.edge), why: m.why && m.why[0] }])), few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fw: s.fair ? s.fair.w : null, ft: s.fair && s.fair.t ? s.fair.t : null, fo: s.fo || null, ve: s.ve || null, me: s.me || null, fn: s.fn || null };
-    o.sh = shownOf(s, p, o.sh, at);
+    o.sh = started && o.sh ? o.sh : shownOf(s, p, o.sh, at);
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m])) && !g.void;
     if (need()) for (const m of [...new Set(looks(g.sb).concat(looks(g.bb), Math.floor(at / MIN)))].sort((a, b) => a - b)) { const when = m * MIN; if (when < now - 130 * MIN || when > at) continue; const snap = snapshot(id, g, when, ctx), q = F.predict(snap, ctx.settings, ctx.trust, when); if (!q.ok) continue;

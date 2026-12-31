@@ -23,7 +23,7 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
 { const g=game(); g.sb.t=[2.5,9000,2100]; const p=F.predict(g,F.SETTINGS,open,now);
   ok(p.markets.ou.pick==="Under 2.5"&&p.markets.ou.rule,"too_good opposite still judged: "+JSON.stringify(p.markets.ou)); }
 /* fn validation + odd leagues */
-{ for(const fn of [[Infinity,5],["99",5],[4,5],[5]]) { const p=F.predict(game({fn}),F.SETTINGS,open,now);
+{ for(const fn of [[Infinity,5],["99",5],[3,5],[5]]) { const p=F.predict(game({fn}),F.SETTINGS,open,now);
     ok(p.list.every(m=>!m.play&&m.why[0]==="few_form"),"fn "+JSON.stringify(fn)+" NO PLAY"); }
   for(const l of ["Emirates Cup","Joan Gamper Trophy","International Champions Cup","WSL","World Challenge Cup"])
     ok(F.odd({l,h:"Arsenal",a:"Chelsea"}),"odd league "+l);
@@ -52,10 +52,10 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
 { const g={t:now+5*36e5,h:"H",a:"A",l:"L",c:"C",li:"1",sb:{s:[Math.floor((now-10*6e4)/6e4)],w:[[Math.floor((now-10*6e4)/6e4),2400,3700,3100,0,0,0]],o:[[Math.floor((now-10*6e4)/6e4),2100,1800,0]]},es:{s:[Math.floor((now-12*6e4)/6e4)],w:[[Math.floor((now-12*6e4)/6e4),2450,3300,2950,0,0,0]],t:[[Math.floor((now-12*6e4)/6e4),2.5,1950,1870]]}};
   const row={t:g.t,h:"H",a:"A",ou:{pick:"Over 2.5",play:1,x:2.1,p:.5},d:{pick:"Draw"},s:{pick:"1-1"}};
   const ctx={settings:F.SETTINGS,trust:open,forms:()=>({fo:[[1,1,1,0],[1,1,1,0],[1,1,1,0],[1,1,1,0]],ve:[[],[]],me:[]})};
-  /* forms shape: fo is [homeList, awayList]; make home 4, away 5 */
-  ctx.forms=()=>({fo:[Array(4).fill([1,1,1,0]),Array(5).fill([1,1,1,0])],ve:[[],[]],me:[]});
+  /* forms shape: fo is [homeList, awayList]; make home 3, away 5 */
+  ctx.forms=()=>({fo:[Array(3).fill([1,1,1,0]),Array(5).fill([1,1,1,0])],ve:[[],[]],me:[]});
   const out=S.record(row,"1",g,now,ctx);
-  ok(!out.ou&&!out.d&&!out.s,"record drops <5 pick and draw/CS "+JSON.stringify(Object.keys(out))); }
+  ok(!out.ou&&!out.d&&!out.s,"record drops <4 pick and draw/CS "+JSON.stringify(Object.keys(out))); }
 /* trust: void is not a loss and does not count */
 { const n=T.numbers([{x:2,p:.6,won:false,void:true,b:.1},{x:2,p:.6,won:true,b:.1}]);
   ok(n.n===1&&n.money===1,"void excluded "+JSON.stringify(n)); }

@@ -23,7 +23,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 20 | **Files that all six engines share** | [`shared`](shared) | 14 |
 | 21 | **Server: its other files** | [`worker`](worker) | 23 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
-| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 31 |
+| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 32 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
 
 ### Every file
@@ -250,7 +250,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>23. Jobs and tools that run on GitHub</b> (31)</summary>
+<summary><b>23. Jobs and tools that run on GitHub</b> (32)</summary>
 
 - [tools/audit.mjs](tools/audit.mjs)
 - [tools/backtest-core.mjs](tools/backtest-core.mjs)
@@ -261,6 +261,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [tools/engine-lock.client.js](tools/engine-lock.client.js)
 - [tools/espn-leagues.mjs](tools/espn-leagues.mjs)
 - [tools/every-ten.mjs](tools/every-ten.mjs)
+- [tools/free-sources.mjs](tools/free-sources.mjs)
 - [tools/games-core.mjs](tools/games-core.mjs)
 - [tools/graduation-core.mjs](tools/graduation-core.mjs)
 - [tools/learn-core.mjs](tools/learn-core.mjs)

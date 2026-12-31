@@ -1,5 +1,5 @@
 /* PART of index.html. */
-  /* what the engine says of a game: the five-market pick itself, with price and edge. */
+  /* what the engine says of a game: the five-market pick itself, price never shown. */
   var isPick = function (d) { return !!(d.play || d.rule || d.ap); };
   /* the line of a pick, for the Line column: the number at the end of its text. A market without a line has none */
   function lineIn(m, pick) { var n = /^(ou|ah|tt)$/.test(m) ? /([+-]?\d+(?:\.\d+)?)$/.exec(String(pick)) : null; return n ? n[1].replace("+", "") : "NaN"; }
@@ -13,12 +13,12 @@
   function whyText(g, d, p) {
     var c = checkOf(g, d), why = d.no || (d.why && d.why[0] !== "shadow" && d.why[0] !== "league" ? d.why[1] : ""), goals = d.market === "ou" || d.market === "tt";
     return TV.why({ grade: d.shown ? d.grade : "", noPlay: d.shown ? "" : cap(why || "there is no price for it"), chance: d.chance, h2h: c.h2h, form: c.form, games: "games", projection: goals ? projected(d, p) : "", line: goals || d.market === "ah" ? lineIn(d.market, d.pick) : "", edge: edgeText(d), unit: "%",
-      required: "edge " + TV.edge(NEED) + "% to " + TV.edge(100 * (F.RULE.top - 1)) + "%", more: [d.shown && why ? cap(why) : "", "Price " + (d.price ? d.price.toFixed(2) + " at " + d.book + ", read " + Math.max(0, Math.round((Date.now() - d.quoteAt) / MIN)) + " min ago" : "NaN") + " · fair price " + (d.fair ? d.fair.toFixed(2) : "NaN"),
+      required: "edge " + TV.edge(NEED) + "% to " + TV.edge(100 * (F.RULE.top - 1)) + "%", more: [d.shown && why ? cap(why) : "", "Price never shown; bookable label: " + (d.bookableLabel||"not verified"),
         "Home win " + pct(p.w[0], 0) + ", draw " + pct(p.w[1], 0) + ", away win " + pct(p.w[2], 0), "Expected goals " + p.goals[0].toFixed(1) + " - " + p.goals[1].toFixed(1)] });
   }
   /* the same table as in the other five engines: Pick, Projection, Edge, Model Grade, Prediction; the reason stands behind a tap on the prediction */
   function drawOut() {
-    var t = $("results"), p = S.ran && S.ran.p, g = S.ran && S.ran.g; t.innerHTML = ""; if (!p) { t.style.display = "none"; return; } t.innerHTML = "<tr><th>Pick</th><th>Projection</th><th>Edge</th><th>Model Grade</th><th>Prediction</th></tr>"; t.style.display = "table";
+    var t = $("results"), p = S.ran && S.ran.p, g = S.ran && S.ran.g; t.innerHTML = ""; if (!p) { t.style.display = "none"; return; } t.innerHTML = "<tr><th>Pick</th><th>Projection</th><th>Chance range</th><th>Model Grade</th><th>Prediction</th></tr>"; t.style.display = "table";
     var line = function (text, color) { var c = t.insertRow().insertCell(); c.colSpan = 5; c.className = "bb-odd-line"; c.textContent = text; c.style.cssText = "text-align:left;white-space:normal;padding:6px 9px;color:" + color + ";font-size:11px;"; }; if (!p.ok) { line("⚠ No prediction: " + p.why[1] + ".", "#d98a00"); return; }
     var lock = picksOf(g, p)[0];
     p.list.forEach(function (one) {

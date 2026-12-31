@@ -13,8 +13,8 @@ const open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{s
   ok(!p.draw&&!p.score,"draw and correct score deleted");
   for(const m of Object.values(p.markets||{})) ok(m.chance>0&&m.chance<1&&m.pick&&"price" in m&&"edge" in m,m.market+" chance/pick/price/edge "+JSON.stringify(m));
   ok(p.markets.ou.pick.match(/Over|Under/)&&p.markets.btts.pick.match(/Yes|No/),"ou/btts picks");
-  const few=F.predict(game({fn:[4,5]}),F.SETTINGS,open,now);
-  ok(Object.values(few.markets).every(m=>!m.play&&!m.rule&&m.why[0]==="few_form"),"<5 form NO PLAY honest");
+  const few=F.predict(game({fn:[3,5]}),F.SETTINGS,open,now);
+  ok(Object.values(few.markets).every(m=>!m.play&&!m.rule&&m.why[0]==="few_form"),"<4 form NO PLAY honest");
   eqSettle(); }
 function eqSettle(){
   const cases=[["ou","Over 2.5",[2,1],"win"],["ou","Under 2.5",[2,1],"loss"],["btts","Yes",[1,1],"win"],["btts","No",[1,0],"win"],

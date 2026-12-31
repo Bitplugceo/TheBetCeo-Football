@@ -45,12 +45,12 @@
  },
  {
   "n": 5,
-  "title": "Home-screen name is TheBetCeo ⚽",
+  "title": "Home-screen name is TheBetCeo \u26bd",
   "was": "Add to Home Screen showed Football. The owner ordered the name TheBetCeo with the sport's sign for the other five engines on 26 December 2026.",
-  "now": "The manifest, the apple title and the page title are all TheBetCeo ⚽. An icon already on the home screen keeps its old name until it is removed and added again.",
+  "now": "The manifest, the apple title and the page title are all TheBetCeo \u26bd. An icon already on the home screen keeps its old name until it is removed and added again.",
   "file": "index.html",
   "has": [
-   "apple-mobile-web-app-title\" content=\"TheBetCeo ⚽\""
+   "apple-mobile-web-app-title\" content=\"TheBetCeo \u26bd\""
   ],
   "test": "tests/page.test.mjs"
  },
@@ -145,7 +145,7 @@
   "now": "Owner's order: every missing-value placeholder in the football display is the word \"NaN\" (output, All Predictions, tracked picks, why box grade and Required, learning, health, Edge Lab, results). Checks that read a placeholder still accept the old dash and NaN. This is a design choice: an audit must not report NaN as an issue, and no model may touch it. Only the owner can open it.",
   "file": "shared/table-view.js",
   "has": [
-   "/^(?:nan%?|[—–-]+|--:--|\\?)$/i.test(t) ? NONE : t"
+   "/^(?:nan%?|[\u2014\u2013-]+|--:--|\\?)$/i.test(t) ? NONE : t"
   ],
   "test": "tests/nanback.test.mjs"
  },
@@ -316,7 +316,7 @@
   "now": "Owner's order of 30 December 2026: nine round keys as big as on the iPhone's own screen, a dot for each of the six digits, and the words of the lock above them. The key with the tick is the Unlock button, and the PIN is written nowhere. The same text in all six engines (shared/look.js and shared/look.css).",
   "file": "index.html",
   "has": [
-   "if (x === \"✓\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
+   "if (x === \"\u2713\") { var u = c.querySelector(\".engine-lock-btn, #engineLockBtn\"); if (u) u.click(); return; }",
    "--k:min(20.5vw,10.2vh,120px)"
   ],
   "test": "tests/look-page.test.mjs"
@@ -402,7 +402,7 @@
    "<th>Market</th><th>Line</th><th>Pick</th>",
    "Choose a league. Its ready games stand here at once.",
    "<div id=\"hcpMarketCell\">",
-   "Qualifying plays · "
+   "Qualifying plays \u00b7 "
   ],
   "gone": [
    "apToolsB",
@@ -440,7 +440,7 @@
   "now": "The owner's \"Yes\" of 30 December 2026: every pick on Auto Parlay also goes into Tracked Picks and is settled, a dropped pick leaves both pages, as in the other five engines. Another pick of the same market takes the place of the old one; what was shown at the last look before the start is settled. The learner and the opening of a market still count the picks of the price rule alone. Picks settled before this stay as they were. Football only: the other five engines work like this already.",
   "file": "tools/slate-core.mjs",
   "has": [
-   "o.sh = shownOf(s, p, o.sh, at);"
+   "o.sh = started && o.sh ? o.sh : shownOf(s, p, o.sh, at);"
   ],
   "test": "tests/shown-picks.test.mjs"
  },
@@ -549,5 +549,16 @@
    "  function sportyCatalogue(g) {"
   ],
   "test": "tests/sportybet-first.test.mjs"
+ },
+ {
+  "n": 47,
+  "title": "Football sealed: price hidden, 90-minute freshness, intervals, kill switches (owner, 31 Dec 2026)",
+  "was": "Price was shown, freshness was 240 minutes, Bangbet-only games were listed, no intervals or kill switch.",
+  "now": "Owner approved all recommendations 31 Dec 2026: price never shown; shadow bookable labelled max one probation leg; ratings history kept with last-5 form and min-4; Bangbet-only hidden and Bangbet only for SportyBet-listed ids, absence immediate; football is SportyBet+Bangbet (Superbet not read); unknown league NO PLAY; 90-minute per-box freshness and EV at SportyBet price; alternate/quarter lines push-counted; intervals with grade on lower end; kill switches; graduation gate kept; free sources only, no manual injuries; one SportyBet budget; evidence receipts and retention caps.",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "  function sportyBudget(cap) {"
+  ],
+  "test": "tests/batch1-correctness.test.mjs"
  }
 ]
