@@ -265,7 +265,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 168 | `.github/workflows/look.yml` | 39 |  | 136, 150 | open |
 | 169 | `.github/workflows/past.yml` | 34 |  | 136, 153 | open |
 | 170 | `.github/workflows/report.yml` | 32 |  | 136, 156 | open |
-| 171 | `.github/workflows/tests.yml` | 192 |  | 136 | open |
+| 171 | `.github/workflows/tests.yml` | 194 |  | 136 | open |
 
 ## The paths between the files
 

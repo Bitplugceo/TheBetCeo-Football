@@ -76,6 +76,8 @@ jobs:
         run: node tests/shown-picks.test.mjs
       - name: The slip of Auto Parlay is mixed and EV can be set
         run: node tests/slip-mix.test.mjs
+      - name: Every slip gets a Bangbet code as a backup
+        run: node tests/slip-bangbet.test.mjs
       - name: Staking is deleted
         run: node tests/no-staking.test.mjs
       - name: What the learners really did
