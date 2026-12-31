@@ -76,10 +76,10 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 27 | `parts/14-auto-parlay/01-page-ap-modal.html` | 99 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 54 more | 9 | open |
+| 27 | `parts/14-auto-parlay/01-page-ap-modal.html` | 90 | #apModal, #apHead, #apClose, #apToolbar, #apLegsMinus, #apLegs, #apLegsPlus, #apDayWrap and 52 more | 9 | open |
 | 28 | `parts/14-auto-parlay/02-settings.js` | 39 | $, sleep, esc, fin, clampInt, dayKeyOf, startMs, hasStarted and 6 more | 9, 29, 30, 31, 32, 33, 34, 35, 38, 39 | open |
 | 29 | `parts/14-auto-parlay/03-games-and-picks.js` | 35 | lineOfPick, bookOf, finishGame, leagueOptions, readyGame, leagueLabel, discover, scopeGames and 3 more | 15, 28, 30, 31, 32, 37, 38, 39, 62, 65 | open |
-| 30 | `parts/14-auto-parlay/04-run-and-status.js` | 100 | acquireWake, releaseWake, runLoop, pauseRun, counts, render, markSeg | 9, 28, 29, 31, 32, 38, 65, 72, 73 | open |
+| 30 | `parts/14-auto-parlay/04-run-and-status.js` | 99 | acquireWake, releaseWake, runLoop, pauseRun, counts, render, markSeg | 9, 28, 29, 31, 32, 38, 65, 73 | open |
 | 31 | `parts/14-auto-parlay/05-table.js` | 136 | dirOfCand, candKey, pickLabel, marketLabel, fmtPct, lineOf, renderAllGames, candidates and 5 more | 9, 15, 28, 29, 30, 32, 33, 34, 35, 36 | open |
 | 32 | `parts/14-auto-parlay/06-slip.js` | 59 | makeSlipSnapshot, slipSnapshotKey, slipSel, renderBook, slipStats, parlayText | 9, 28, 29, 30, 31, 34, 35, 36, 38, 73 | open |
 | 33 | `parts/14-auto-parlay/07-check-the-legs.js` | 44 | legName, usedAlready, bookIdOf, movedHtmlOf, skipHtmlOf, onceEach, preflightLegs, validateLegs and 3 more | 15, 28, 31, 34, 35, 36, 38, 62, 71 | open |
@@ -87,7 +87,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 35 | `parts/14-auto-parlay/09-split-codes.js` | 116 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 12 more | 28, 31, 32, 33, 34, 36, 38, 71, 73 | open |
 | 36 | `parts/14-auto-parlay/10-random-codes.js` | 76 | runRandom, bindMulti, copyText, fallback | 21, 31, 32, 33, 34, 35, 38, 71, 73 | open |
 | 37 | `parts/14-auto-parlay/11-leagues.js` | 41 | setLeague, openLeagues, closeLeagues, apLetter, drawLeagues | 29, 38 | open |
-| 38 | `parts/14-auto-parlay/12-taps.js` | 121 | emptied, clearAll, forgetAll, openPanel, closePanel, bind, setLegs, setDay and 6 more | 3, 6, 28, 29, 30, 32, 33, 35, 36, 37 | open |
+| 38 | `parts/14-auto-parlay/12-taps.js` | 120 | emptied, clearAll, forgetAll, openPanel, closePanel, bind, setLegs, setDay and 6 more | 3, 6, 28, 29, 30, 32, 33, 35, 36, 37 | open |
 
 ## 15. Results by match and reports
 
@@ -102,7 +102,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 43 | `parts/16-debug/01-debug-panel.js` | 203 | usageFmt, usageBadgeHtml, refreshUsage, esc, log, clear, toggleFilter, copy and 38 more | 4, 45, 47, 70, 72, 73 | open |
+| 43 | `parts/16-debug/01-debug-panel.js` | 203 | usageFmt, usageBadgeHtml, refreshUsage, esc, log, clear, toggleFilter, copy and 38 more | 4, 45, 47, 70, 73 | open |
 | 44 | `parts/16-debug/01-page-debug.html` | 2 | #afdbOverlay, #afdbPanel |  | open |
 
 ## 17. Phone app: messages, storage, refresh, cloud copy
@@ -146,7 +146,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 69 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 47, 65 | open |
 | 70 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 9, 43, 73 | open |
 | 71 | `shared/slip-book.js` | 140 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 9 more | 9, 33, 34, 35, 36, 47, 62, 68, 73, 96 | open |
-| 72 | `shared/slip-mix.js` | 47 | num, level, ev, allows, worth, pick, table, take and 2 more | 28, 30, 31, 38, 43, 62, 65 | open |
+| 72 | `shared/slip-mix.js` | 47 | num, ev, allows, worth, pick, table, take, said and 1 more | 28, 31, 38, 62, 65 | open |
 | 73 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 5, 9, 19, 32, 35, 39, 49, 62, 71, 96 | open |
 
 ## 21. Server: its other files
@@ -157,7 +157,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 75 | `worker/bb-lines.js` | 14 | boxesOf, readOf, P | 76, 81, 101 | open |
 | 76 | `worker/book.js` | 23 | legs, stop, lane, bookPost, MAX, HEAD | 62, 75, 78, 81, 86, 87 | open |
 | 77 | `worker/books-sport.js` | 10 | OU, PREFIX, AHEAD_H, MARKETS, FULL, SUPER | 78 | open |
-| 78 | `worker/books.js` | 220 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 29 more | 76, 77, 81, 95, 102 | open |
+| 78 | `worker/books.js` | 221 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 29 more | 76, 77, 81, 95, 102 | open |
 | 79 | `worker/engine-lock.js` | 108 | sha256Hex, hmacHex, sameHex, shortText, callerOf, soundCount, createEngineLock, key and 7 more | 81 | open |
 | 80 | `worker/espn.js` 🔒 | 33 | espnDay, espnNext, ask, espnTick, MIN, DAYS, STATE | 81, 82, 102 | open |
 | 81 | `worker/fb-worker.js` | 96 | ready, health, status, now1, ownPagesOnly, appMirrorRoute, BUILD, CORS and 7 more | 75, 76, 78, 79, 80, 82, 83, 84, 85, 86 | open |
