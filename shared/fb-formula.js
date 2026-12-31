@@ -132,14 +132,15 @@
   }
   var MARKETS = ["ou", "btts", "dc", "ah", "tt"];
   /* Form, venue and H2H move the goal numbers only when the learner has proven a form weight (settings.form, 0 live until then):
-     recent games count more, H2H by its stored weight (older than three years less). Bounded, so it can never shout. */
+     recent games count more, H2H by its stored weight (older than three years less). Bounded, so it can never shout.
+     Only the last five of each list count here, whatever a caller hands in. */
   function formGoals(g, z, s) {
     if (!(s.form > 0) || !g.fo) return z;
-    var side = function (list) { var gf = 0, ga = 0, w = 0; (list || []).forEach(function (x, i) { var k = Math.pow(0.85, i); if (typeof x[2] === "number" && typeof x[3] === "number" && isFinite(x[2]) && isFinite(x[3])) { gf += k * x[2]; ga += k * x[3]; w += k; } }); return w ? [gf / w, ga / w] : null; };
+    var side = function (list) { var gf = 0, ga = 0, w = 0; (Array.isArray(list) ? list.slice(0, 5) : []).forEach(function (x, i) { var k = Math.pow(0.85, i); if (typeof x[2] === "number" && typeof x[3] === "number" && isFinite(x[2]) && isFinite(x[3])) { gf += k * x[2]; ga += k * x[3]; w += k; } }); return w ? [gf / w, ga / w] : null; };
     var blend = function (form, venue) { var f = side(form), v = side(venue); if (!f) return v; if (!v) return f; return [0.7 * f[0] + 0.3 * v[0], 0.7 * f[1] + 0.3 * v[1]]; };
     var h = blend(g.fo[0], g.ve && g.ve[0]), a = blend(g.fo[1], g.ve && g.ve[1]); if (!h || !a) return z;
     var dh = (h[0] + a[1]) / 2 - z[0], da = (a[0] + h[1]) / 2 - z[1], hw = 0, hg = 0, ag = 0;
-    (g.me || []).forEach(function (x) { var k = typeof x[4] === "number" && isFinite(x[4]) ? x[4] : 0; if (typeof x[2] === "number" && typeof x[3] === "number" && isFinite(x[2]) && isFinite(x[3])) { hg += k * x[2]; ag += k * x[3]; hw += k; } });
+    (Array.isArray(g.me) ? g.me.slice(0, 5) : []).forEach(function (x) { var k = typeof x[4] === "number" && isFinite(x[4]) ? x[4] : 0; if (typeof x[2] === "number" && typeof x[3] === "number" && isFinite(x[2]) && isFinite(x[3])) { hg += k * x[2]; ag += k * x[3]; hw += k; } });
     if (hw > 0) { var wgt = 0.25 * hw / (hw + 1.5); dh = (1 - wgt) * dh + wgt * ((hg / hw) - z[0]); da = (1 - wgt) * da + wgt * ((ag / hw) - z[1]); }
     var f = function (d) { return clamp(Math.exp(s.form * clamp(d, -1.5, 1.5)), 0.85, 1.18); };
     return [z[0] * f(dh), z[1] * f(da)];
@@ -181,7 +182,7 @@
   /* the 60% rule of the other engines (shared/one-rule.js), on goals: the last five games of both teams and their meetings, on the market, the line and the side of the pick.
      The page asks it for Home and Auto Parlay, the hourly job for the picks it records */
   function check(raw, d, engineRule) {
-    var fo = raw.fo || [[], []], me = raw.me || [], num = function (v) { return typeof v === "number" && isFinite(v) ? v : NaN; }, f = null, line = 0.5, side = "OVER", one = "";
+    var cut = function (l) { return Array.isArray(l) ? l.slice(0, 5) : []; }, fo = [cut(raw.fo && raw.fo[0]), cut(raw.fo && raw.fo[1])], me = cut(raw.me), num = function (v) { return typeof v === "number" && isFinite(v) ? v : NaN; }, f = null, line = 0.5, side = "OVER", one = "";
     var own = function (x) { return num(x[2]); }, let_ = function (x) { return num(x[3]); }, m, pick = String(d.pick);
     if (d.market === "ou" && (m = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) { side = m[1].toUpperCase(); line = Number(m[2]); f = function (x) { return own(x) + let_(x); }; }
     else if (d.market === "btts") { side = pick === "Yes" ? "OVER" : "UNDER"; f = function (x) { return Math.min(own(x), let_(x)); }; }

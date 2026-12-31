@@ -6,7 +6,7 @@ const SAME = {
   "look.js": "e0dd49b824183bdc",
   "match-list.js": "4da663fccb807356",
   "data-quality.js": "94f367516d0b32d1",
-  "one-rule.js": "85f3d9efdd5370f0",
+  "one-rule.js": "7f70465b1ecba475",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
   "slip-book.js": "45e4b0ec0576cce7",

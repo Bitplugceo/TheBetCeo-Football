@@ -2,6 +2,7 @@
 import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
 import * as R from "../tools/ratings-core.mjs"; import * as P from "../tools/past-job.mjs"; import * as S from "../tools/slate-core.mjs";
 import { loss } from "../tools/learn-core.mjs"; import { RULES } from "../tools/trust-core.mjs"; import F from "../shared/fb-formula.js"; import DQ from "../shared/data-quality.js";
+import "../shared/one-rule.js"; import { stop } from "../worker/book.js"; const ER = globalThis.engineRule;
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log("  FAIL " + m); } };
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 /* 14 recent games for team 1 (home) v team 2, newest last in the rows */
@@ -24,6 +25,17 @@ ok(DQ.count(5, 0).join() === "full,0" && DQ.level({ dq: DQ.count(5, 0) }) === "M
 ok(DQ.count(4, 1).join() === "thin,1" && DQ.level({ dq: DQ.count(4, 1) }) === "MEDIUM" && DQ.count(4, 0).join() === "thin,0", "DQ four is thin");
 ok(DQ.count(3, 1).join() === "insufficient,1" && DQ.count(5, 1, 8).join() === "full,1", "DQ three is insufficient and a wider ask is capped at five");
 ok(/5 for each/.test(DQ.why(DQ.count(5, 1))) && /4 \(few\)/.test(DQ.why(DQ.count(4, 1))), "DQ words say five and four");
+/* the shared rule itself: nothing beyond five deciding games is asked or counted, however wide a caller asks */
+ok(Number.isNaN(ER.need(6)) && ER.need(5) === 3 && ER.count([3, 3, 3, 3, 3, 0, 0, 0, 0], 2.5, "OVER", 9).used === 5, "one-rule need and count stop at five");
+/* the formula itself caps fo, ve and me at five: older games behind the five move nothing, even with a proven form weight */
+const NOW = Date.now(), MIN = 6e4, HOUR = 36e5;
+const fiveRows = Array.from({ length: 5 }, (_, i) => [i, 1, 2, 1, 1]), tailRows = Array.from({ length: 4 }, (_, i) => [9 + i, 1, 9, 0, 1]), nineRows = fiveRows.concat(tailRows);
+const gameOf = (rows, fn) => ({ id: "71", t: NOW + 5 * HOUR, c: "England", l: "Premier League", li: "17", h: "A", a: "B", fn, fo: [rows, rows], ve: [rows, rows], me: rows, sb: { at: NOW - 5 * MIN, w: [2400, 3700, 3100], t: [2.5, 2150, 1700] }, fair: { k: "es", at: NOW - 5 * MIN, w: [2450, 3300, 2950], t: [2.5, 1950, 1870] } });
+const formSettings = Object.assign({}, F.SETTINGS, { form: 0.2 });
+ok(JSON.stringify(F.predict(gameOf(nineRows, [5, 5]), formSettings, null, NOW).goals) === JSON.stringify(F.predict(gameOf(fiveRows, [5, 5]), formSettings, null, NOW).goals), "formula fo/ve/me beyond five move no goal number");
+ok(JSON.stringify(F.check(gameOf(nineRows, [5, 5]), { market: "ou", pick: "Over 2.5" }, ER)) === JSON.stringify(F.check(gameOf(fiveRows, [5, 5]), { market: "ou", pick: "Over 2.5" }, ER)), "formula check fo/me beyond five count for nothing");
+/* booking on the server cuts a stale stored slate the same way the page does, fn counted again from the cut form */
+ok(stop({ id: "71", m: "ou", pick: "Over 2.5" }, { games: [gameOf(nineRows, [9, 9])], settings: F.SETTINGS }, { markets: { ou: { state: "shadow" } }, leagues: {} }, NOW, null) === null, "worker book cuts stale fo/ve/me and fn to five");
 /* no trace of the old window anywhere, shared/ included */
 const T = "t" + "en", badText = new RegExp("last[ _-]?" + "1" + "0|last " + T + "|\\bl" + "1" + "0\\b|fn: \\[" + "1" + "0, ?" + "1" + "0\\]|>= 5 && n <= " + "1" + "0|up to " + "1" + "0 H2H|split.*length === " + "1" + "0|ei" + "ght or more|full " + "[|][|] " + "8", "i");
 const walk = (d) => fs.readdirSync(path.join(root, d), { withFileTypes: true }).flatMap((e) => { const f = d ? d + "/" + e.name : e.name; return e.isDirectory() ? (e.name === ".git" ? [] : walk(f)) : [f]; });

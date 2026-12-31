@@ -136,12 +136,12 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 61 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 2, 31 | open |
-| 62 | `shared/fb-formula.js` | 224 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 19 more | 14, 25, 76, 84, 91, 95, 100, 108, 113, 116 | open |
+| 62 | `shared/fb-formula.js` | 225 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 19 more | 14, 25, 76, 84, 91, 95, 100, 108, 113, 116 | open |
 | 63 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 110 | open |
 | 64 | `shared/look.css` | 87 |  | 9, 73 | open |
 | 65 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 6, 9, 14, 26, 29, 39, 45, 62, 66 | open |
 | 66 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 4, 6, 23, 38, 46, 48, 50, 57, 58, 65 | open |
-| 67 | `shared/one-rule.js` | 57 | num, need, count, form, agree, reach, hard, paint and 2 more | 9, 14, 15, 31, 62, 113 | open |
+| 67 | `shared/one-rule.js` | 58 | num, need, count, form, agree, reach, hard, paint and 2 more | 9, 14, 15, 31, 62, 113 | open |
 | 68 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 9, 26, 62, 71, 73, 96 | open |
 | 69 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 47, 65 | open |
 | 70 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 9, 43, 73 | open |
@@ -155,7 +155,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 74 | `worker/aim.js` 🔒 | 29 | soonAnswer, soonTell, H, SOON, hoursOf, soonPath, soonMay, soonNext and 2 more | 86, 102 | open |
 | 75 | `worker/bb-lines.js` | 14 | boxesOf, readOf, P | 76, 81, 101 | open |
-| 76 | `worker/book.js` | 23 | legs, stop, lane, bookPost, MAX, HEAD | 62, 75, 78, 81, 86, 87 | open |
+| 76 | `worker/book.js` | 24 | legs, stop, lane, bookPost, MAX, HEAD | 62, 75, 78, 81, 86, 87 | open |
 | 77 | `worker/books-sport.js` | 10 | OU, PREFIX, AHEAD_H, MARKETS, FULL, SUPER | 78 | open |
 | 78 | `worker/books.js` | 220 | keep, bangbetPrices, bangbetGames, superbetPrices, superbetGames, ask, nextGames, round and 29 more | 76, 77, 81, 95, 102 | open |
 | 79 | `worker/engine-lock.js` | 108 | sha256Hex, hmacHex, sameHex, shortText, callerOf, soundCount, createEngineLock, key and 7 more | 81 | open |
