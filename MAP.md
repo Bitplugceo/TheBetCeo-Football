@@ -141,7 +141,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 64 | `shared/look.css` | 87 |  | 9, 73 | open |
 | 65 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 6, 9, 14, 26, 29, 39, 45, 62, 66 | open |
 | 66 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 4, 6, 23, 38, 46, 48, 50, 57, 58, 65 | open |
-| 67 | `shared/one-rule.js` | 56 | num, need, count, form, agree, reach, hard, paint and 2 more | 9, 14, 15, 31, 62, 113 | open |
+| 67 | `shared/one-rule.js` | 57 | num, need, count, form, agree, reach, hard, paint and 2 more | 9, 14, 15, 31, 62, 113 | open |
 | 68 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 9, 26, 62, 71, 73, 96 | open |
 | 69 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 47, 65 | open |
 | 70 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 9, 43, 73 | open |
