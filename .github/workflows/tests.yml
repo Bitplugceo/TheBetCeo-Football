@@ -192,3 +192,34 @@ jobs:
       - name: "Double Chance alone in its market (owner, 31 Dec 2026)"
         if: ${{ !cancelled() }}
         run: node tests/double-chance-only.test.mjs
+
+      - name: "batch1-correctness.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/batch1-correctness.test.mjs
+      - name: "batch2-intervals-lines.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/batch2-intervals-lines.test.mjs
+      - name: "batch3-learning.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/batch3-learning.test.mjs
+      - name: "batch4-evidence-sources.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/batch4-evidence-sources.test.mjs
+      - name: "sportybet-first.test.mjs"
+        if: ${{ !cancelled() }}
+        run: node tests/sportybet-first.test.mjs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
