@@ -1,6 +1,7 @@
 /* The look of the page is one text in all six engines: shared/look.js and shared/look.css. Whoever changes one of them changes it in all six, and this list too (the five others keep it in their own tests/shared-same.test.mjs). */
 import fs from "node:fs"; import { createHash } from "node:crypto";
 const SAME = {
+  "learner-honest.js": "115604bde57808b3",
   "look.css": "32478d97c03f0c09",
   "look.js": "e0dd49b824183bdc",
   "match-list.js": "4da663fccb807356",

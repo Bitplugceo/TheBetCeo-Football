@@ -54,10 +54,12 @@ jobs:
           node tests/workflows.test.mjs
           node tests/fixture-list.test.mjs
           node tests/slip-mix.test.mjs
+          node tests/learner-honest.test.mjs
           node tests/aim.test.mjs
           node tests/recorder.test.mjs
           node tests/value.test.mjs
           node tests/engine.test.mjs
+          node tests/graduation.test.mjs
           node tests/nanback.test.mjs
           node tests/refresh-on-open.test.mjs
           node tests/app-light-open.test.mjs

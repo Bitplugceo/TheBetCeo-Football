@@ -243,3 +243,15 @@ Before: Games that only ESPN or the results feed knew stood in the list too, and
 Now: Owner's order of 30 December 2026: "for football let's make sure the game it's loading is 100% from the fixture list for that day selected ... It should use either sportybet fixture or bangbet own". A game is in the list, predicted and shown only when SportyBet or Bangbet has it on its own list for that day. When a bookmaker's list was read on for a day without the game, it is off that list. ESPN gives results and a fair price, never a game. Football only: the lists of the other five engines are SportyBet's already.  
 Where: `tools/slate-core.mjs`  
 Behaviour test: `tests/fixture-list.test.mjs`
+
+**#41 A market is played only after real profit (owner, 31 Dec 2026)**  
+Before: A market opened by itself after 300 settled picks that beat the last fair price and did not clearly lose money. A market that really loses 5 percent passed that money test about two times in three.  
+Now: Owner's order of 31 December 2026: "promotion stricter real-profit rule adopted". A market is looked at after every 50 settled picks that count: picks of the price rule that were shown, with five known form games of both teams; a refund and a pick without its stamps do not count. It needs 500 of them with at least 20 paper units and 4 percent, in both halves, at 2 percent worse prices, without the five best wins, the best league and the best month, not carried by one league or one side, and better than the last fair price by 1.5 percent. Then 100 fresh picks must do it again. After that it is on probation: played, smallest stakes only. From 1,000 picks and half a year it is open. It goes back by itself, at once when something is broken, and has to wait for fresh picks. Every look is kept as a file of its own. Football only: the other five engines have no market that opens after a count of priced picks. Not built: the second witness of the closing price for Over/Under. The rule of one probation pick a slip is not used while picks of shadow markets may stand on the slip too (note 37).  
+Where: `tools/graduation-core.mjs`  
+Behaviour test: `tests/graduation.test.mjs`
+
+**#42 What the learners really did stands on top of the Learning page (owner, 31 Dec 2026)**  
+Before: The page counted the live changes in one of its boxes; what the last change was had to be looked up in the logs further down.  
+Now: Owner's order of 31 December 2026 ("fix / implement everything 100%", Part 13 of the owner's document): the first lines of the Learning page say whether anything learned plays now (TESTING, LIVE or OFF), how many learned changes are applied, and the last one with its day and its number of games. The count is the same as in the box below. Nothing is rounded up: 0 stays 0, a day or a number that was not recorded is said to be so, a count that could not be read is NaN. It shows only; no learner changes anything it did not change before. The same text in all six engines (shared/learner-honest.js).  
+Where: `index.html`  
+Behaviour test: `tests/learner-honest.test.mjs`

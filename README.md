@@ -20,10 +20,10 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 16 | **Debug** | [`parts/16-debug`](parts/16-debug) | 2 |
 | 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
 | 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
-| 20 | **Files that all six engines share** | [`shared`](shared) | 13 |
+| 20 | **Files that all six engines share** | [`shared`](shared) | 14 |
 | 21 | **Server: its other files** | [`worker`](worker) | 15 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
-| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 27 |
+| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 28 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
 
 ### Every file
@@ -161,11 +161,12 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>20. Files that all six engines share</b> (13)</summary>
+<summary><b>20. Files that all six engines share</b> (14)</summary>
 
 - [shared/data-quality.js](shared/data-quality.js)
 - [shared/fb-formula.js](shared/fb-formula.js)
 - [shared/games-used.js](shared/games-used.js)
+- [shared/learner-honest.js](shared/learner-honest.js)
 - [shared/look.css](shared/look.css)
 - [shared/look.js](shared/look.js)
 - [shared/match-list.js](shared/match-list.js)
@@ -208,7 +209,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>23. Jobs and tools that run on GitHub</b> (27)</summary>
+<summary><b>23. Jobs and tools that run on GitHub</b> (28)</summary>
 
 - [tools/audit.mjs](tools/audit.mjs)
 - [tools/backtest-core.mjs](tools/backtest-core.mjs)
@@ -220,6 +221,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [tools/espn-leagues.mjs](tools/espn-leagues.mjs)
 - [tools/every-ten.mjs](tools/every-ten.mjs)
 - [tools/games-core.mjs](tools/games-core.mjs)
+- [tools/graduation-core.mjs](tools/graduation-core.mjs)
 - [tools/learn-core.mjs](tools/learn-core.mjs)
 - [tools/lines-core.mjs](tools/lines-core.mjs)
 - [tools/lines-job.mjs](tools/lines-job.mjs)
