@@ -185,3 +185,6 @@ jobs:
       - name: "Auto Parlay selects priced shadow legs now"
         if: ${{ !cancelled() }}
         run: node tests/apnow.test.mjs
+      - name: "Double Chance alone in its market (owner, 31 Dec 2026)"
+        if: ${{ !cancelled() }}
+        run: node tests/double-chance-only.test.mjs

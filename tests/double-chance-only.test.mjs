@@ -1,3 +1,4 @@
+/* LOCKED NOTE #44 (LOCKED #44): fixed for good, see LOCKED-NOTES.md. */
 /* Double Chance alone in the dc market (owner, 31 Dec 2026): exactly 1X, X2, 12.
    Run: node tests/double-chance-only.test.mjs */
 import F from "../shared/fb-formula.js";

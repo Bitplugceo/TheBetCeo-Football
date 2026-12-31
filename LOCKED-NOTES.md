@@ -261,3 +261,9 @@ Before: Form, meetings and inputs used a wider window in places.
 Now: Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.  
 Where: `shared/one-rule.js`  
 Behaviour test: `tests/shared-same.test.mjs`
+
+**#44 Double Chance alone in its market (owner, 31 Dec 2026)**  
+Before: The dc market held five picks: the three Double Chance picks and two more that refunded on a draw.  
+Now: Owner's order of 31 December 2026: the two refund-on-draw picks are deleted permanently, everywhere: prediction, output table, Auto Parlay, tracked picks, learner, graduation, bookmaker reading, booking codes, settings, tests and docs, with zero trace. Double Chance stays as one of the five markets with exactly 1X, X2 and 12. Settled records already stored are untouched. Football only: no other engine has this market.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/double-chance-only.test.mjs`
