@@ -98,6 +98,9 @@ jobs:
       - name: Locked inputs
         if: ${{ !cancelled() }}
         run: node tests/locked-inputs.test.mjs
+      - name: Supply wiring
+        if: ${{ !cancelled() }}
+        run: node tests/supply-wiring.test.mjs
   page:
     runs-on: ubuntu-latest
     timeout-minutes: 60
