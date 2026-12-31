@@ -1,0 +1,9 @@
+/* PART of index.html. */
+#trackedPicksTable td {
+background: var(--panel) !important;
+color: var(--text) !important;
+font-weight: 600 !important;
+font-size: 12px !important;
+padding: 10px 8px !important;
+border-color: var(--table-border) !important;
+}

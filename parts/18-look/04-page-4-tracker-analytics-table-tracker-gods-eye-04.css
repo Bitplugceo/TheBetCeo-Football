@@ -1,0 +1,63 @@
+/* PART of index.html. */
+.tracker-review-status.watching {
+border-color: #4b5568;
+color: #4b5568;
+}
+.tracker-review-text {
+color: var(--tracker-strong);
+font-size: 12px;
+font-weight: 800;
+line-height: 1.4;
+overflow-wrap: break-word;
+word-break: break-word;
+}
+.tracker-review-action {
+color: var(--tracker-subtext);
+font-size: 11px;
+font-weight: 700;
+line-height: 1.4;
+overflow-wrap: break-word;
+word-break: break-word;
+overflow: hidden;
+}
+.tracker-line-list {
+display: grid;
+gap: 8px;
+}
+.tracker-line-row {
+display: grid;
+gap: 6px;
+}
+.tracker-line-top {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 8px;
+}
+.tracker-line-name {
+color: var(--tracker-strong);
+font-size: 12px;
+font-weight: 800;
+}
+.tracker-line-meta {
+color: var(--tracker-subtext);
+font-size: 10px;
+font-weight: 700;
+}
+.tracker-line-track {
+height: 8px;
+border: 1px solid var(--table-border);
+background: var(--panel-soft);
+}
+.tracker-line-fill {
+height: 100%;
+background: linear-gradient(90deg, #4ea9ff 0%, #2976d6 100%);
+}
+@media (min-width: 720px) {
+.tracker-kpi-grid {
+grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tracker-analytics-grid.two {
+grid-template-columns: 1.2fr 1fr;
+}
+}

@@ -9,21 +9,21 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | | Subject | Folder | Files |
 |---|---|---|---|
 | 01 | **Start of the page: first safety, addresses, storage, buttons** | [`parts/01-start`](parts/01-start) | 5 |
-| 03 | **Leagues and teams** | [`parts/03-leagues-and-teams`](parts/03-leagues-and-teams) | 1 |
+| 03 | **Leagues and teams** | [`parts/03-leagues-and-teams`](parts/03-leagues-and-teams) | 3 |
 | 04 | **Where games, results and statistics come from** | [`parts/04-data-sources`](parts/04-data-sources) | 2 |
 | 05 | **Games of the day and betting lines** | [`parts/05-games-and-lines`](parts/05-games-and-lines) | 3 |
 | 09 | **Predict page: from the numbers to the pick** | [`parts/09-predict`](parts/09-predict) | 4 |
 | 10 | **Tracked Picks page** | [`parts/10-tracked-picks`](parts/10-tracked-picks) | 7 |
 | 12 | **Learner** | [`parts/12-learner`](parts/12-learner) | 4 |
-| 14 | **Auto Parlay** | [`parts/14-auto-parlay`](parts/14-auto-parlay) | 12 |
-| 15 | **Results by match and reports** | [`parts/15-results-and-reports`](parts/15-results-and-reports) | 4 |
-| 16 | **Debug** | [`parts/16-debug`](parts/16-debug) | 2 |
-| 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 4 |
-| 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 12 |
+| 14 | **Auto Parlay** | [`parts/14-auto-parlay`](parts/14-auto-parlay) | 16 |
+| 15 | **Results by match and reports** | [`parts/15-results-and-reports`](parts/15-results-and-reports) | 6 |
+| 16 | **Debug** | [`parts/16-debug`](parts/16-debug) | 4 |
+| 17 | **Phone app: messages, storage, refresh, cloud copy** | [`parts/17-phone-app`](parts/17-phone-app) | 6 |
+| 18 | **Look: colours, sizes, places** | [`parts/18-look`](parts/18-look) | 33 |
 | 20 | **Files that all six engines share** | [`shared`](shared) | 14 |
-| 21 | **Server: its other files** | [`worker`](worker) | 15 |
+| 21 | **Server: its other files** | [`worker`](worker) | 23 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
-| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 28 |
+| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 31 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
 
 ### Every file
@@ -40,8 +40,10 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>03. Leagues and teams</b> (1)</summary>
+<summary><b>03. Leagues and teams</b> (3)</summary>
 
+- [parts/03-leagues-and-teams/01-league-picker-02.js](parts/03-leagues-and-teams/01-league-picker-02.js)
+- [parts/03-leagues-and-teams/01-league-picker-03.js](parts/03-leagues-and-teams/01-league-picker-03.js)
 - [parts/03-leagues-and-teams/01-league-picker.js](parts/03-leagues-and-teams/01-league-picker.js)
 
 </details>
@@ -97,26 +99,32 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>14. Auto Parlay</b> (12)</summary>
+<summary><b>14. Auto Parlay</b> (16)</summary>
 
 - [parts/14-auto-parlay/01-page-ap-modal.html](parts/14-auto-parlay/01-page-ap-modal.html)
 - [parts/14-auto-parlay/02-settings.js](parts/14-auto-parlay/02-settings.js)
 - [parts/14-auto-parlay/03-games-and-picks.js](parts/14-auto-parlay/03-games-and-picks.js)
 - [parts/14-auto-parlay/04-run-and-status.js](parts/14-auto-parlay/04-run-and-status.js)
+- [parts/14-auto-parlay/05-table-02.js](parts/14-auto-parlay/05-table-02.js)
 - [parts/14-auto-parlay/05-table.js](parts/14-auto-parlay/05-table.js)
 - [parts/14-auto-parlay/06-slip.js](parts/14-auto-parlay/06-slip.js)
 - [parts/14-auto-parlay/07-check-the-legs.js](parts/14-auto-parlay/07-check-the-legs.js)
+- [parts/14-auto-parlay/08-book-slip-02.js](parts/14-auto-parlay/08-book-slip-02.js)
 - [parts/14-auto-parlay/08-book-slip.js](parts/14-auto-parlay/08-book-slip.js)
+- [parts/14-auto-parlay/09-split-codes-02.js](parts/14-auto-parlay/09-split-codes-02.js)
 - [parts/14-auto-parlay/09-split-codes.js](parts/14-auto-parlay/09-split-codes.js)
 - [parts/14-auto-parlay/10-random-codes.js](parts/14-auto-parlay/10-random-codes.js)
 - [parts/14-auto-parlay/11-leagues.js](parts/14-auto-parlay/11-leagues.js)
+- [parts/14-auto-parlay/12-taps-02.js](parts/14-auto-parlay/12-taps-02.js)
 - [parts/14-auto-parlay/12-taps.js](parts/14-auto-parlay/12-taps.js)
 
 </details>
 
 <details>
-<summary><b>15. Results by match and reports</b> (4)</summary>
+<summary><b>15. Results by match and reports</b> (6)</summary>
 
+- [parts/15-results-and-reports/01-results-by-match-02.js](parts/15-results-and-reports/01-results-by-match-02.js)
+- [parts/15-results-and-reports/01-results-by-match-03.js](parts/15-results-and-reports/01-results-by-match-03.js)
 - [parts/15-results-and-reports/01-results-by-match.js](parts/15-results-and-reports/01-results-by-match.js)
 - [parts/15-results-and-reports/02-edge-of-a-pick.js](parts/15-results-and-reports/02-edge-of-a-pick.js)
 - [parts/15-results-and-reports/03-draw-report.js](parts/15-results-and-reports/03-draw-report.js)
@@ -125,35 +133,60 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>16. Debug</b> (2)</summary>
+<summary><b>16. Debug</b> (4)</summary>
 
+- [parts/16-debug/01-debug-panel-02.js](parts/16-debug/01-debug-panel-02.js)
+- [parts/16-debug/01-debug-panel-03.js](parts/16-debug/01-debug-panel-03.js)
 - [parts/16-debug/01-debug-panel.js](parts/16-debug/01-debug-panel.js)
 - [parts/16-debug/01-page-debug.html](parts/16-debug/01-page-debug.html)
 
 </details>
 
 <details>
-<summary><b>17. Phone app: messages, storage, refresh, cloud copy</b> (4)</summary>
+<summary><b>17. Phone app: messages, storage, refresh, cloud copy</b> (6)</summary>
 
+- [parts/17-phone-app/01-refresh-on-open-02.js](parts/17-phone-app/01-refresh-on-open-02.js)
 - [parts/17-phone-app/01-refresh-on-open.js](parts/17-phone-app/01-refresh-on-open.js)
 - [parts/17-phone-app/02-refresh-fab.js](parts/17-phone-app/02-refresh-fab.js)
+- [parts/17-phone-app/03-app-notify-02.js](parts/17-phone-app/03-app-notify-02.js)
 - [parts/17-phone-app/03-app-notify.js](parts/17-phone-app/03-app-notify.js)
 - [parts/17-phone-app/04-app-fullbleed.js](parts/17-phone-app/04-app-fullbleed.js)
 
 </details>
 
 <details>
-<summary><b>18. Look: colours, sizes, places</b> (12)</summary>
+<summary><b>18. Look: colours, sizes, places</b> (33)</summary>
 
+- [parts/18-look/01-page-1-dark-mode-section-02.css](parts/18-look/01-page-1-dark-mode-section-02.css)
+- [parts/18-look/01-page-1-dark-mode-section-03.css](parts/18-look/01-page-1-dark-mode-section-03.css)
+- [parts/18-look/01-page-1-dark-mode-section-04.css](parts/18-look/01-page-1-dark-mode-section-04.css)
 - [parts/18-look/01-page-1-dark-mode-section.css](parts/18-look/01-page-1-dark-mode-section.css)
+- [parts/18-look/02-page-2-autocomplete-list-why-pick-details-02.css](parts/18-look/02-page-2-autocomplete-list-why-pick-details-02.css)
+- [parts/18-look/02-page-2-autocomplete-list-why-pick-details-03.css](parts/18-look/02-page-2-autocomplete-list-why-pick-details-03.css)
+- [parts/18-look/02-page-2-autocomplete-list-why-pick-details-04.css](parts/18-look/02-page-2-autocomplete-list-why-pick-details-04.css)
+- [parts/18-look/02-page-2-autocomplete-list-why-pick-details-05.css](parts/18-look/02-page-2-autocomplete-list-why-pick-details-05.css)
 - [parts/18-look/02-page-2-autocomplete-list-why-pick-details.css](parts/18-look/02-page-2-autocomplete-list-why-pick-details.css)
+- [parts/18-look/03-page-3-dark-mode-engine-alert-02.css](parts/18-look/03-page-3-dark-mode-engine-alert-02.css)
+- [parts/18-look/03-page-3-dark-mode-engine-alert-03.css](parts/18-look/03-page-3-dark-mode-engine-alert-03.css)
+- [parts/18-look/03-page-3-dark-mode-engine-alert-04.css](parts/18-look/03-page-3-dark-mode-engine-alert-04.css)
+- [parts/18-look/03-page-3-dark-mode-engine-alert-05.css](parts/18-look/03-page-3-dark-mode-engine-alert-05.css)
 - [parts/18-look/03-page-3-dark-mode-engine-alert.css](parts/18-look/03-page-3-dark-mode-engine-alert.css)
+- [parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-02.css](parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-02.css)
+- [parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-03.css](parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-03.css)
+- [parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-04.css](parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-04.css)
 - [parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye.css](parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye.css)
+- [parts/18-look/05-page-5-edge-lab-tracked-picks-table-02.css](parts/18-look/05-page-5-edge-lab-tracked-picks-table-02.css)
+- [parts/18-look/05-page-5-edge-lab-tracked-picks-table-03.css](parts/18-look/05-page-5-edge-lab-tracked-picks-table-03.css)
+- [parts/18-look/05-page-5-edge-lab-tracked-picks-table-04.css](parts/18-look/05-page-5-edge-lab-tracked-picks-table-04.css)
+- [parts/18-look/05-page-5-edge-lab-tracked-picks-table-05.css](parts/18-look/05-page-5-edge-lab-tracked-picks-table-05.css)
 - [parts/18-look/05-page-5-edge-lab-tracked-picks-table.css](parts/18-look/05-page-5-edge-lab-tracked-picks-table.css)
+- [parts/18-look/06-auto-parlay-02.css](parts/18-look/06-auto-parlay-02.css)
+- [parts/18-look/06-auto-parlay-03.css](parts/18-look/06-auto-parlay-03.css)
 - [parts/18-look/06-auto-parlay.css](parts/18-look/06-auto-parlay.css)
 - [parts/18-look/06-learning-page.css](parts/18-look/06-learning-page.css)
 - [parts/18-look/06-window-flow.css](parts/18-look/06-window-flow.css)
 - [parts/18-look/07-viewport-fill.js](parts/18-look/07-viewport-fill.js)
+- [parts/18-look/08-full-screen-windows-02.js](parts/18-look/08-full-screen-windows-02.js)
 - [parts/18-look/08-full-screen-windows.js](parts/18-look/08-full-screen-windows.js)
 - [parts/18-look/09-copy-confirm.js](parts/18-look/09-copy-confirm.js)
 - [parts/18-look/10-touch-area.css](parts/18-look/10-touch-area.css)
@@ -181,19 +214,27 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>21. Server: its other files</b> (15)</summary>
+<summary><b>21. Server: its other files</b> (23)</summary>
 
 - [worker/aim.js](worker/aim.js)
 - [worker/bb-lines.js](worker/bb-lines.js)
 - [worker/book.js](worker/book.js)
+- [worker/books-01.js](worker/books-01.js)
+- [worker/books-02.js](worker/books-02.js)
+- [worker/books-03.js](worker/books-03.js)
 - [worker/books-sport.js](worker/books-sport.js)
 - [worker/books.js](worker/books.js)
+- [worker/engine-lock-01.js](worker/engine-lock-01.js)
+- [worker/engine-lock-02.js](worker/engine-lock-02.js)
 - [worker/engine-lock.js](worker/engine-lock.js)
 - [worker/espn.js](worker/espn.js)
 - [worker/fb-worker.js](worker/fb-worker.js)
 - [worker/lines-sport.js](worker/lines-sport.js)
 - [worker/lines.js](worker/lines.js)
 - [worker/picks.js](worker/picks.js)
+- [worker/push-01.js](worker/push-01.js)
+- [worker/push-02.js](worker/push-02.js)
+- [worker/push-03.js](worker/push-03.js)
 - [worker/push.js](worker/push.js)
 - [worker/sporty.js](worker/sporty.js)
 - [worker/store.js](worker/store.js)
@@ -209,7 +250,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>23. Jobs and tools that run on GitHub</b> (28)</summary>
+<summary><b>23. Jobs and tools that run on GitHub</b> (31)</summary>
 
 - [tools/audit.mjs](tools/audit.mjs)
 - [tools/backtest-core.mjs](tools/backtest-core.mjs)
@@ -235,7 +276,10 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [tools/ratings-core.mjs](tools/ratings-core.mjs)
 - [tools/report.mjs](tools/report.mjs)
 - [tools/season-core.mjs](tools/season-core.mjs)
+- [tools/slate-core-01.mjs](tools/slate-core-01.mjs)
+- [tools/slate-core-02.mjs](tools/slate-core-02.mjs)
 - [tools/slate-core.mjs](tools/slate-core.mjs)
+- [tools/split-text.mjs](tools/split-text.mjs)
 - [tools/team-names.mjs](tools/team-names.mjs)
 - [tools/trust-core.mjs](tools/trust-core.mjs)
 - [tools/value-core.mjs](tools/value-core.mjs)

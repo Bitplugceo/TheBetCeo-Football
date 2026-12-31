@@ -41,12 +41,32 @@
 <script>(function () { if (!("serviceWorker" in navigator) || !/^https:/.test(location.protocol)) return; window.addEventListener("load", function () { var hadController = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener("controllerchange", function () { if (!hadController) { hadController = true; return; } try { var btn = document.getElementById("fbSwReloadBtn"); if (!btn && document.body) { btn = document.createElement("button"); btn.id = "fbSwReloadBtn"; btn.type = "button"; btn.textContent = "Update ready — reload"; btn.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:99999;background:#d4af37;color:#111;border:none;padding:10px 14px;font-weight:900;cursor:pointer;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.4)"; btn.onclick = function () { window.location.reload(); }; document.body.appendChild(btn); } } catch (_e) {} }); navigator.serviceWorker.register("sw-app.js?v=20261228").then(function (reg) { if (!reg) return; var lastCheck = 0; window.__fbSwCheckUpdate = function () { try { var now = Date.now(); if (now - lastCheck < 300000) return Promise.resolve(false); lastCheck = now; return reg.update().then(function () { if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_e) {} } return true; }).catch(function () { return false; }); } catch (_e) { return Promise.resolve(false); } }; window.__fbSwCheckUpdate(); document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") window.__fbSwCheckUpdate(); }); window.addEventListener("pageshow", function (e) { if (e.persisted) window.__fbSwCheckUpdate(); }); if (reg.waiting) { try { reg.waiting.postMessage({ type: "SKIP_WAITING" }); } catch (_e) {} } }).catch(function () {}); }); })();</script>
 <style>
 @@ parts/18-look/01-page-1-dark-mode-section.css
+@@ parts/18-look/01-page-1-dark-mode-section-02.css
+@@ parts/18-look/01-page-1-dark-mode-section-03.css
+@@ parts/18-look/01-page-1-dark-mode-section-04.css
 @@ parts/18-look/02-page-2-autocomplete-list-why-pick-details.css
+@@ parts/18-look/02-page-2-autocomplete-list-why-pick-details-02.css
+@@ parts/18-look/02-page-2-autocomplete-list-why-pick-details-03.css
+@@ parts/18-look/02-page-2-autocomplete-list-why-pick-details-04.css
+@@ parts/18-look/02-page-2-autocomplete-list-why-pick-details-05.css
 @@ parts/18-look/03-page-3-dark-mode-engine-alert.css
+@@ parts/18-look/03-page-3-dark-mode-engine-alert-02.css
+@@ parts/18-look/03-page-3-dark-mode-engine-alert-03.css
+@@ parts/18-look/03-page-3-dark-mode-engine-alert-04.css
+@@ parts/18-look/03-page-3-dark-mode-engine-alert-05.css
 @@ parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye.css
+@@ parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-02.css
+@@ parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-03.css
+@@ parts/18-look/04-page-4-tracker-analytics-table-tracker-gods-eye-04.css
 @@ parts/18-look/05-page-5-edge-lab-tracked-picks-table.css
+@@ parts/18-look/05-page-5-edge-lab-tracked-picks-table-02.css
+@@ parts/18-look/05-page-5-edge-lab-tracked-picks-table-03.css
+@@ parts/18-look/05-page-5-edge-lab-tracked-picks-table-04.css
+@@ parts/18-look/05-page-5-edge-lab-tracked-picks-table-05.css
 @@ parts/18-look/06-window-flow.css
 @@ parts/18-look/06-auto-parlay.css
+@@ parts/18-look/06-auto-parlay-02.css
+@@ parts/18-look/06-auto-parlay-03.css
 @@ parts/18-look/06-learning-page.css
 </style>
 </head>
@@ -88,10 +108,17 @@
 </script>
 <script>
 @@ parts/03-leagues-and-teams/01-league-picker.js
+@@ parts/03-leagues-and-teams/01-league-picker-02.js
+@@ parts/03-leagues-and-teams/01-league-picker-03.js
 @@ parts/18-look/07-viewport-fill.js
 @@ parts/18-look/08-full-screen-windows.js
+@@ parts/18-look/08-full-screen-windows-02.js
 @@ parts/15-results-and-reports/01-results-by-match.js
+@@ parts/15-results-and-reports/01-results-by-match-02.js
+@@ parts/15-results-and-reports/01-results-by-match-03.js
 @@ parts/16-debug/01-debug-panel.js
+@@ parts/16-debug/01-debug-panel-02.js
+@@ parts/16-debug/01-debug-panel-03.js
 @@ parts/12-learner/01-learning-page-help.js
 </script>
 <script>
@@ -122,16 +149,21 @@
 @@ parts/14-auto-parlay/03-games-and-picks.js
 @@ parts/14-auto-parlay/04-run-and-status.js
 @@ parts/14-auto-parlay/05-table.js
+@@ parts/14-auto-parlay/05-table-02.js
 @@ parts/14-auto-parlay/06-slip.js
 @@ parts/14-auto-parlay/07-check-the-legs.js
 @@ parts/14-auto-parlay/08-book-slip.js
+@@ parts/14-auto-parlay/08-book-slip-02.js
 @@ parts/14-auto-parlay/09-split-codes.js
+@@ parts/14-auto-parlay/09-split-codes-02.js
 @@ parts/14-auto-parlay/10-random-codes.js
 @@ parts/14-auto-parlay/11-leagues.js
 @@ parts/14-auto-parlay/12-taps.js
+@@ parts/14-auto-parlay/12-taps-02.js
 </script>
 <script>
 @@ parts/17-phone-app/01-refresh-on-open.js
+@@ parts/17-phone-app/01-refresh-on-open-02.js
 </script>
 <script id="copy-confirm-v1">@@ parts/18-look/09-copy-confirm.js
 </script>
@@ -141,6 +173,7 @@
 @@ shared/push-all.js
 </script>
 <script id="app-notify-v2">@@ parts/17-phone-app/03-app-notify.js
+@@ parts/17-phone-app/03-app-notify-02.js
 </script>
 <style id="app-fullbleed-v1">html.app-ov-open,html.app-ov-open body{background:var(--app-ov-bg)!important;background-image:none!important}</style>
 <script id="app-fullbleed-v1-js">@@ parts/17-phone-app/04-app-fullbleed.js
