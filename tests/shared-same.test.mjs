@@ -1,4 +1,4 @@
-/* LOCKED NOTE #41 (LOCKED #41): fixed for good, see LOCKED-NOTES.md. */
+/* LOCKED NOTE #43 (LOCKED #43): fixed for good, see LOCKED-NOTES.md. */
 /* The look of the page is one text in all six engines: shared/look.js and shared/look.css. Whoever changes one of them changes it in all six, and this list too (the five others keep it in their own tests/shared-same.test.mjs). */
 import fs from "node:fs"; import { createHash } from "node:crypto";
 const SAME = {
