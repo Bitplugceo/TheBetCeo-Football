@@ -1,6 +1,7 @@
 /* PART of index.html. */
   /* the owner's picks */
   function cleanStored(raw) {
+    var VALIDPICKS = { ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] };
     var out = { rows: {}, del: {}, out: {} }, plain = function (v) { return !!v && typeof v === "object" && !Array.isArray(v); };
     if (!plain(raw)) return out;
     if (plain(raw.rows)) Object.keys(raw.rows).forEach(function (k) { var x = raw.rows[k]; if (plain(x) && ["ou","btts","dc","ah","tt"].indexOf(x.m) >= 0 && x.id != null && String(x.id) !== "" && k === String(x.id) + "|" + x.m && isFinite(Number(x.t)) && VALIDPICKS[x.m].indexOf(x.pick) >= 0 && typeof x.h === "string" && typeof x.a === "string") out.rows[k] = x; });
