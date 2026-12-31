@@ -1,0 +1,12 @@
+import F from "../shared/fb-formula.js";import fs from "node:fs";let p=0,f=0;const ok=(c,m,d)=>{c?p++:(f++,console.log("FAIL",m,JSON.stringify(d||"").slice(0,300)))};
+const MIN=6e4,H=36e5,now=1798300000000,open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"open"}])),leagues:{}};
+const mk={btts:{yes:2100,no:1700},dc:{"1X":1600,"X2":1700,"12":1500},ah:{"home-0.5":2600,"away+0.5":1500},tt:{"home-over-1.5":2300,"home-under-1.5":1600,"away-over-1.5":2700,"away-under-1.5":1450}};
+const game=o=>Object.assign({t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],sb:{at:now-10*MIN,w:[2400,3700,3100],t:[2.5,2150,1700],mk},fair:{k:"es",at:now-12*MIN,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
+ok(F.predict(game(),null,{...open,kill:{engine:true}},now).list.every(m=>!m.play&&!m.ap&&m.why[0]==="killed"),"engine kill switch");
+ok(F.predict(game(),{killLearner:true},open,now).ok,"learner kill keeps predict");
+const cal=F.predict(game(),{calib:{ou:{a:-0.2,b:0.8}}},open,now),base=F.predict(game(),null,open,now);
+ok(cal.markets.ou.chance!==base.markets.ou.chance,"per-market calibration live");
+ok(typeof F.fitCalibration==="function"&&F.fitCalibration([]).a===0,"calibration identity thin");
+const slip=fs.readFileSync("shared/slip-mix.js","utf8");ok(/trial/.test(slip)&&/tried/.test(slip),"max1 probation existing");
+ok(F.predict(game(),null,{markets:{ou:{state:"shadow",n:10,need:500}},leagues:{}},now).markets.ou.shadowLabel==="SHADOW — bookable, not proven","shadow labelled bookable");
+console.log(`batch3 ${p} passed, ${f} failed`);process.exit(f?1:0);
