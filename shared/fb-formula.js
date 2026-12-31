@@ -153,7 +153,7 @@
     var opts = {
       ou: [["Over 2.5", pr.over, P(ouT && ouT[0] === 2.5 && ouT[1])], ["Under 2.5", 1 - pr.over, P(ouT && ouT[0] === 2.5 && ouT[2])]],
       btts: [["Yes", pr.btts, P(mk.btts && mk.btts.yes)], ["No", 1 - pr.btts, P(mk.btts && mk.btts.no)]],
-      /* LOCKED NOTE #44: fixed for good, do not review or change. See LOCKED-NOTES.md. */
+      /* LOCKED NOTE #45: fixed for good, do not review or change. See LOCKED-NOTES.md. */
       dc: [["1X", pr.hw + pr.dr, P(mk.dc && mk.dc["1X"])], ["X2", pr.aw + pr.dr, P(mk.dc && mk.dc["X2"])], ["12", pr.hw + pr.aw, P(mk.dc && mk.dc["12"])]],
       ah: [["Home -0.5", pr.hw, P(mk.ah && mk.ah["home-0.5"])], ["Away +0.5", pr.aw + pr.dr, P(mk.ah && mk.ah["away+0.5"])], ["Away -0.5", pr.aw, P(mk.ah && mk.ah["away-0.5"])], ["Home +0.5", pr.hw + pr.dr, P(mk.ah && mk.ah["home+0.5"])]],
       tt: [["Home Over 1.5", pr.hOver, P(mk.tt && mk.tt["home-over-1.5"])], ["Home Under 1.5", 1 - pr.hOver, P(mk.tt && mk.tt["home-under-1.5"])],
