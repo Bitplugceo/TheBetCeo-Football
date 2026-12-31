@@ -127,7 +127,7 @@
       return o; }
     o.rule = true; o.grade = grade(edge, chance); o.ap = true;
     if (L && L.state === "paused") o.why = ["league", "this league is paused: " + (L.why || "its picks did badly") + ". The pick is kept in shadow"];
-    else if (T.state !== "open") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 300) + " settled picks)"]; else o.play = true;
+    else if (T.state !== "open" && T.state !== "probation") o.why = ["shadow", "in shadow: this market is played only after it has proven itself (" + (T.n || 0) + " of " + (T.need || 500) + " settled picks)"]; else if ((T.hold || []).some(function (s) { return s === "Draw No Bet" ? /^DNB/.test(opt.pick) : s === "Double Chance" ? !/^DNB/.test(opt.pick) : opt.pick.split(" ").indexOf(s) >= 0; })) o.why = ["shadow", "in shadow: this side of the market has not proven itself yet"]; else o.play = true;
     return o;
   }
   var MARKETS = ["ou", "btts", "dc", "ah", "tt"];

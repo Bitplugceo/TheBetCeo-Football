@@ -39,6 +39,9 @@ jobs:
       - name: Engine (formula, picks, settlement, trust, learner, ratings)
         if: ${{ !cancelled() }}
         run: node tests/engine.test.mjs
+      - name: When a market may be played
+        if: ${{ !cancelled() }}
+        run: node tests/graduation.test.mjs
       - name: Server (PIN, files, picks, notifications, booking)
         if: ${{ !cancelled() }}
         run: node tests/server.test.mjs
@@ -73,6 +76,9 @@ jobs:
         run: node tests/shown-picks.test.mjs
       - name: The slip of Auto Parlay is mixed and EV can be set
         run: node tests/slip-mix.test.mjs
+      - name: What the learners really did
+        if: ${{ !cancelled() }}
+        run: node tests/learner-honest.test.mjs
       - name: The games of a day come from the bookmakers' own fixture list
         run: node tests/fixture-list.test.mjs
       - name: Live score and clock

@@ -1,23 +1,18 @@
 /* Design: What may be played. The first measure is the price: a pick was good when SportyBet paid more than the last fair price before the start. It tells after about a
-   hundred picks what the money tells after thousands. Each market opens by itself after 300 settled picks that beat the last price on average and did not clearly lose
-   money, and closes by itself when that stops. A league is paused when its fair chances were clearly wrong, when its picks keep losing to the last price or clearly lose
+   hundred picks what the money tells after thousands. A market is played only after it has proven itself with real profit, by the rules of
+   tools/graduation-core.mjs, and closes by itself when that stops. A league is paused when its fair chances were clearly wrong, when its picks keep losing to the last price or clearly lose
    money, or when its results are missing. It is still predicted, its picks run in shadow and are settled, and it is released as soon as they do well again. */
-export const RULES = { need: 300, early: 100, window: 300, days: 365, league: { fit: 150, z: 2.6, back: 60, backZ: 1.3, picks: 25, money: 60, again: 15, seen: 20, results: 0.8 } }; const DAY = 864e5, R = RULES.league;
+import { G, MARKETS, market as graduate } from "./graduation-core.mjs"; export const RULES = { need: G.first, days: G.days, league: { fit: 150, z: 2.6, back: 60, backZ: 1.3, picks: 25, money: 60, again: 15, seen: 20, results: 0.8 } }; const DAY = 864e5, R = RULES.league;
 const mean = (l) => (l.length ? l.reduce((a, b) => a + b, 0) / l.length : null), err = (l) => { if (l.length < 2) return null; const m = mean(l); return Math.sqrt(l.reduce((a, x) => a + (x - m) ** 2, 0) / (l.length - 1) / l.length); }, r4 = (x) => (x === null || x === undefined || !Number.isFinite(x) ? null : Math.round(x * 1e4) / 1e4);
 /* the numbers of a list of picks: { x: price, p: chance, b: against the last fair price or null, won } */
 export function numbers(all) { const list = (all || []).filter((x) => x && !x.void); /* a void (DNB draw) refunds: not a loss, not settled */ const b = list.map((x) => x.b).filter((x) => x !== null && x !== undefined), money = list.map((x) => (x.won ? x.x - 1 : -1)); return { n: list.length, won: list.filter((x) => x.won).length, due: r4(list.reduce((s, x) => s + (x.pc ?? x.p), 0)), money: r4(mean(money)), moneyErr: r4(err(money)), beatN: b.length, beat: r4(mean(b)), beatErr: r4(err(b)), better: b.filter((x) => x > 0).length }; }
-const clearly = (m, e, z = 1.28) => m !== null && e !== null && m + z * e < 0, good = (s) => s.beatN >= s.n * 0.6 && s.beat !== null && s.beatErr !== null && s.beat - 2 * s.beatErr > 0 && !clearly(s.money, s.moneyErr);
+const clearly = (m, e, z = 1.28) => m !== null && e !== null && m + z * e < 0;
 /* how far the draws that came lie from the draws that were promised, in standard errors */
 export function fitZ(rows) { let d = 0, v = 0; for (const x of rows) { const p = x.w[1]; d += (x.r[0] === x.r[1] ? 1 : 0) - p; v += p * (1 - p); } return v > 0 ? d / Math.sqrt(v) : 0; }
 /* rows: the settled games of the last year, oldest first (tools/engine-job.mjs, "compact") */
 export function judge(rows, prev, now) {
   const old = prev || {}, log = (old.log || []).slice(), tell = (o) => log.unshift(Object.assign({ at: now }, o)), use = rows.filter((x) => x.t > now - RULES.days * DAY && x.t <= now), done = use.filter((x) => Array.isArray(x.r)), markets = {}, leagues = {}, was = (li) => { const x = (old.leagues && old.leagues[li]) || {}; return x.since > now ? Object.assign({}, x, { since: now }) : x; } /* never a moment that is still to come */;
-  for (const [m, key] of ["ou","btts","dc","ah","tt"].map((m) => [m, m])) {
-    const all = done.filter((x) => x[key]).map((x) => x[key]), s = numbers(all), last = numbers(all.slice(-RULES.window)), before = (old.markets && old.markets[m] && old.markets[m].state) || "shadow"; let state = before, why = "";
-    if (before !== "open" && s.n >= RULES.need && good(last)) { state = "open"; why = "its last " + last.n + " picks beat the last fair price by " + (100 * last.beat).toFixed(1) + "% on average"; }
-    else if (before === "open" && (s.n < RULES.need || (last.beatN >= Math.max(25, last.n * 0.6) && clearly(last.beat, last.beatErr, 2)) || clearly(last.money, last.moneyErr))) { state = "shadow"; why = clearly(last.beat, last.beatErr, 2) ? "its last " + last.n + " picks no longer beat the last fair price" : "its last " + last.n + " picks clearly lost money"; }
-    if (state !== before) tell({ market: m, from: before, to: state, why }); markets[m] = Object.assign({ state, need: RULES.need, since: state !== before ? now : (old.markets && old.markets[m] && old.markets[m].since) || 0, last }, s);
-  }
+  const reports = []; for (const m of MARKETS) { const j = graduate(m, rows, old.markets && old.markets[m], now); markets[m] = Object.assign({}, { due: r4(j.m.n ? use.filter((x) => x[m] && x[m].s === 1 && Array.isArray(x.r) && !x[m].void).reduce((a, x) => a + (x[m].pc ?? x[m].p), 0) : null) }, j.m); for (const r of j.reports) { reports.push(r); if (r.from !== r.to) tell({ market: m, from: r.from, to: r.to, why: r.why }); } }
   const by = new Map(); for (const x of use) { if (!by.has(x.li)) by.set(x.li, []); by.get(x.li).push(x); }
   for (const li of new Set([...by.keys(), ...Object.keys(old.leagues || {}).filter((k) => old.leagues[k].state === "paused")])) {
     /* a league that was released is judged by what came after its pause: the old picks can not pause it a second time */
@@ -34,5 +29,5 @@ export function judge(rows, prev, now) {
     }
     leagues[li] = { name: (list[list.length - 1] || {}).lg || p.name || "", state, kind, why, from, since: state !== (p.state || "ok") ? now : p.since || 0, games: ok.length, fair: fit.length, z: r4(z), draws: ok.filter((x) => x.r[0] === x.r[1]).length, due: r4(ok.reduce((n, x) => n + x.w[1], 0)), share: r4(share), picks: s.n, won: s.won, money: s.money, beat: s.beat };
   }
-  return { v: 1, at: now, rules: RULES, games: done.length, markets, leagues, log: log.slice(0, 200) };
+  return { v: 1, at: now, rules: RULES, games: done.length, markets, leagues, reports, log: log.slice(0, 200) };
 }

@@ -459,14 +459,14 @@
  },
  {
   "n": 39,
-  "title": "The slip of Auto Parlay is mixed over leagues and markets, and EV can be set (owner, 30 Dec 2026)",
-  "was": "The slip took the games with the highest chance, whatever league or market they came from, and the EV was worked out but could not be set.",
-  "now": "Owner's order of 30 December 2026: \"I wand it to show the Ev settings too\" and \"If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain\". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. EV (chance times price, less 1) stands in the settings: Off, 0, 3, 5 or 10 percent and more; it begins at Off. On, only picks with a known price that bring at least that much go on the slip, best value first; no price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).",
+  "title": "The slip of Auto Parlay is mixed over leagues and markets, and holds only what is worth its price (owner, 30 and 31 Dec 2026)",
+  "was": "The slip took the games with the highest chance, whatever league or market they came from. EV was a setting with five choices that began at Off.",
+  "now": "Owner's order of 30 December 2026: \"I wand it to show the Ev settings too\" and \"If the engine has looked at everything together, it should now give me games that best match and can be in the same 8 game booking game ... So it might take one game from Germany and put another from Spain\". The slip takes the strongest picks of all chosen leagues together; each time a league or a market stands on it already, another pick of it counts one point of chance less, and of one game the market that fits the others is taken. Owner's order of 31 December 2026: \"For the Ev just make one settings permanent\" and \"Auto Parlay up to 8 legs only as many as pass EV gate never fill count\". The choice is gone; one rule is always on: a pick goes on the slip only when a price is known and its EV (chance times price, less 1) is above 0, best value first. At most eight picks, never filled up. The higher levels of 3, 5 and 10 percent are only measured, not used. No price is guessed and none is shown. Kickoff keeps the order of the starts. The same text in all six engines (shared/slip-mix.js).",
   "file": "index.html",
   "has": [
    "SLIP-MIX BEGIN",
-   "id=\"apEvSeg\"",
-   "ev: \"OFF\""
+   "Value check: always on.",
+   "SlipMix.MAX"
   ],
   "test": "tests/slip-mix.test.mjs"
  },
@@ -484,6 +484,30 @@
  },
  {
   "n": 41,
+  "title": "A market is played only after real profit (owner, 31 Dec 2026)",
+  "was": "A market opened by itself after 300 settled picks that beat the last fair price and did not clearly lose money. A market that really loses 5 percent passed that money test about two times in three.",
+  "now": "Owner's order of 31 December 2026: \"promotion stricter real-profit rule adopted\". A market is looked at after every 50 settled picks that count: picks of the price rule that were shown, with five known form games of both teams; a refund and a pick without its stamps do not count. It needs 500 of them with at least 20 paper units and 4 percent, in both halves, at 2 percent worse prices, without the five best wins, the best league and the best month, not carried by one league or one side, and better than the last fair price by 1.5 percent. Then 100 fresh picks must do it again. After that it is on probation: played, smallest stakes only. From 1,000 picks and half a year it is open. It goes back by itself, at once when something is broken, and has to wait for fresh picks. Every look is kept as a file of its own. Football only: the other five engines have no market that opens after a count of priced picks. Not built: the second witness of the closing price for Over/Under. The rule of one probation pick a slip is not used while picks of shadow markets may stand on the slip too (note 37).",
+  "file": "tools/graduation-core.mjs",
+  "has": [
+   "first: 500, need: 1000",
+   "export const PLAYED = [\"probation\", \"open\"]"
+  ],
+  "test": "tests/graduation.test.mjs"
+ },
+ {
+  "n": 42,
+  "title": "What the learners really did stands on top of the Learning page (owner, 31 Dec 2026)",
+  "was": "The page counted the live changes in one of its boxes; what the last change was had to be looked up in the logs further down.",
+  "now": "Owner's order of 31 December 2026 (\"fix / implement everything 100%\", Part 13 of the owner's document): the first lines of the Learning page say whether anything learned plays now (TESTING, LIVE or OFF), how many learned changes are applied, and the last one with its day and its number of games. The count is the same as in the box below. Nothing is rounded up: 0 stays 0, a day or a number that was not recorded is said to be so, a count that could not be read is NaN. It shows only; no learner changes anything it did not change before. The same text in all six engines (shared/learner-honest.js).",
+  "file": "index.html",
+  "has": [
+   "LEARNER-HONEST BEGIN",
+   "LearnerHonest.html({"
+  ],
+  "test": "tests/learner-honest.test.mjs"
+ },
+ {
+  "n": 43,
   "title": "All six engines stripped to last 5 only (owner, 31 Dec 2026)",
   "was": "Form, meetings and inputs used a wider window in places.",
   "now": "Every engine uses last 5 only: form, meetings, inputs, gates and presentation. Zero trace of the old window anywhere. Locked rules stay.",

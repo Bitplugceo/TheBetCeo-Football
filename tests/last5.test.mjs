@@ -18,7 +18,7 @@ const stale = { fo: [many, many], ve: [many, many], me: many };
 const snap = S.snapshot("1", { t: 9999999999999, h: "H", a: "A" }, Date.now(), { forms: () => stale });
 ok(snap.fo.every((l) => l.length === 5) && snap.ve.every((l) => l.length === 5) && snap.me.length === 5 && snap.fn.join() === "5,5", "snapshot cuts stale lists to five: " + JSON.stringify(snap.fn));
 ok(loss({ fn: [6, 5], fo: [many, many], ve: [[], []], me: many, r: [2, 1] }, F.SETTINGS) === null, "learner refuses a record counted over more than five");
-ok(F.MARKETS.join() === "ou,btts,dc,ah,tt" && RULES.need === 300, "five markets and shadow 300 stand");
+ok(F.MARKETS.join() === "ou,btts,dc,ah,tt" && RULES.need === 500, "five markets and the real-profit 500 stand");
 /* DQ gate/presentation follow last five: five is full, four is thin, nothing above five is demanded */
 ok(DQ.count(5, 1).join() === "full,1" && DQ.level({ dq: DQ.count(5, 1) }) === "HIGH", "DQ five plus meetings is HIGH");
 ok(DQ.count(5, 0).join() === "full,0" && DQ.level({ dq: DQ.count(5, 0) }) === "MEDIUM", "DQ five without meetings is MEDIUM");
