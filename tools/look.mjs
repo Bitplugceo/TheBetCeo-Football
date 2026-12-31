@@ -7,7 +7,7 @@ async function get(url, headers = {}) { const r = await fetch(url, { headers: Ob
 
 /* one page of SportyBet's coming football games, a single request */
 async function sporty() {
-  const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,11,16,19,20,29&pageSize=100&pageNum=1", { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" });
+  const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,16,19,20,29&pageSize=100&pageNum=1", { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" });
   console.log("status " + r.status + ", " + r.size + " characters, bizCode " + (r.js && r.js.bizCode)); const d = r.js && r.js.data, tours = Array.isArray(d) ? d : (d && d.tournaments) || []; if (!tours.length) { console.log(r.head); return; }
   const evs = tours.flatMap((t) => (t.events || []).map((e) => [t, e])), M = {}, seen = {}, starts = evs.map(([, e]) => Number(e.estimateStartTime)).filter((x) => x > 0);
   console.log("totalNum " + d.totalNum + ", games on the page " + evs.length + ", tournaments " + tours.length + "; starts " + new Date(Math.min(...starts)).toISOString() + " to " + new Date(Math.max(...starts)).toISOString() + ", in time order " + starts.every((x, i) => !i || x >= starts[i - 1]));
@@ -21,7 +21,7 @@ async function sporty() {
 /* can SportyBet be asked for the games of the next hours only? One single request */
 async function soon() {
   for (const more of ["&todayGames=true&timeline=12"]) {
-    const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,11,16,19,20,29&pageSize=100&pageNum=1" + more, { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" }), d = r.js && r.js.data, tours = (d && d.tournaments) || [], t = tours.flatMap((x) => (x.events || []).map((e) => Number(e.estimateStartTime)));
+    const r = await get("https://www.sportybet.com/api/ng/factsCenter/pcUpcomingEvents?sportId=sr%3Asport%3A1&marketId=1,18,10,16,19,20,29&pageSize=100&pageNum=1" + more, { "User-Agent": UA, Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" }), d = r.js && r.js.data, tours = (d && d.tournaments) || [], t = tours.flatMap((x) => (x.events || []).map((e) => Number(e.estimateStartTime)));
     console.log(more + ": status " + r.status + ", bizCode " + (r.js && r.js.bizCode) + ", " + r.size + " characters, totalNum " + (d && d.totalNum) + ", games " + t.length + ", tournaments " + tours.length + (t.length ? ", starts " + new Date(Math.min(...t)).toISOString() + " to " + new Date(Math.max(...t)).toISOString() + ", asked at " + new Date().toISOString() : "; " + r.head));
   }
 }

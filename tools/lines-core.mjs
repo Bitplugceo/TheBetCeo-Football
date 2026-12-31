@@ -41,7 +41,7 @@ export function sportyMarkets(markets, odd = {}, teams = {}) {
         else if ((id === "19" || id === "20") && line === 1.5 && (d === "under" || oid === "13")) (mk.tt = mk.tt || {})[(id === "19" ? "home" : "away") + "-under-1.5"] = pr;
         else if ((id === "16" || id === "19" || id === "20") && Number.isFinite(line)) { /* known line we do not use */ } else strange(odd, "sb market " + id + " outcome");
       } }
-    else strange(odd, "sb market " + id);
+    else if (id !== "11") strange(odd, "sb market " + id); /* a market the owner deleted: known, never read, never counted strange */
   }
   if (out.ol) out.ol.sort((a, b) => a[0] - b[0]); return out;
 }

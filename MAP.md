@@ -185,7 +185,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 93 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 91, 119, 120, 121, 122, 123, 124, 125 | open |
 | 94 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 95 | open |
 | 95 | `tools/clock.mjs` | 23 | late, main | 94, 120 | open |
-| 96 | `tools/engine-job.mjs` | 76 | compact, picksOf, learning, linesTell, main, DAY, KEEP, shortOf and 3 more | 62, 79, 83, 103, 110, 111, 112, 115, 117, 119 | open |
+| 96 | `tools/engine-job.mjs` | 77 | compact, picksOf, learning, linesTell, main, DAY, KEEP, VALID and 4 more | 62, 79, 83, 103, 110, 111, 112, 115, 117, 119 | open |
 | 97 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 3, 9, 17, 18, 23, 45, 51, 66, 74 | open |
 | 98 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 100, 103, 110 | open |
 | 99 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 120 | open |

@@ -11,7 +11,7 @@ import { SOON, SOON_PIECE, soonPath, soonNext, soonAnswer } from "./aim.js";
 export const GAP_MS = 10 * 60e3, PAUSE_MIN_MS = 10 * 60e3, PAUSE_MAX_MS = 30 * 60e3, DAILY_CAP = 150, PAGE_SIZE = 100, MAX_PAGES = 20, OLD_MS = 2 * 3600e3;
 export const STATE = "fb/v1/sb/state.json", PLAN = "fb/v1/sb/plan.json", BASE = "https://www.sportybet.com/api/ng/";
 export const HEADERS = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", Accept: "application/json", Referer: "https://www.sportybet.com/ng/", clientid: "web", operid: "2", platform: "web" };
-export const pagePath = (page) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent("sr:sport:1") + "&marketId=1,18,10,11,16,19,20,29&pageSize=" + PAGE_SIZE + "&pageNum=" + page;
+export const pagePath = (page) => "factsCenter/pcUpcomingEvents?sportId=" + encodeURIComponent("sr:sport:1") + "&marketId=1,18,10,16,19,20,29&pageSize=" + PAGE_SIZE + "&pageNum=" + page;
 export const limited = (status, text) => status === 429 || /"bizCode"\s*:\s*19411|rate limit exceeded/i.test(String(text).slice(0, 600)) || (status === 403 && /request blocked|could not be satisfied/i.test(String(text).slice(0, 4000)));
 export function nextPage(st, plan, now) {
   /* LOCKED NOTE #1: chosen by the owner, see LOCKED-NOTES.md. */

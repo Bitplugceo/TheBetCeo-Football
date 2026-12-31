@@ -34,7 +34,7 @@ const newer = (a, b) => (a.del || b.del ? (a.del && b.del ? a.del >= b.del : a.d
 export async function picksGet(request, env, now = Date.now()) {
   const user = await userOf(request), months = (() => { const out = [], d = new Date(now - 60 * DAY); d.setUTCDate(1); while (d.getTime() <= now + 40 * DAY) { out.push(monthOf(d.getTime())); d.setUTCMonth(d.getUTCMonth() + 1); } return out; })(), rows = [], deleted = [], one = new Map(); for (const doc of await Promise.all(months.map((m) => getJson(env, key(user, m), null)))) { if (doc.unreadable) return { status: 503, body: { ok: false, error: "store_corrupt" } }; for (const r of Object.values((doc.value && doc.value.rows) || {})) { const ex = one.get(r.sig); if (!ex || newer(r, ex)) one.set(r.sig, r); } }
   for (const r of one.values()) (r.del ? deleted : rows).push(r);
-  return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => ["ou","btts","dc","ah","tt"].includes(r.m) && r.t > now - 35 * DAY), deleted } };
+  return { status: 200, body: { ok: true, at: now, rows: rows.filter((r) => ["ou","btts","dc","ah","tt"].includes(r.m) && ({ ou: ["Over 2.5", "Under 2.5"], btts: ["Yes", "No"], dc: ["1X", "X2", "12"], ah: ["Home -0.5", "Away -0.5", "Home +0.5", "Away +0.5"], tt: ["Home Over 1.5", "Home Under 1.5", "Away Over 1.5", "Away Under 1.5"] }[r.m] || []).includes(r.pick) && r.t > now - 35 * DAY), deleted } };
 }
 /* tells the phones what was settled, of the owner's own picks and, since the owner's order of 30 December 2026 (LOCKED #37), of every pick of the engine in Tracked Picks, as the other engines do: only when the hourly job wrote new results. told keeps what was said once */
 export async function settleTick(env, now) {
