@@ -35,7 +35,7 @@ const ev=(id,st="STATUS_FULL_TIME",o={})=>({id:String(id),uid:"s:600~l:700~e:"+i
 ok(Object.keys(P.idsOf({100:{360:1}})).length===0,"single vote does not map a team");
 /* form/meetings: sorted newest first, nothing at/after the cutoff */
 { const rows=[[1,300,7,1,2,1,0],[2,100,7,1,2,2,0],[3,200,7,2,1,0,1],[4,999,7,1,2,5,0]];
-  const f=R.forms(rows,10,400).get(1); ok(JSON.stringify(f.map(x=>x[0]))==="[300,200,100]","form sorted, future excluded: "+JSON.stringify(f));
+  const f=R.forms(rows,5,400).get(1); ok(JSON.stringify(f.map(x=>x[0]))==="[300,200,100]","form sorted, future excluded: "+JSON.stringify(f));
   const me=R.meetings(rows,[[1,2]],400)(1,2); ok(JSON.stringify(me.map(x=>x[0]))==="[300,200,100]","meetings sorted, future excluded"); }
 /* joining: never onto a void fixture; country guard without pool country */
 { const st=newStore(), t=Date.UTC(2026,11,29,15);

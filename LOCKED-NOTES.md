@@ -101,7 +101,7 @@ Where: `index.html`
 Behaviour test: `tests/order2.test.mjs`
 
 **#17 The recent form counts games of this season and the last one, nothing older**  
-Before: The last ten games, and the last five at home and away, could be of any season.  
+Before: The recent form and the venue form could be of any season.  
 Now: Owner's order of 29 December 2026: "Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.  
 Where: `tools/ratings-core.mjs`  
 Behaviour test: `tests/order2.test.mjs`
@@ -243,3 +243,9 @@ Before: Games that only ESPN or the results feed knew stood in the list too, and
 Now: Owner's order of 30 December 2026: "for football let's make sure the game it's loading is 100% from the fixture list for that day selected ... It should use either sportybet fixture or bangbet own". A game is in the list, predicted and shown only when SportyBet or Bangbet has it on its own list for that day. When a bookmaker's list was read on for a day without the game, it is off that list. ESPN gives results and a fair price, never a game. Football only: the lists of the other five engines are SportyBet's already.  
 Where: `tools/slate-core.mjs`  
 Behaviour test: `tests/fixture-list.test.mjs`
+
+**#41 Last five only: form, venue and meetings (owner, 31 Dec 2026)**  
+Before: Form and meetings counted a longer window than the venue form.  
+Now: Owner's order of 31 December 2026: strip to last 5 only, with no trace of the old window. Form is the last 5 newest-first, all senior competitive only; venue is the last 5 home for A and last 5 away for B, same scope; meetings are the last 5, no year limit, recent weighted more, over 3 years less weight, 90-minute score only. Fewer than 5 form games is NO PLAY, never padded. A stale stored list longer than five is cut to its newest five before the formula, the 60% rule, Auto Parlay, the learner and the page see it. The five markets stand, draw and correct score stay deleted, and a market still opens only after 300 settled shadow picks.  
+Where: `tools/ratings-core.mjs`  
+Behaviour test: `tests/last5.test.mjs`

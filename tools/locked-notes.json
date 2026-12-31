@@ -189,12 +189,12 @@
  {
   "n": 17,
   "title": "The recent form counts games of this season and the last one, nothing older",
-  "was": "The last ten games, and the last five at home and away, could be of any season.",
+  "was": "The recent form and the venue form could be of any season.",
   "now": "Owner's order of 29 December 2026: \"Anything older than last season should be counted out but if it's still within the range of this current season and last then it's acceptable\". One shared rule in all engines: a game of the last twelve months always counts, one older than two years never, and between them the breaks between seasons are counted (tennis: calendar years). The meetings of the two teams have their own rule, and the team ratings weigh old games down by themselves.",
   "file": "tools/ratings-core.mjs",
   "has": [
-   "by.set(k, recent(l, until).slice(0, n)); return by; }",
-   "by.set(k, l.map((x) => recent(x, until).slice(0, n))); return by; }"
+   "by.set(k, recent(l, until).slice(0, Math.min(5, n))); return by; }",
+   "by.set(k, l.map((x) => recent(x, until).slice(0, Math.min(5, n)))); return by; }"
   ],
   "test": "tests/order2.test.mjs"
  },
@@ -481,5 +481,22 @@
    "onList(g, last)) byId"
   ],
   "test": "tests/fixture-list.test.mjs"
+ },
+ {
+  "n": 41,
+  "title": "Last five only: form, venue and meetings (owner, 31 Dec 2026)",
+  "was": "Form and meetings counted a longer window than the venue form.",
+  "now": "Owner's order of 31 December 2026: strip to last 5 only, with no trace of the old window. Form is the last 5 newest-first, all senior competitive only; venue is the last 5 home for A and last 5 away for B, same scope; meetings are the last 5, no year limit, recent weighted more, over 3 years less weight, 90-minute score only. Fewer than 5 form games is NO PLAY, never padded. A stale stored list longer than five is cut to its newest five before the formula, the 60% rule, Auto Parlay, the learner and the page see it. The five markets stand, draw and correct score stay deleted, and a market still opens only after 300 settled shadow picks.",
+  "file": "tools/ratings-core.mjs",
+  "has": [
+   "export function forms(rows, n = 5, until = Infinity)",
+   ".slice(0, 5).map((r) =>",
+   "export function venueForms(rows, n = 5, until = Infinity)"
+  ],
+  "gone": [
+   "newest ten",
+   "n = 10"
+  ],
+  "test": "tests/last5.test.mjs"
  }
 ]

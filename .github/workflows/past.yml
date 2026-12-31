@@ -1,6 +1,6 @@
 name: Past games, team ratings, learner (every day)
 
-# Reads ESPN's day lists that are still missing (five years back), makes the team ratings, the last ten games and the meetings, lets the learner look, and once a week runs
+# Reads ESPN's day lists that are still missing (five years back), makes the team ratings, the last five games and the meetings, lets the learner look, and once a week runs
 # the formula over past seasons. The clock starts it every day; it can be started by hand too.
 on:
   workflow_dispatch:

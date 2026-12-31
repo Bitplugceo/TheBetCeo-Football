@@ -3,8 +3,8 @@
 import F from "../shared/fb-formula.js"; import "../shared/one-rule.js"; import { main, K, picksOf } from "../tools/engine-job.mjs"; import { dayOf } from "../tools/lines-core.mjs"; import { settleTick, cleanPick } from "../worker/picks.js";
 const MIN = 6e4, HOUR = 36e5, DAY = 864e5; let pass = 0, fail = 0; const ok = (c, n) => { if (c) pass++; else { fail++; console.log("  FAIL " + n); } }, eq = (a, b, n) => ok(JSON.stringify(a) === JSON.stringify(b), n + ": " + JSON.stringify(a) + " is not " + JSON.stringify(b));
 const quiet = async (f) => { const l = console.log; console.log = () => {}; try { return await f(); } finally { console.log = l; } }, store = () => { const m = new Map(); return { m, list: async (p) => [...m.keys()].filter((k) => k.startsWith(p)).sort(), json: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), save: async (k, v) => { m.set(k, JSON.stringify(v)); } }; };
-/* both teams' last ten: h and a goals each game. Few goals agree with Under, many with Over */
-const forms = (gf, ga) => ({ fo: [0, 1].map(() => Array.from({ length: 10 }, (_, i) => [i, i % 2, gf, ga])), ve: [[], []], me: [] }), LOW = forms(1, 0), HIGH = forms(2, 2);
+/* both teams' last five: h and a goals each game. Few goals agree with Under, many with Over */
+const forms = (gf, ga) => ({ fo: [0, 1].map(() => Array.from({ length: 5 }, (_, i) => [i, i % 2, gf, ga])), ve: [[], []], me: [] }), LOW = forms(1, 0), HIGH = forms(2, 2);
 const T0 = Date.UTC(2026, 11, 28, 18), at0 = T0 - 20 * HOUR;
 /* looks: [time, home, draw, away, over, under]; SportyBet and ESPN show the same moment, ESPN the fair one */
 const book = (looks, t) => { const mins = looks.map((x) => Math.round(x[0] / MIN)), s = mins.map((m, i) => (i ? m - mins[i - 1] : m)); return { id: 1, s, n: looks.length, w: looks.map((x, i) => [mins[i], x[1], x[2], x[3], null, null, null]), ...(t ? { t: looks.map((x, i) => [mins[i], 2.5, x[4], x[5]]) } : { o: looks.map((x, i) => [mins[i], x[4], x[5], null]) }) }; };
@@ -24,8 +24,8 @@ const setup = (o = {}) => { const st = store(), S = { t: T0, sb: [], es: [], for
   /* 3. dropped, and back */
   x.S.sb.push(say("even", at0 + 10 * HOUR).sb); x.S.es.push(say("even", at0 + 10 * HOUR).es); await x.run(at0 + 10 * HOUR + MIN); a = await x.seen(); ok(!a.some((p) => p.startsWith("ou ")), "a dropped pick leaves the table: " + a); eq(a, await x.parlay(at0 + 10 * HOUR + MIN), "on both pages"); eq((await x.st.json(K.results)).shown[5].ou, undefined, "and an own pick is told so");
   x.S.sb.push(say("over", at0 + 11 * HOUR).sb); x.S.es.push(say("over", at0 + 11 * HOUR).es); await x.run(at0 + 11 * HOUR + MIN); ok((await x.seen()).includes("ou Over 2.5 pending"), "it comes back before the start");
-  /* 4. the meetings and the last ten games against it: Hard shows it on neither page */
-  x.S.form = LOW; await x.run(at0 + 12 * HOUR); eq((await x.seen()).filter((p) => p.startsWith("ou ")), [], "against the last ten games: not shown"); eq((await x.st.json(K.results)).shown[5].ou, "!Over 2.5", "an own pick made in Normal still knows it"); x.S.form = HIGH;
+  /* 4. the meetings and the last five games against it: Hard shows it on neither page */
+  x.S.form = LOW; await x.run(at0 + 12 * HOUR); eq((await x.seen()).filter((p) => p.startsWith("ou ")), [], "against the last five games: not shown"); eq((await x.st.json(K.results)).shown[5].ou, "!Over 2.5", "an own pick made in Normal still knows it"); x.S.form = HIGH;
   /* 5. frozen at the start, settled, and the learner sees nothing of it */
   await x.run(T0 + 5 * MIN); const start = await x.seen(); ok(start.includes("ou Over 2.5 pending"), "it stands when the game starts: " + start); x.S.sb.push(say("under", T0 + 30 * MIN).sb); x.S.es.push(say("under", T0 + 30 * MIN).es); x.S.form = LOW; await x.run(T0 + HOUR); eq(await x.seen(), start, "a price of the running game changes nothing");
   x.S.more = { r: { ft: [2, 1] } }; await x.run(T0 + 3 * HOUR); ok((await x.seen()).includes("ou Over 2.5 win"), "settled on the ninety minutes: " + await x.seen()); const rec = (await x.st.json(K.record("2026-12"))).rows[5], tr = await x.st.json(K.trust), pk = (await x.st.json(K.picks)).picks.find((p) => p.m === "ou"); eq([rec.ou, tr.markets.ou.n, pk.b], [0, 0, null], "the learner, the opening of a market and the measure against the last price do not count it");

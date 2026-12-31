@@ -22,7 +22,7 @@ export function moments(g, settings) {
     const fairBook = cands.find((f) => f.t && f.t[0] % 1 === 0.5) || cands[0] || null;
     if (!fairBook) continue;
     const o = at(g.sb.o, min), mkE = at(mkList(g.sb), min);
-    const snap = { t: g.t, h: g.h, a: g.a, l: g.l, c: g.c, li: String(g.li ?? ""), fn: [10, 10],
+    const snap = { t: g.t, h: g.h, a: g.a, l: g.l, c: g.c, li: String(g.li ?? ""), fn: [5, 5],
       sb: { at: min * 6e4, w: w.slice(1, 4), t: o ? [2.5, o[1], o[2]] : null, mk: mkE && min - mkE[0] <= RULE.fresh ? mkE[1] : null }, fair: fairBook };
     const p = F.predict(snap, settings || F.SETTINGS, null, min * 6e4); if (!p.ok) continue;
     out.push({ min, left: g.t / 36e5 - min / 60, k: fairBook.k, markets: p.list.map((m) => ({ market: m.market, pick: m.pick, chance: m.chance, price: m.price, edge: m.edge, rule: m.rule, voidP: m.voidP || 0, fairChance: m.options.find((x) => x.pick === m.pick)?.fairChance })) });

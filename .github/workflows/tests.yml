@@ -158,6 +158,9 @@ jobs:
       - name: "Inputs checked against the sources: only played, finished, rightly named games count"
         if: ${{ !cancelled() }}
         run: node tests/inputcheck.test.mjs
+      - name: "Last five only: form, venue and meetings (LOCKED #41)"
+        if: ${{ !cancelled() }}
+        run: node tests/last5.test.mjs
       - name: "Five markets, Auto Parlay, input rules; draw and correct score deleted (the owner, 29 Dec 2026, supersedes draw/CS-only, no-Auto-Parlay and no-odds rules)"
         if: ${{ !cancelled() }}
         run: node tests/markets.test.mjs

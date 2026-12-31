@@ -6,7 +6,7 @@ export const AHEAD = 15 * DAY; const r4 = (x) => (x === null || x === undefined 
 const looks = (b) => { let t = 0; return ((b && b.s) || []).map((d) => (t += d)); }, lastLook = (b, min) => { let x = null; for (const m of looks(b)) { if (m > min) break; x = m; } return x; };
 /* what was known about a game at a moment, in the shape the formula reads. books: which fair prices may be used */
 export function snapshot(id, g, at, extra = {}) {
-  const min = extra.min ?? Math.floor(at / MIN), take = (b) => { const m = b ? lastLook(b, min) : null; return m === null ? null : { b, m }; }, sb = take(g.sb), bb = take(g.bb), o = { id, t: g.t, c: g.c || "", l: g.l || "", li: String(g.li ?? ""), h: g.h || "", a: g.a || "" }; if (g.w) o.wm = 1; const ff = extra.forms && extra.forms(g, id); o.fn = extra.fn || (ff && ff.fo ? ff.fo.map((x) => x.length) : [0, 0]); o.fnKnown = !!(extra.fn || (ff && ff.fo && ff.fo[0] && ff.fo[0].length && ff.fo[1] && ff.fo[1].length)); /* empty side is unknown, not proven few */ if (ff) { o.fo = ff.fo; o.ve = ff.ve; o.me = ff.me; } if (g.void) o.void = 1;
+  const min = extra.min ?? Math.floor(at / MIN), take = (b) => { const m = b ? lastLook(b, min) : null; return m === null ? null : { b, m }; }, sb = take(g.sb), bb = take(g.bb), o = { id, t: g.t, c: g.c || "", l: g.l || "", li: String(g.li ?? ""), h: g.h || "", a: g.a || "" }; if (g.w) o.wm = 1; const raw = extra.forms && extra.forms(g, id), cut = (l) => (Array.isArray(l) ? l.slice(0, 5) : l), ff = raw ? { fo: raw.fo ? raw.fo.map(cut) : raw.fo, ve: raw.ve ? raw.ve.map(cut) : raw.ve, me: cut(raw.me) } : raw; o.fn = ff && ff.fo ? ff.fo.map((x) => x.length) : extra.fn || [0, 0]; o.fnKnown = !!(extra.fn || (ff && ff.fo && ff.fo[0] && ff.fo[0].length && ff.fo[1] && ff.fo[1].length)); /* empty side is unknown, not proven few; last five only */ if (ff) { o.fo = ff.fo; o.ve = ff.ve; o.me = ff.me; } if (g.void) o.void = 1;
   /* the prices that can be played: of SportyBet and Bangbet the newest read counts for each box (newest in shared/fb-formula.js) */
   const read = (k, x) => { const b = x.b, w = minuteAt(b.w, x.m), t = minuteAt(b.o, x.m), r = { k, at: x.m * MIN, w: w ? w.slice(1, 4) : [0, 0, 0] };
     /* five-market prices only from a look within the fresh hour of this snapshot, never a stale leftover */
@@ -50,10 +50,10 @@ export function slate(days, now, rate, forms) {
   const entries = [...byId], own = entries.filter(([id]) => !waiting(id)).map(([id, g]) => Object.assign({}, g, { id }));
   const out = []; for (const [id, g] of entries) {
     if (waiting(id) && findSame(own, g)) continue;
-    const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m && o.sb && (!o.sb.by || o.sb.by.w === "sb")) o.sb.was = m; const f = forms && forms(g, id); if (f) Object.assign(o, f); o.fn = f && f.fo ? f.fo.map((x) => x.length) : [0, 0]; out.push(o);
+    const o = snapshot(id, g, now, { rate }); o.c = landOf(g, L); const m = moved(g); if (m && o.sb && (!o.sb.by || o.sb.by.w === "sb")) o.sb.was = m; const raw = forms && forms(g, id), cut = (l) => (Array.isArray(l) ? l.slice(0, 5) : l), f = raw ? { fo: raw.fo ? raw.fo.map(cut) : raw.fo, ve: raw.ve ? raw.ve.map(cut) : raw.ve, me: cut(raw.me) } : raw; if (f) Object.assign(o, f); o.fn = f && f.fo ? f.fo.map((x) => x.length) : [0, 0]; out.push(o);
   } return out.sort((a, b) => a.t - b.t || (a.id < b.id ? -1 : 1));
 }
-/* Owner's order of 30 December 2026 (football like basketball): the background run is always Hard. A pick that the meetings or the last ten games are against is still recorded and settled, so the
+/* Owner's order of 30 December 2026 (football like basketball): the background run is always Hard. A pick that the meetings or the last five games are against is still recorded and settled, so the
    learner sees it, but it carries the word and the page does not list it under Tracked Picks */
 const against = (g, d) => F.check(g, d, globalThis.engineRule).no || undefined;
 /* LOCKED #37: what Auto Parlay shows of a game at this moment, with the same rule as the page (picksOf in parts/09-predict). It stands beside the picks of the price rule, which alone teach the learner:
@@ -73,7 +73,7 @@ export function record(row, id, g, now, ctx) {
   { const s0 = snapshot(id, g, at, ctx);
     /* a pick made before the inputs were corrected does not survive: proven kind, or proven fewer than 5 form games.
        Unknown form (source missing) never deletes; missing prices never mask it; ended rows too. */
-    if (F.odd(s0) || (s0.fo && s0.fn.some((n) => n > 0 && !(Number.isInteger(n) && n >= 5 && n <= 10))) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n >= 5 && n <= 10)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; if (o.sh) delete o.sh[m]; } }
+    if (F.odd(s0) || (s0.fo && s0.fn.some((n) => n > 0 && !(Number.isInteger(n) && n === 5))) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n === 5)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; if (o.sh) delete o.sh[m]; } }
   if (started && (!o.last || !o.last.mk)) { const last = closing(g, ctx); if (last) o.last = last; }
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
@@ -95,7 +95,7 @@ export function closing(g, ctx) { const cands = [];
   for (const k of ["es", "bb"]) { const b = g[k]; if (!b) continue;
     for (const m of looks(b).filter((x) => x * MIN <= g.t && g.t - x * MIN <= 2 * HOUR)) { const w = minuteAt(b.w, m), f = w && F.fair(w.slice(1, 4)); if (f) cands.push({ k, m }); } }
   cands.sort((a, b) => b.m - a.m || (a.k === "es" ? -1 : 1)); /* the last fair price, whichever book showed it */
-  for (const { k, m } of cands) { const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "bb" : "es"]: null }), g.t - 1, { min: m, fn: [10, 10] }),
+  for (const { k, m } of cands) { const snap = snapshot("", Object.assign({}, g, { sb: null, [k === "es" ? "bb" : "es"]: null }), g.t - 1, { min: m, fn: [5, 5] }),
       p = F.predict(snap, Object.assign({}, ctx && ctx.settings, { mix: 0, form: 0, draw: 0 }), null, g.t - 1); /* closing is the bookmaker's price, not our model */
     if (p.ok && snap.fair && snap.fair.t && snap.fair.t[0] % 1 === 0.5) return { k, void: r4(p.w[1]), mk: Object.fromEntries(p.list.map((mk) => [mk.market, Object.fromEntries(mk.options.map((o) => [o.pick, r4(o.fairChance)]))])) }; }
   return null; }

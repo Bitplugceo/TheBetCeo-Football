@@ -1,5 +1,5 @@
 /* Design: The past. Every finished game of ESPN's day lists, five years back: the score after ninety minutes and the shots on target. One request is one day with all
-   leagues. The teams' strength (tools/ratings-core.mjs), the last ten games and the past meetings come from it. One file a month:
+   leagues. The teams' strength (tools/ratings-core.mjs), the last five games and the past meetings come from it. One file a month:
      { v: 1, month, days: { "2026-12-26": number of games }, teams: { number: name }, rows: [[game, start in minutes, league, home, away, goals, goals, shots, shots], ...] }
    A game that went into extra time counts with its goals up to the ninetieth minute, read from the goal minutes; when those do not add up to the final score it is left out. */
 import { LEAGUES, badLeague, badTeamName } from "./espn-leagues.mjs";

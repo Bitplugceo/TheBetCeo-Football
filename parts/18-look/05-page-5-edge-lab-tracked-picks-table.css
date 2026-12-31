@@ -327,7 +327,7 @@ font-size: 16px;
 .dq-low { background: rgba(217, 45, 45, 0.16); color: #d92d2d; }
 #edgeLab .el-chk { display: block; font-size: 13px; margin: 6px 0; }
 #edgeLab .el-btn { margin-right: 6px; }
-.last5-label-note{font-size:10px;color:#777;font-weight:600;margin-left:3px;white-space:nowrap;}.l10-count-short{color:#e02020;}
+.last5-label-note{font-size:10px;color:#777;font-weight:600;margin-left:3px;white-space:nowrap;}.last5-count-short{color:#e02020;}
 input, select, textarea, button, label, a, [role="button"], .section, summary { touch-action: manipulation; }
 html, body { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 button, [role="button"], summary, label, select, a, input[type="checkbox"], input[type="radio"], input[type="button"], input[type="submit"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

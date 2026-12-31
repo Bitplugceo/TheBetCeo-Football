@@ -94,7 +94,7 @@
     var liveRows = liveStatusRows();
     if (!groups.length && !liveRows.length) {
       ctx.tableSel = [];
-      wrap.innerHTML = '<div class="apEmpty">No picks available.' + (hid ? " " + hid + " game" + (hid === 1 ? "" : "s") + " left out" + (engineRule.hard() ? " in Hard" : "") + ": the meetings or the last ten games are against the pick, or the league is paused." : "") + '</div>';
+      wrap.innerHTML = '<div class="apEmpty">No picks available.' + (hid ? " " + hid + " game" + (hid === 1 ? "" : "s") + " left out" + (engineRule.hard() ? " in Hard" : "") + ": the meetings or the last five games are against the pick, or the league is paused." : "") + '</div>';
       return;
     }
 

@@ -3,7 +3,7 @@
      run or booked is also asked for at Bangbet at that moment, through our own server and at most once a minute. For each box the newest read counts (withRead in shared/fb-formula.js), and a list that
      comes later does not put an older price back */
   var live = {}; /* game: { t: when it was asked for, read: what came, p: the question on its way } */
-  function readAgain(slate) { if (slate && Array.isArray(slate.games)) slate.games = slate.games.map(function (g) { var x = g && live[g.id]; return x && x.read ? F.withRead(g, x.read) : g; }); said.clear(); return slate; }
+  function readAgain(slate) { if (slate && Array.isArray(slate.games)) slate.games = slate.games.map(function (g) { if (g) { var cut = function (l) { return Array.isArray(l) ? l.slice(0, 5) : l; }; if (g.fo) g.fo = g.fo.map(cut); if (g.ve) g.ve = g.ve.map(cut); if (g.me) g.me = cut(g.me); if (g.fo) g.fn = g.fo.map(function (l) { return l.length; }); } var x = g && live[g.id]; return x && x.read ? F.withRead(g, x.read) : g; }); said.clear(); return slate; } /* last five only, also from an old stored slate */
   /* true when a newer price came */
   function priceNow(id) {
     id = String(id || ""); if (!/^\d{1,12}$/.test(id)) return Promise.resolve(false); var x = live[id] || (live[id] = { t: 0, read: null, p: null }); if (x.p) return x.p; if (Date.now() - x.t < MIN) return Promise.resolve(false);

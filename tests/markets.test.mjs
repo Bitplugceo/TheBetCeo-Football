@@ -4,7 +4,7 @@ import * as R from "../tools/ratings-core.mjs";
 import * as G from "../tools/games-core.mjs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798300000000;
-const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier League",li:"17",h:"Home FC",a:"Away FC",fn:[10,10],
+const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier League",li:"17",h:"Home FC",a:"Away FC",fn:[5,5],
  sb:{at:now-10*6e4,w:[2400,3700,3100],t:[2.5,2100,1800],mk:{btts:{yes:1900,no:1900},dc:{"1X":1500,"X2":1600,"12":1400},dnb:{home:1700,away:2100},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"home-under-1.5":1700,"away-over-1.5":2600,"away-under-1.5":1500}}},
  fair:{k:"es",at:now-12*6e4,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
 const open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"open"}])),leagues:{}};
@@ -13,7 +13,7 @@ const open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{s
   ok(!p.draw&&!p.score,"draw and correct score deleted");
   for(const m of Object.values(p.markets||{})) ok(m.chance>0&&m.chance<1&&m.pick&&"price" in m&&"edge" in m,m.market+" chance/pick/price/edge "+JSON.stringify(m));
   ok(p.markets.ou.pick.match(/Over|Under/)&&p.markets.btts.pick.match(/Yes|No/),"ou/btts picks");
-  const few=F.predict(game({fn:[4,10]}),F.SETTINGS,open,now);
+  const few=F.predict(game({fn:[4,5]}),F.SETTINGS,open,now);
   ok(Object.values(few.markets).every(m=>!m.play&&!m.rule&&m.why[0]==="few_form"),"<5 form NO PLAY honest");
   eqSettle(); }
 function eqSettle(){

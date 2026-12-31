@@ -9,7 +9,7 @@ const money = (l) => { const n = l.length, m = n ? l.reduce((a, b) => a + b, 0) 
 export function backtest(rows, now) {
   const by = {}, steps = [[0, 0.3], [0.3, 0.4], [0.4, 0.45], [0.45, 0.5], [0.5, 0.55], [0.55, 0.65], [0.65, 1]].map((x) => [...x, 0, 0, 0]), one = [], top = [], all = { n: 0, draws: 0, due: 0 }, table = [0, 0], S = F.SETTINGS;
   for (const x of rows) {
-    const p = F.predict({ t: x.t + 36e5, h: "H", a: "A", l: "", c: "", li: "", fn: [10, 10], fair: { k: "es", at: x.t, w: x.fw, t: x.ft } }, S, null, x.t); if (!p.ok) continue;
+    const p = F.predict({ t: x.t + 36e5, h: "H", a: "A", l: "", c: "", li: "", fn: [5, 5], fair: { k: "es", at: x.t, w: x.fw, t: x.ft } }, S, null, x.t); if (!p.ok) continue;
     const over = x.r[0] + x.r[1] > 2.5, y = season(x.t), o = by[y] || (by[y] = { n: 0, draws: 0, due: 0 });
     const oc = p.markets.ou.options.find((z) => z.pick === "Over 2.5").chance;
     for (const z of [o, all]) { z.n++; if (over) z.draws++; z.due += oc; }
