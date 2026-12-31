@@ -136,7 +136,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 61 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 2, 31 | open |
-| 62 | `shared/fb-formula.js` | 223 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 19 more | 14, 25, 77, 85, 92, 96, 102, 110, 115, 118 | open |
+| 62 | `shared/fb-formula.js` | 224 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 19 more | 14, 25, 77, 85, 92, 96, 102, 110, 115, 118 | open |
 | 63 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 112 | open |
 | 64 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 25, 62, 74 | open |
 | 65 | `shared/look.css` | 87 |  | 9, 74 | open |
@@ -219,7 +219,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 122 | `.github/workflows/look.yml` | 39 |  | 93, 107 | open |
 | 123 | `.github/workflows/past.yml` | 34 |  | 93, 110 | open |
 | 124 | `.github/workflows/report.yml` | 32 |  | 93, 113 | open |
-| 125 | `.github/workflows/tests.yml` | 187 |  | 93 | open |
+| 125 | `.github/workflows/tests.yml` | 190 |  | 93 | open |
 
 ## The paths between the files
 
