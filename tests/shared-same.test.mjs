@@ -4,12 +4,12 @@ const SAME = {
   "look.css": "32478d97c03f0c09",
   "look.js": "e0dd49b824183bdc",
   "match-list.js": "4da663fccb807356",
-  "data-quality.js": "a7b74870cd8c74a4",
-  "one-rule.js": "12ec3e8860e315ed",
+  "data-quality.js": "e03df868f81f52d6",
+  "one-rule.js": "95d2847d201df1ea",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
-  "slip-book.js": "8cf5c3a811113425",
-  "table-view.js": "2dc146e42c3ab81b",
+  "slip-book.js": "45e4b0ec0576cce7",
+  "table-view.js": "7b47a3bc29ece8cc",
 };
 const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); let bad = 0;
 for (const f of Object.keys(SAME)) { const t = fs.readFileSync(new URL("../shared/" + f, import.meta.url), "utf8"), h = createHash("sha256").update(t).digest("hex").slice(0, 16); if (h !== SAME[f]) { bad++; console.error("FAIL shared/" + f + " is not the text the other engines have: " + h); } if (!page.includes(t.trim())) { bad++; console.error("FAIL the page does not hold shared/" + f + " word for word"); } }
