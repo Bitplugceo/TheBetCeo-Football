@@ -99,7 +99,7 @@
     if (!isFinite(g.t) || at >= g.t) return ["started", "the game has started"];
     if (!g.sb || !g.sb.w) return ["no_price", "no bookmaker has shown a price for this game yet"];
     if (odd(g) || g.wm) return ["kind", "friendlies, women, youth and reserve teams are not played"];
-    var fn = Array.isArray(g.fn) ? g.fn.slice(0, 2) : [], fnOk = fn.length === 2 && fn.every(function (n) { return Number.isInteger(n) && n >= 5 && n <= 10; }), fnFew = fn.length !== 2 || fn.some(function (n) { return !(Number.isInteger(n) && n >= 0 && n <= 10) || (n >= 1 && n < 5); });
+    var fn = Array.isArray(g.fn) ? g.fn.slice(0, 2) : [], fnOk = fn.length === 2 && fn.every(function (n) { return Number.isInteger(n) && n === 5; }), fnFew = fn.length !== 2 || fn.some(function (n) { return !(Number.isInteger(n) && n >= 0 && n <= 5) || (n >= 1 && n < 5); });
     if (fnFew) return ["few_form", "little-known: fewer than 5 senior competitive form games for a team, NO PLAY, never padded"];
     if (!fnOk) return ["form_unknown", "form games not known yet: NO PLAY, never padded; Auto Parlay shadow only"];
     if (!isFinite(g.sb.at) || g.sb.at > at + MIN || at - g.sb.at > RULE.fresh * MIN) return ["old", "the newest price is " + ago(at - g.sb.at) + " old, at most " + RULE.fresh + " minutes count"];
@@ -178,7 +178,7 @@
     else if (market === "ah") win = pick === "Home -0.5" ? h > a : pick === "Away -0.5" ? a > h : pick === "Home +0.5" ? h >= a : pick === "Away +0.5" ? a >= h : null;
     else if (market === "tt") win = pick === "Home Over 1.5" ? h > 1.5 : pick === "Home Under 1.5" ? h < 1.5 : pick === "Away Over 1.5" ? a > 1.5 : pick === "Away Under 1.5" ? a < 1.5 : null;
     return win === null ? null : win ? "win" : "loss"; }
-  /* the 60% rule of the other engines (shared/one-rule.js), on goals: the last ten games of both teams and their meetings, on the market, the line and the side of the pick.
+  /* the 60% rule of the other engines (shared/one-rule.js), on goals: the last five games of both teams and their meetings, on the market, the line and the side of the pick.
      The page asks it for Home and Auto Parlay, the hourly job for the picks it records */
   function check(raw, d, engineRule) {
     var fo = raw.fo || [[], []], me = raw.me || [], num = function (v) { return typeof v === "number" && isFinite(v) ? v : NaN; }, f = null, line = 0.5, side = "OVER", one = "";
