@@ -1,8 +1,3 @@
-/* Design: The weekly price report. It reads every finished day file, compares SportyBet with the fair price (ESPN's, else Bangbet's) and with the market's closing prices (tools/market.mjs), writes the totals to the run's own page and stores them. It prints no single price.
-   CF_TOKEN=... CF_ACC=... R2_BUCKET=... node tools/report.mjs [--write] */
-import fs from "fs"; import { PREFIX } from "../worker/lines-sport.js"; import { openStore } from "./r2-store.mjs"; import { report, text } from "./value-core.mjs"; import { dayOf } from "./lines-core.mjs"; import { attach, closeReport, closeText, readFiles } from "./market.mjs"; import { bookTell } from "../worker/book-log.js";
-const store = openStore(), now = Date.now(), days = (await store.list(PREFIX + "days/")).filter((k) => /\d{4}-\d\d-\d\d\.json\.gz$/.test(k) && k.slice(-18, -8) <= dayOf(now)).sort(), games = [];
-for (let i = 0; i < days.length; i += 8) for (const f of await Promise.all(days.slice(i, i + 8).map((k) => store.json(k)))) { if (!f) throw new Error("a day file could not be read"); games.push(...Object.entries(f.games || {}).map(([id, g]) => ({ id, ...g }))); }
-for (const t of bookTell(await store.json("fb/v1/book-log.json").catch(() => null), now)) console.log(t); /* what SportyBet said to the bookings */
-const M = await readFiles(now), hit = attach(games, M.rows), C = closeReport(games), R = report(games.filter((g, i) => !g.id || games.findIndex((x) => x.id === g.id) === i), now, (await store.json(PREFIX + "learn.json").catch(() => null))?.settings), out = text(R, days.length) + "\n" + closeText(C, M.files, hit); console.log(out); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, out + "\n");
-if (process.argv.includes("--write")) await store.save(PREFIX + "report/" + dayOf(now) + ".json", Object.assign({ v: 1, at: now, days: days.length, close: C }, R));
+/* LOCKED #48: the weekly price report is deleted (value door, EV, closing/CLV gone).
+   Kept as a no-op so the scheduled workflow file that names it does not break. */
+console.log("Price report deleted (LOCKED #48): picks are % edge over the Bangbet line, SportyBet catalogue checked.");

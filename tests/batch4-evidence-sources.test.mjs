@@ -1,7 +1,7 @@
 import F from "../shared/fb-formula.js";let p=0,f=0;const ok=(c,m,d)=>{c?p++:(f++,console.log("FAIL",m,JSON.stringify(d||"").slice(0,300)))};
 const MIN=6e4,H=36e5,now=1798300000000,open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"open"}])),leagues:{}};
 const mk={btts:{yes:2100,no:1700},dc:{"1X":1600,"X2":1700,"12":1500},ah:{"home-0.5":2600,"away+0.5":1500},tt:{"home-over-1.5":2300,"home-under-1.5":1600,"away-over-1.5":2700,"away-under-1.5":1450}};
-const game=o=>Object.assign({t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],sb:{at:now-10*MIN,w:[2400,3700,3100],t:[2.5,2150,1700],mk},fair:{k:"es",at:now-12*MIN,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
+const game=o=>Object.assign({t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],rt:[1.9,0.9],sporty:{at:now-5*6e4,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},bangbet:{at:now-5*6e4,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},sb:{at:now-10*MIN,w:[2400,3700,3100],t:[2.5,2150,1700],mk},fair:{k:"es",at:now-12*MIN,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
 const r=F.predict(game(),null,open,now);ok(r.receipt?.hash&&r.receipt.catalogueBoxes.includes("ou")&&!("price" in r.receipt),"immutable receipt no price shown",r.receipt);
 ok(F.RETENTION?.predictions===730&&F.RETENTION.coverage===400,"retention caps");
 const b=F.sportyBudget(2);ok(b.take("recorder",now)&&b.take("booking",now)&&!b.take("manual",now),"one SportyBet budget all lanes");

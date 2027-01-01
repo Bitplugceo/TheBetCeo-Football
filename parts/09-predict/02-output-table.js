@@ -1,5 +1,5 @@
 /* PART of index.html. */
-  /* what the engine says of a game: the five-market pick itself, price never shown. */
+  /* what the engine says of a game: the five-market pick, its percentage edge and the units (goals) behind it. No price stands anywhere (LOCKED #48). */
   var isPick = function (d) { return !!(d.play || d.rule || d.ap); };
   /* the line of a pick, for the Line column: the number at the end of its text. A market without a line has none */
   function lineIn(m, pick) { var n = /^(ou|ah|tt)$/.test(m) ? /([+-]?\d+(?:\.\d+)?)$/.exec(String(pick)) : null; return n ? n[1].replace("+", "") : "NaN"; }
@@ -8,12 +8,12 @@
     var pick = String(d.pick), G = p.goals; if (d.market === "ou") return TV.num(G[0] + G[1]); if (d.market === "tt") return TV.num(/^Home\b/.test(pick) ? G[0] : G[1]);
     return d.market === "ah" ? TV.side(/^Home\b/.test(pick), !d.shown) : pct(d.chance, 0);
   }
-  var NEED = 100 * (F.RULE.value - 1), cap = function (t) { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
-  function edgeText(d) { return d.edge == null ? "NaN" : TV.edge(100 * d.edge, NEED); }
+  var cap = function (t) { t = String(t || ""); return t.charAt(0).toUpperCase() + t.slice(1); };
+  function edgeText(d) { return d.edgePct == null ? "NaN" : TV.edge(d.edgePct, d.needPct) + "% (" + (d.edgeUnits >= 0 ? "+" : "") + Number(d.edgeUnits).toFixed(2) + (d.market === "btts" || d.market === "dc" ? " chance" : " goals") + ")"; }
   function whyText(g, d, p) {
     var c = checkOf(g, d), why = d.no || (d.why && d.why[0] !== "shadow" && d.why[0] !== "league" ? d.why[1] : ""), goals = d.market === "ou" || d.market === "tt";
-    return TV.why({ grade: d.shown ? d.grade : "", noPlay: d.shown ? "" : cap(why || "there is no price for it"), chance: d.chance, h2h: c.h2h, form: c.form, games: "games", projection: goals ? projected(d, p) : "", line: goals || d.market === "ah" ? lineIn(d.market, d.pick) : "", edge: edgeText(d), unit: "%",
-      required: "edge " + TV.edge(NEED) + "% to " + TV.edge(100 * (F.RULE.top - 1)) + "%", more: [d.shown && why ? cap(why) : "", "Price never shown; bookable label: " + (d.bookableLabel||"not verified"),
+    return TV.why({ grade: d.shown ? d.grade : "", noPlay: d.shown ? "" : cap(why || "it did not clear its edge threshold"), chance: d.chance, h2h: c.h2h, form: c.form, games: "games", projection: goals ? projected(d, p) : "", line: goals || d.market === "ah" ? lineIn(d.market, d.pick) : "", edge: edgeText(d), unit: "%",
+      required: "edge " + TV.edge(d.needPct) + "% past the line", more: [d.shown && why ? cap(why) : "", "Bookable label: " + (d.bookableLabel||"not verified") + "; lines are Bangbet's, code is Bangbet's (max 50)",
         "Home win " + pct(p.w[0], 0) + ", draw " + pct(p.w[1], 0) + ", away win " + pct(p.w[2], 0), "Expected goals " + p.goals[0].toFixed(1) + " - " + p.goals[1].toFixed(1)] });
   }
   /* the same table as in the other five engines: Pick, Projection, Edge, Model Grade, Prediction; the reason stands behind a tap on the prediction */

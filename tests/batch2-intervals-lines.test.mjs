@@ -1,12 +1,11 @@
 import F from "../shared/fb-formula.js";let p=0,f=0;const ok=(c,m,d)=>{c?p++:(f++,console.log("FAIL",m,JSON.stringify(d||"").slice(0,300)))};
 const MIN=6e4,H=36e5,now=1798300000000,open={markets:Object.fromEntries(["ou","btts","dc","ah","tt"].map(m=>[m,{state:"open"}])),leagues:{}};
 const mk={btts:{yes:2100,no:1700},dc:{"1X":1600,"X2":1700,"12":1500},ah:{"home-0.5":2600,"away+0.5":1500},tt:{"home-over-1.5":2300,"home-under-1.5":1600,"away-over-1.5":2700,"away-under-1.5":1450}};
-const game=o=>Object.assign({t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],sb:{at:now-10*MIN,w:[2400,3700,3100],t:[2.5,2150,1700],mk},fair:{k:"es",at:now-12*MIN,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
+const game=o=>Object.assign({t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],rt:[1.9,0.9],sporty:{at:now-5*6e4,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},bangbet:{at:now-5*6e4,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},sb:{at:now-10*MIN,w:[2400,3700,3100],t:[2.5,2150,1700],mk},fair:{k:"es",at:now-12*MIN,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
 const r=F.predict(game(),null,open,now);ok(r.list.every(m=>m.chanceLo<m.chance&&m.chance<m.chanceHi&&m.nEff>0),"80% intervals all markets",r.list[0]);
-ok(r.markets.ou.grade===(F.grade(r.markets.ou.edgeLo,r.markets.ou.chanceLo)||"C"),"grade lower end");
-const alt=F.predict(game({alt:[{market:"ou",pick:"Over 3",line:3,price:3.4,by:"sb",at:now-5*MIN,sporty:true},{market:"ou",pick:"Over 2.25",line:2.25,price:2.2,by:"sb",at:now-5*MIN,sporty:true}]}),null,open,now);
-ok(alt.markets.ou.options.some(o=>o.pick==="Over 3"&&o.push>0&&Math.abs(o.ev-(o.win*o.price+o.push-1))<1e-9),"integer alternate push EV",alt.markets.ou.options);
-ok(alt.markets.ou.options.some(o=>o.pick==="Over 2.25"&&o.push>0),"quarter alternate");
+ok(r.markets.ou.grade===(F.grade(r.markets.ou.edgePct,r.markets.ou.needPct)||"C"),"grade by % edge ratio");
+const alt=F.predict(game({alt:[{market:"ou",pick:"Over 3",line:3,price:3.4,sporty:true}]}),null,open,now);
+ok(!alt.markets.ou.options.some(o=>o.pick==="Over 3"),"alternate priced lines deleted; fixed Bangbet lines only (LOCKED #48)",alt.markets.ou.options);
 ok(F.settle("ou","Over 3",[2,1])==="push"&&F.settle("ou","Over 2.25",[1,1])==="half-loss"&&F.settle("ou","Over 2.75",[2,1])==="half-win","push settlement");
 ok(F.book("123","ou","Over 3")?.specifier==="total=3","book alternate line");
 console.log(`batch2 ${p} passed, ${f} failed`);process.exit(f?1:0);

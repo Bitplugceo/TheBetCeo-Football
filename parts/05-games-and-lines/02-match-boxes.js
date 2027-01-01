@@ -1,11 +1,11 @@
 /* PART of index.html. */
   /* the fields of the match, filled by the engine. Only the names can be typed: the first letters find the match */
   function put1(id, v) { $(id).value = v || ""; }
-  /* Market Lines, as in the other engines: the line the prediction is made on, and only when a bookmaker shows a price for it now */
+  /* Market Lines, as in the other engines: the Bangbet line the prediction is made on, only when Bangbet lists it and SportyBet offers the market */
   function lines(g) {
-    var p = g && tell(g), M = p && p.ok && p.markets, has = function (m, side) { return !!M && M[m].options.some(function (o) { return o.price > 1 && (!side || o.pick.indexOf(side) === 0); }); }, ah = !has("ah") ? "" : M.ah.price > 1 ? M.ah.pick : M.ah.options.filter(function (o) { return o.price > 1; })[0].pick;
+    var p = g && tell(g), M = p && p.ok && p.markets, has = function (m, side) { return !!M && M[m].options.some(function (o) { return o.bangbet && o.listed && (!side || o.pick.indexOf(side) === 0); }); }, ah = !has("ah") ? "" : M.ah.pick;
     var v = { ftMarket: has("ou") ? "2.5" : "", hcpMarket: !ah ? "" : /^(Home -|Away \+)/.test(ah) ? "-0.5" : "0.5", teamAMarket: has("tt", "Home") ? "1.5" : "", teamBMarket: has("tt", "Away") ? "1.5" : "" }, n = 0; Object.keys(v).forEach(function (k) { put1(k, v[k]); if (v[k]) n++; });
-    $("mAutoTag").style.display = n ? "inline" : "none"; $("marketAutoStatus").textContent = !g ? "" : n ? "Lines: " + linesFrom(g) : "Market lines: NaN — no bookmaker shows a price for this match yet.";
+    $("mAutoTag").style.display = n ? "inline" : "none"; $("marketAutoStatus").textContent = !g ? "" : n ? "Lines: " + linesFrom(g) : "Market lines: NaN — Bangbet lists no line for this match yet.";
   }
   function fill() {
     var g = S.id && gameOf(S.id), cut = function (l) { return (l || []).slice(0, 5); }, fo = ((g && g.fo) || [[], []]).map(cut), ve = ((g && g.ve) || [[], []]).map(cut), me = cut(g && g.me), col = function (l, i) { return l.map(function (x) { return x[i]; }).join(","); };

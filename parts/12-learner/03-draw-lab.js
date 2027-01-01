@@ -8,7 +8,7 @@
   }
 
   /* the Edge Lab, with football's own numbers: prices instead of lines */
-  var TABS = [["clv", "CLV"], ["rec", "Records"], ["cal", "Calibration"], ["shadow", "Shadow"], ["lines", "Lines"], ["pause", "Auto-Pause"], ["dq", "Quality"], ["tools", "Tools"]];
+  var TABS = [["rec", "Records"], ["cal", "Calibration"], ["shadow", "Shadow"], ["lines", "Lines"], ["pause", "Auto-Pause"], ["dq", "Quality"], ["tools", "Tools"]];
   /* settled stats from stored picks: a malformed p/x/b never makes NaN and never crashes the tab.
      due is null when a settled pick has no real chance; money/CLV average only the real numbers. */
   function stats(l) {

@@ -11,16 +11,12 @@ const g={t:now+5*H,c:"England",l:"Premier League",li:"17",h:"Home",a:"Away",
  bb:{seen:now,s:[min-5],w:[[min-5,2450,3600,3000]],o:[[min-5,2100,1750]],mk:[[min-5,mk]],ol:[min-5,[[3,3600,1250],[4.5,9000,1020]]]},
  es:{seen:now,s:[min-12],w:[[min-12,2450,3300,2950]],t:[[min-12,2.5,1950,1870]]}};
 const snap=slate.snapshot("1",g,now,{fn:[5,5]});
-ok(Array.isArray(snap.alt)&&snap.alt.some(a=>a.pick==="Over 3"&&a.sporty===true),"snapshot populates g.alt from stored ladder",snap.alt);
-ok(snap.alt.every(a=>a.line!==4.5),"Bangbet-only line never introduced (fill only)",snap.alt);
-ok(snap.alt.find(a=>a.pick==="Over 3")?.by==="bb"&&snap.alt.find(a=>a.pick==="Over 3")?.price===3.6,"Bangbet fills SportyBet-listed line at newest price",snap.alt);
-const pred=F.predict(snap,null,open,now);
-ok(pred.markets.ou.options.some(o=>o.pick==="Over 3"&&o.push>0),"alt option reaches predict with push",pred.markets.ou.options.map(o=>o.pick));
-ok(snap.altSupply?.ah==="placeholder_not_stored"&&snap.altSupply?.tt==="placeholder_not_stored","AH/TT alt placeholder labelled (not stored, not invented)",snap.altSupply);
+ok(!snap.alt && !snap.altSupply, "alternate priced ladder deleted; fixed Bangbet lines only (LOCKED #48)", snap.alt);
+ok(snap.bangbet.boxes.includes("ou") && snap.sporty.boxes.includes("ou") && !("w" in snap.sb), "snapshot stamps only, no price values", snap.sb);
 const stale=slate.snapshot("1",{...g,sb:{...g.sb,ol:[min-200,[[3,3400,1300]]]},bb:null},now,{fn:[5,5]});
-ok(!stale.alt?.some(a=>a.line===3),"stale ladder excluded",stale.alt);
+ok(!stale.alt,"no alt ladder stands",stale.alt);
 // alt pick survives record whitelist
-const rec=slate.record(null,"1",g,now,{settings:null,trust:open,fn:[5,5]});
+const rec=slate.record(null,"1",g,now,{settings:null,trust:open,forms:()=>({fo:[Array(5).fill([1,1,3,1]),Array(5).fill([1,0,1,1])],ve:[[],[]],me:[]})});
 ok(rec.p&&rec.evidence?.hash&&!("price" in rec.evidence),"evidence receipt persisted on record, no price",rec.evidence);
 ok(rec.evidence?.catalogueAt>0&&rec.evidence?.settingsV!==undefined,"evidence carries catalogue time + settings version",rec.evidence);
 // 2 calibration fitted rows producer
@@ -51,7 +47,7 @@ const capped=await src.fetchFree("met-norway",{lat:1,lon:2,at:now},{fetchImpl:fa
 ok(capped.state==="budget","daily budget cap enforced",capped);
 // 4 evidence/closing persistence + scheduling
 const sm=Math.floor((now-2*H)/MIN)-30, shift=(b)=>({...b,s:[sm],w:b.w?.map(x=>[sm,...x.slice(1)]),o:b.o?.map(x=>[sm,...x.slice(1)]),t:b.t?.map(x=>[sm,...x.slice(1)]),mk:b.mk?.map(x=>[sm,x[1]]),ol:b.ol?[sm,b.ol[1]]:undefined}); const started={...g,t:now-2*H,sb:shift(g.sb),bb:shift(g.bb),es:shift(g.es)}; const rec2=slate.record(null,"1",started,now,{settings:{v:7},trust:open,fn:[5,5]});
-ok(rec2.last?.mk&&rec2.last.at>0&&rec2.last.k&&rec2.last.settingsV===7&&rec2.last.frozen===true,"closing frozen with time/book/settings version",rec2.last);
+ok(!rec2.last,"closing/CLV deleted, nothing frozen (LOCKED #48)",rec2.last);
 const eng=fs.readFileSync("tools/engine-job.mjs","utf8");
 ok(/supply/.test(eng)&&/K\.supply/.test(eng),"engine-job persists supply state on existing clock schedule");
 ok(supply.pruneEvidence([{t:now-800*864e5},{t:now}],now).length===1,"retention prune by RETENTION cap");
@@ -60,7 +56,7 @@ const fo=[[[Math.floor((now-3*24*H)/MIN),1,2,0],[Math.floor((now-10*24*H)/MIN),1
 const ctx=supply.contextOf({t:now+5*H,fo,fn:[5,5]});
 ok(ctx.restDays[0]===3&&ctx.restDays[1]===6,"rest days from last-5 form dates",ctx);
 ok(ctx.neutral==="unknown"&&ctx.weather.state==="unknown"&&ctx.injuries==="placeholder_not_checked","unknown context labelled, injuries placeholder (no manual work)",ctx);
-const base={t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],sb:{at:now-10*MIN,w:[2400,3700,3100],t:[2.5,2150,1700],mk},fair:{k:"es",at:now-12*MIN,w:[2450,3300,2950],t:[2.5,1950,1870]}};
+const base={t:now+5*H,li:"17",h:"Home",a:"Away",fn:[5,5],rt:[1.9,0.9],sporty:{at:now-5*MIN,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},bangbet:{at:now-5*MIN,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]}};
 const known=F.predict({...base,context:{restDays:[4,4],neutral:false,weather:{state:"ok"}}},null,open,now);
 const unknown=F.predict({...base,context:ctx},null,open,now);
 ok((unknown.markets.ou.chanceHi-unknown.markets.ou.chanceLo)>(known.markets.ou.chanceHi-known.markets.ou.chanceLo),"unknown context widens interval",[known.markets.ou.nEff,unknown.markets.ou.nEff]);

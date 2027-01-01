@@ -1,5 +1,5 @@
 /* Split part 2 of 3 of worker/books.js (maximum-split pilot; behaviour unchanged). */
-import { PREFIX, SPORT, MARKETS, FULL, FEW, SUPER, PER_RUN, BLOCKED, AHEAD_H, FAR_MIN } from "./books-sport.js";
+import { PREFIX, SPORT, MARKETS, FULL, FEW, PER_RUN, BLOCKED, AHEAD_H, FAR_MIN } from "./books-sport.js";
 import { BOOKS, HOUR, LIST_MS, MAX_AGE_MS, MIN, PAUSE0, PAUSE_MAX, ask, boxes, listOf, nextGames, readOf } from "./books-01.js";
 export async function round(env, deps, now, name, all) {
   const set = BOOKS[name], B = env.BRAIN_BUCKET, m = all[name] = all[name] && typeof all[name] === "object" ? all[name] : {}, day = new Date(now).toISOString().slice(0, 10);
@@ -20,9 +20,7 @@ export async function round(env, deps, now, name, all) {
         if (gone.length && B.delete) await B.delete(gone.map((id) => PREFIX + name + "/" + id + ".json")); }
     }
   }
-  /* Superbet is asked only for a game Bangbet does not list, shows little of, or has given no answer for in 90 minutes, and in the leagues of SUPER.always */
-  const bang = all.bangbet && all.bangbet.games || {}, wanted = name === "superbet" ? (id, g) => { const b = bang[id]; return g.at - now <= 6 * HOUR && (!b || (SUPER.always || []).includes(b.t) || Number(all.bangbet.pausedUntil) > now || Number(b.r) > 0 && !(Number(b.n) >= FULL && now - Number(b.k) <= MAX_AGE_MS)); } : null;
-  for (const id of nextGames(m.games, now, set.perRun, wanted)) {
+  for (const id of nextGames(m.games, now, set.perRun, null)) {
     if (m.reads >= set.dailyCap) return; m.reads++; const g = m.games[id]; g.r = now;
     const r = await readOf[name](deps, id, g); if (r.error === "other_game") { m.failed++; g.n = 0; continue; } /* the game was taken down: no refusal */
     if (r.error) { if (bad(r, "game")) return; continue; }
@@ -47,7 +45,7 @@ export async function booksMeta(env, now = Date.now()) {
   let all = {}; try { const o = await env.BRAIN_BUCKET.get(PREFIX + "meta.json"); all = o ? JSON.parse(await o.text()) || {} : {}; } catch (_e) { all = {}; }
   MEM = { B: env.BRAIN_BUCKET, at: now, all }; return all;
 }
-/* Design: a game that is opened gets the lines of this moment. A copy younger than maxAge is good enough; else Bangbet is asked, and Superbet too when Bangbet shows little of the game.
+/* Design: a game that is opened gets the Bangbet lines of this moment. A copy younger than maxAge is good enough; else Bangbet is asked.
    A bookmaker that refuses here is left alone by everybody for a quarter of an hour. When nobody answers, the copies of the last 90 minutes count. */
 export async function booksNow(env, deps, rawId, now = Date.now(), maxAge = MIN) {
   const id = (/^(?:sr:match:)?(\d{1,12})$/.exec(String(rawId || "")) || [])[1]; if (!id || !env || !env.BRAIN_BUCKET) return [];
@@ -55,7 +53,6 @@ export async function booksNow(env, deps, rawId, now = Date.now(), maxAge = MIN)
   let stop = {}; try { const o = await env.BRAIN_BUCKET.get(PREFIX + "stop.json"); stop = o ? JSON.parse(await o.text()) || {} : {}; } catch (_e) { stop = {}; }
   const one = (name) => {
     const g = all[name] && all[name].games && all[name].games[id], old = have(name); if (old && now - old.at < maxAge || now < Number(stop[name]) || now < Number(all[name] && all[name].pausedUntil) || g && g.at <= now) return null;
-    if (name === "superbet" && !g) return null; /* it is asked by a number of its own, which only its list knows */
     const k = name + id; if (!running.has(k)) running.set(k, (async () => {
       const r = await readOf[name](deps, id, g || {}); if (r.refused) { stop[name] = now + PAUSE0; await env.BRAIN_BUCKET.put(PREFIX + "stop.json", JSON.stringify(stop), JSON_TYPE); }
       const game = r.g && r.g.at > 0 ? r.g : g; return r.error || !game || !(game.at > now) ? null : store(env.BRAIN_BUCKET, name, id, game, r, now);
@@ -63,7 +60,7 @@ export async function booksNow(env, deps, rawId, now = Date.now(), maxAge = MIN)
     return running.get(k);
   };
   const put = (k) => { if (!k) return; const i = kept.findIndex((x) => x.book === k.book); if (i < 0) kept.push(k); else kept[i] = k; };
-  put(await one("bangbet")); const b = have("bangbet"), bg = all.bangbet && all.bangbet.games && all.bangbet.games[id]; if (BOOKS.superbet && !(b && boxes(b.p) >= FULL && !(bg && (SUPER.always || []).includes(bg.t)))) put(await one("superbet"));
+  put(await one("bangbet"));
   return kept;
 }
 export async function booksTick(env, deps, now) {
@@ -95,9 +92,3 @@ export function booksHealth(all, now) {
     const g = Object.values(m.games || {}).filter((x) => x && x.at > now), ago = (t) => (Number(t) > 0 ? Math.round((now - t) / MIN) + " min ago" : "never"), soon = g.filter((x) => x.at - now <= 3 * HOUR), age = soon.filter((x) => x.k).map((x) => (now - x.k) / MIN).sort((a, b) => a - b);
     return name + ": last answer " + ago(m.okAt) + ", " + (m.reads || 0) + " reads today, " + (m.failed || 0) + " failed, " + g.length + " games listed; of the " + soon.length + " that start within 3 h " + age.length + " were read" + (age.length ? ", middle age " + Math.round(age[age.length >> 1]) + " min, oldest " + Math.round(age[age.length - 1]) + " min" : "") + ", " + FULL + " or more boxes in " + soon.filter((x) => x.n >= FULL).length + (Number(m.pausedUntil) > now ? "; paused for " + Math.round((m.pausedUntil - now) / MIN) + " more min" : "") + (m.err ? "; last error " + m.err + " " + ago(m.errAt) : ""); });
 }
-/* Design (owner's order of 30 Dec 2026): a prediction that has no price of its own gets, for the shadow measurement only, the price of another bookmaker at exactly the same market, line and side,
-   with that bookmaker's name and the age of the price. It changes no line and no pick, and no page shows it. Nothing found is said with the reason, never filled in.
-   asks: { id: the game, at: when it was predicted, market, part (quarter, period, set), line: as the bookmaker writes it (a handicap from the home side), side: its place in MARKETS, home, away: names when known, put } */
-export const SAVED_MS = 30 * MIN, words = (t) => new Set(String(t || "").normalize("NFKD").toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").filter((w) => w.length > 2)), meet = (a, b) => { const x = words(a), y = words(b); return [...x].some((w) => y.has(w)); };
-/* the two teams stand the other way round at this bookmaker */
-export const crossed = (k, q) => !!(q.home && q.away) && meet(q.home, k.away) && meet(q.away, k.home) && !(meet(q.home, k.home) && meet(q.away, k.away));

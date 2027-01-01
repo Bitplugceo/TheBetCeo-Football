@@ -9,19 +9,19 @@ import * as G from "../tools/games-core.mjs";
 import * as P from "../tools/past-job.mjs";
 let pass=0,fail=0; const ok=(c,m)=>{if(c)pass++;else{fail++;console.log("FAIL:",m)}};
 const now=1798300000000, open={markets:Object.fromEntries(F.MARKETS.map(m=>[m,{state:"open"}])),leagues:{}};
-const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier League",li:"17",h:"Home FC",a:"Away FC",fn:[5,5],
+const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier League",li:"17",h:"Home FC",a:"Away FC",fn:[5,5],rt:[1.9,0.9],sporty:{at:now-5*6e4,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},bangbet:{at:now-5*6e4,boxes:["ou","btts","dc","ah-","ah+","tth","tta"]},
  sb:{at:now-10*6e4,w:[2400,3700,3100],t:[2.5,2100,1800],mk:{btts:{yes:1900,no:1900},dc:{"1X":1500,"X2":1600,"12":1400},ah:{"home-0.5":2400,"away+0.5":1600},tt:{"home-over-1.5":2200,"home-under-1.5":1700,"away-over-1.5":2600,"away-under-1.5":1500}}},
  fair:{k:"es",at:now-12*6e4,w:[2450,3300,2950],t:[2.5,1950,1870]}},o);
-/* Double Chance alone: 1X chance is home or draw, edge is chance x price - 1 */
+/* Double Chance alone: 1X chance is home or draw, edge is chance points above 50 (LOCKED #48) */
 { const p=F.predict(game(),F.SETTINGS,open,now), d=p.markets.dc, opt=d.options.find(o=>o.pick==="1X");
   ok(d.options.map(o=>o.pick).sort().join()==="12,1X,X2","dc options "+d.options.map(o=>o.pick));
-  ok(Math.abs(opt.chance-(p.w[0]+p.w[1]))<1e-9&&Math.abs(opt.edge-(opt.chance*1.5-1))<1e-9,"1X chance/edge "+JSON.stringify(opt)); }
+  ok(Math.abs(opt.chance-(p.w[0]+p.w[1]))<1e-9&&Math.abs(opt.edgePct-(opt.chance-0.5)*100)<1e-9&&!("price" in opt),"1X chance/%edge, no price "+JSON.stringify(opt)); }
 /* NaN/corrupt settings never PLAY */
 { const p=F.predict(game(),{rho:NaN,table:NaN,mix:NaN,draw:NaN},open,now);
   ok(p.list.every(m=>isFinite(m.chance)&&m.chance>0&&m.chance<1),"NaN settings sanitised "+JSON.stringify(p.list.map(m=>m.chance))); }
-/* too-good price does not block valid opposite */
+/* wild odds values change nothing (LOCKED #48) */
 { const g=game(); g.sb.t=[2.5,9000,2100]; const p=F.predict(g,F.SETTINGS,open,now);
-  ok(p.markets.ou.pick==="Under 2.5"&&p.markets.ou.rule,"too_good opposite still judged: "+JSON.stringify(p.markets.ou)); }
+  ok(p.markets.ou.pick==="Over 2.5"&&p.markets.ou.rule,"odds ignored, projection judged: "+JSON.stringify(p.markets.ou)); }
 /* fn validation + odd leagues */
 { for(const fn of [[Infinity,5],["99",5],[3,5],[5]]) { const p=F.predict(game({fn}),F.SETTINGS,open,now);
     ok(p.list.every(m=>!m.play&&m.why[0]==="few_form"),"fn "+JSON.stringify(fn)+" NO PLAY"); }
@@ -43,11 +43,8 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
   const g={t:t0+5*36e5,h:"H",a:"A",l:"L",c:"C",li:"1",sb:book};
   const snap=S.snapshot("1",g,t0+31*6e4,{fn:[5,5]});
   ok(!snap.sb.mk,"stale/gone mk expires "+JSON.stringify(snap.sb)); }
-/* closing carries five-market fair chances; beat works */
-{ const g={t:now,h:"H",a:"A",l:"L",c:"C",li:"1",es:{s:[Math.floor((now-30*6e4)/6e4)],w:[[Math.floor((now-30*6e4)/6e4),2450,3300,2950,0,0,0]],t:[[Math.floor((now-30*6e4)/6e4),2.5,1950,1870]]}};
-  const last=S.closing(g,{settings:F.SETTINGS});
-  ok(last&&last.mk&&last.mk.ou["Over 2.5"]>0&&last.mk.dc["1X"]>0&&!last.c&&!last.d,"closing five markets "+JSON.stringify(last));
-  const row={last,ou:{pick:"Over 2.5",x:2.1}}; ok(S.beat(row,"ou")!==null,"beat computable "+S.beat(row,"ou")); }
+/* closing/CLV deleted (LOCKED #48) */
+{ ok(!S.closing&&!S.beat,"no closing or beat-the-close helpers"); }
 /* record revalidates <5 and deletes old draw/CS even when ended */
 { const g={t:now+5*36e5,h:"H",a:"A",l:"L",c:"C",li:"1",sb:{s:[Math.floor((now-10*6e4)/6e4)],w:[[Math.floor((now-10*6e4)/6e4),2400,3700,3100,0,0,0]],o:[[Math.floor((now-10*6e4)/6e4),2100,1800,0]]},es:{s:[Math.floor((now-12*6e4)/6e4)],w:[[Math.floor((now-12*6e4)/6e4),2450,3300,2950,0,0,0]],t:[[Math.floor((now-12*6e4)/6e4),2.5,1950,1870]]}};
   const row={t:g.t,h:"H",a:"A",ou:{pick:"Over 2.5",play:1,x:2.1,p:.5},d:{pick:"Draw"},s:{pick:"1-1"}};
@@ -84,8 +81,8 @@ ok(F.odd({h:"Sevilla Atletico",a:"X",l:"Segunda"})===true,"Sevilla Atletico rese
 ok(F.cleanSettings({rho:null,table:null,form:true}).rho===-0.06 && F.cleanSettings({form:true}).form===0, "null/bool setting falls back"); // eq(F.cleanSettings({rho:null,table:null,form:true}).rho,-0.06,"null setting falls back");
 ok(F.settle("ou","Banana",[0,0])===null,"garbage pick settles null"); // eq(F.settle("ou","Banana",[0,0]),null,"garbage pick settles null");
 ok(F.settle("ou","Banana",[0,0])===null,"garbage pick settles null"); // eq(F.settle("ou","Over 2.5",[1.5,1.5]),null,"fractional score null");
-{ const g=game(); delete g.sb.at; const p=F.predict(g,F.SETTINGS,open,now); ok(p.list.every(m=>!m.play),"missing sb.at never plays"); }
-{ const g=game(); g.sb.t=[3.5,2150,1700]; const p=F.predict(g,F.SETTINGS,open,now); ok(!p.markets.ou.play && p.markets.ou.price===null,"OU 3.5 line not priced as 2.5"); }
+{ const g=game(); delete g.sporty; delete g.sb; const p=F.predict(g,F.SETTINGS,open,now); ok(p.list.every(m=>!m.play&&m.why[0]==="sporty_absent"),"missing SportyBet catalogue never plays"); }
+{ const g=game(); g.bangbet={at:now,boxes:["dc"]}; const p=F.predict(g,F.SETTINGS,open,now); ok(!p.markets.ou.play && p.markets.ou.why[0]==="no_bangbet_line" && !("price" in p.markets.ou),"no Bangbet OU line: NO PLAY that market"); }
 { const base=game(); base.fo=[Array(5).fill([0,1,1,1]),Array(5).fill([0,1,1,1])]; base.ve=[[],[]]; base.me=[];
   const leaky=JSON.parse(JSON.stringify(base)); leaky.fo[1]=Array(5).fill([0,1,1,3]);
   const s=Object.assign({},F.SETTINGS,{form:0.2});

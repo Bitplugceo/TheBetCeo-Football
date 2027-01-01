@@ -49,14 +49,7 @@ if (edgeBucket) {
   ok(edgeBucket(0.01) === "under 2%" && edgeBucket(0.02) === "2% to 4%" && edgeBucket(0.05) === "4% to 6%" && edgeBucket(0.09) === "6% or more", "buckets follow the grade thresholds");
   ok(edgeBucket(null) === null && edgeBucket(NaN) === null, "no edge, no bucket");
 }
-const clvStats = load("clvStats");
-ok(!!clvStats, "clvStats helper exists");
-if (clvStats) {
-  const c = clvStats([pick({ b: 0.1 }), pick({ b: -0.05 }), pick({ b: null }), pick({})]);
-  ok(c.n === 2 && c.good === 1, "only picks measured against the last price count");
-  near(c.mean, 0.025, "mean CLV"); near(c.goodRate, 0.5, "share beating the last price");
-  ok(clvStats([]).mean === null, "no CLV data: null, not zero");
-}
+ok(!load("clvStats"), "CLV helper deleted (LOCKED #48)");
 
 /* 3 win-rate drift: newest settled half vs the half before, withheld when thin */
 const driftStats = load("driftStats");

@@ -229,7 +229,7 @@ Behaviour test: `tests/shown-picks.test.mjs`
 **#38 One more bookmaker is read for prices (owner, 30 Dec 2026)**  
 Before: A price could only come from SportyBet or Cloudbet. A line that Cloudbet had closed, or a game whose copy of SportyBet was old, had no price anywhere else.  
 Now: Owner's order of 30 December 2026, after the same was approved for basketball: "Yes. And that's how we will do it for the rest of the engines too". Bangbet is read by the timer after all its other work: soonest games first, a few in each run, with a daily cap and long pauses after a refusal. The prices are kept with the bookmaker's name and their age and are never handed out after 90 minutes. Since the same day they are the lines of the engine beside SportyBet's (#36). Superbet sends 3.5 megabytes for one football game, more than the server may read, so it is not asked here. When a shown pick has no price of SportyBet, or only an old one, the kept price at exactly the same market, line and side is noted beside it (shadowPrice), or the reason why there is none.  
-Where: `worker/books.js`  
+Where: `worker/books-01.js`  
 Behaviour test: `tests/books.test.mjs`
 
 **#39 The slip of Auto Parlay is mixed over leagues and markets, and holds only what is worth its price (owner, 30 and 31 Dec 2026)**  
@@ -285,3 +285,9 @@ Before: Price was shown, freshness was 240 minutes, Bangbet-only games were list
 Now: Owner approved all recommendations 31 Dec 2026: price never shown; shadow bookable labelled max one probation leg; ratings history kept with last-5 form and min-4; Bangbet-only hidden and Bangbet only for SportyBet-listed ids, absence immediate; football is SportyBet+Bangbet (Superbet not read); unknown league NO PLAY; 90-minute per-box freshness and EV at SportyBet price; alternate/quarter lines push-counted; intervals with grade on lower end; kill switches; graduation gate kept; free sources only, no manual injuries; one SportyBet budget; evidence receipts and retention caps.  
 Where: `shared/fb-formula.js`  
 Behaviour test: `tests/batch1-correctness.test.mjs`
+
+**#48 Odds and Superbet deleted, percentage edges, SportyBet market check, Bangbet code (owner, 1 Jan 2027)**  
+Before: Chances came from a fair price, one EV door (chance x price 1.02-1.25) decided every market in every league, graduation/shadow-price/closing measured prices, Superbet code stood in the worker, and booking made a SportyBet code with a Bangbet backup.  
+Now: Owner 1 Jan 2027 supersedes the price/Superbet/EV/graduation parts of earlier notes: odds/price deleted from every decision (value door, EV, price receipt, CLV/closing, display, settings); odds only identify a line transiently and fill the Bangbet booking payload. Superbet deleted entirely. Bangbet lines only; booking is a Bangbet code, max 50, which Diana converts to SportyBet. Chances from own ratings and last-five form only (min-4, winner never). Before predicting, the cached SportyBet catalogue is checked at market level with minimal calls: market not listed, or stale/absent catalogue, is NO PLAY for that market only, not the game; no Bangbet line likewise. Percentage edge thresholds, audited (before: no league/market threshold existed): OU 8% of the 2.5 line, team total 10% of 1.5, handicap 8% of projected total goals, BTTS 5 and Double Chance 15 percentage points of chance above 50; goal/chance units shown beside the %. Football only; each engine stands alone.  
+Where: `shared/fb-formula.js`  
+Behaviour test: `tests/diana-odds-delete.test.mjs`
