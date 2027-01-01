@@ -5,7 +5,7 @@
    CF_TOKEN=... CF_ACC=... R2_BUCKET=... node tools/lines-job.mjs --write    -> stores the day files and deletes the folded pieces */
 import { fileURLToPath } from "url"; import path from "path";
 import { PREFIX, SPORTRADAR } from "../worker/lines-sport.js"; import { STATE, PLAN } from "../worker/sporty.js"; import { STATE as ESPN } from "../worker/espn.js"; import { openStore } from "./r2-store.mjs"; import { BOOKS_PREFIX, booksHealth } from "../worker/books.js";
-import { soonTell } from "../worker/aim.js"; import { packSporty, packBangbet, packEspn, packScores, readable, newStore, loadDay, foldPiece, joinEspn, open, coverage, pieceCount, countPiece, pagePlan, dayOf } from "./lines-core.mjs";
+import { soonTell } from "../worker/aim.js"; import { packSporty, packBangbet, packEspn, packScores, readable, newStore, loadDay, foldPiece, joinEspn, coverage, pieceCount, countPiece, pagePlan, dayOf } from "./lines-core.mjs";
 const HOUR = 3600e3, MIN = 60e3, DAY = 864e5, RAW = PREFIX + "raw/", DAYS = PREFIX + "days/", SR = process.env.SR_BASE || "https://stats.fn.sportradar.com/sportradar/en/Etc:UTC/gismo/";
 /* which days' games are asked: today's and its neighbours every hour, the week every six hours, two weeks once a day, and a day that has no file yet at once.
  */
@@ -28,10 +28,11 @@ export function gaps(old, times) {
 async function readScores(day) {
   for (let i = 0; i < 3; i++) try { if (i) await new Promise((f) => setTimeout(f, 2000 * i)); const r = await fetch(SR + "sport_matches/" + SPORTRADAR + "/" + day + "/1", { signal: AbortSignal.timeout(30000) }), p = r.ok ? packScores(await r.json(), day, Date.now()) : null; if (p) return p; } catch (_e) { /* asked again */ } return null;
 }
-/* the coming games in counts, for the status page. bb: Bangbet has been read. priced and es: Bangbet and ESPN show an open home, draw, away price. both: SportyBet does too, beside one of the two */
+/* the coming games in counts, for the status page: listed on SportyBet / Bangbet only.
+   No priced count stands here (LOCKED #50) */
 export function coming(st, now) {
-  const o = { games: 0, all: 0, sb: 0, bb: 0, both: 0, priced: 0, es: 0 }, on = (b) => !!b && open((b.w || []).slice(-1)[0]);
-  for (const games of st.days.values()) for (const g of Object.values(games)) { if (!(g.t > now) || g.void) continue; o.all++; if (!(g.sb || g.bb || g.es)) continue; const c = on(g.bb), e = on(g.es); o.games++; if (g.sb) o.sb++; if (g.bb) o.bb++; if (c) o.priced++; if (e) o.es++; if (on(g.sb) && (c || e)) o.both++; } return o;
+  const o = { all: 0, sb: 0, bb: 0 };
+  for (const games of st.days.values()) for (const g of Object.values(games)) { if (!(g.t > now) || g.void) continue; o.all++; if (g.sb) o.sb++; if (g.bb) o.bb++; } return o;
 }
 const top = (o, n) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, n).map(([k, v]) => k + " " + v).join(", ") || "none";
 export async function main(store = openStore(), WRITE = process.argv.includes("--write"), now = Date.now()) {
@@ -52,14 +53,14 @@ export async function main(store = openStore(), WRITE = process.argv.includes("-
   for (const [k, L] of Object.entries(pages)) console.log("SportyBet page " + k + ": " + top(L, 20));
   for (const [src, name] of [["sb", "SportyBet"], ["bb", "Bangbet"], ["es", "ESPN"], ["sr", "Games and results"]]) { const c = seen[src]; console.log(name + ": " + c.pieces + " pieces, " + c.ids.size + " games, " + c.looks + " looks" + (src === "sr" ? "" : "; with 1X2 " + (c.mk.w || 0) + ", over/under 2.5 " + (c.mk.o || 0) + ", five markets " + ((c.mk.btts || 0) + (c.mk.dc || 0) + (c.mk.ah || 0) + (c.mk.tt || 0)) + "; not understood: " + top(c.odd, 8)) + (Object.keys(c.note).length ? "; left out: " + top(c.note, 8) : "")); }
   const file = (await store.json(PREFIX + "coverage.json")) || {}, cov = {}, gap = gaps(file.gaps, times), changed = [...st.changed].sort(); for (const [day, games] of st.days) if (day < dayOf(now) && Object.keys(games).length) cov[day] = coverage(games, now);
-  for (const day of Object.keys(cov).sort()) { const c = cov[day], x = gap.days[day] || {}; if (c.games) console.log(day + ": " + c.games + " games, SportyBet and a fair price " + c.both + ", result " + c.score + "% (" + c.extra + " after extra time) | SportyBet " + c.sb.games + ", last price " + c.sb.lastMin + " min before the start" + (c.bb ? " | Bangbet " + c.bb.games + ", last price " + c.bb.lastMin + " min, within 45 min " + c.bb.last + "%" : "") + " | ESPN " + c.es.games + ", last price " + c.es.lastMin + " min | longest silence: SportyBet " + (x.sb || "?") + " min, ESPN " + (x.es || "?") + " min, Bangbet " + (x.bb || "?") + " min"); }
+  for (const day of Object.keys(cov).sort()) { const c = cov[day], x = gap.days[day] || {}; if (c.games) console.log(day + ": " + c.games + " games, result " + c.score + "% (" + c.extra + " after extra time) | SportyBet " + c.sb.games + ", last read " + c.sb.lastMin + " min before the start" + (c.bb ? " | Bangbet " + c.bb.games + ", last read " + c.bb.lastMin + " min, within 45 min " + c.bb.last + "%" : "") + " | ESPN " + c.es.games + ", last read " + c.es.lastMin + " min | longest silence: SportyBet " + (x.sb || "?") + " min, ESPN " + (x.es || "?") + " min, Bangbet " + (x.bb || "?") + " min"); }
   if (WRITE) {
     for (let i = 0; i < changed.length; i += 6) await Promise.all(changed.slice(i, i + 6).map((day) => store.save(DAYS + day + ".json.gz", { v: 1, day, at: now, games: st.days.get(day) })));
     const all = Object.assign({}, file.days, cov), days = {}; Object.keys(all).sort().slice(-400).forEach((d) => { days[d] = all[d]; }); await store.save(PREFIX + "coverage.json", { v: 1, at: now, days, gaps: gap });
     if (packs.length) { const old = (await store.json(PLAN)) || {}; await store.save(PLAN, { v: 1, at: now, soon: Object.assign({}, old.soon, pagePlan(packs, now)) }); }
     for (let i = 0; i < done.length; i += 8) await Promise.all(done.slice(i, i + 8).map((k) => store.remove(k)));
   }
-  const next = coming(st, now); console.log("Coming games: " + next.all + " in two weeks, with a price of any bookmaker " + next.games + ", SportyBet " + next.sb + ", ESPN with a price " + next.es + ", Bangbet " + next.bb + " (with an open price " + next.priced + "), SportyBet and a fair price " + next.both + ".");
+  const next = coming(st, now); console.log("Coming games: " + next.all + " in two weeks, listed on SportyBet " + next.sb + ", listed on Bangbet " + next.bb + ".");
   console.log((WRITE ? "Stored " : "Would store ") + changed.length + " day files" + (WRITE ? ", deleted " + done.length + " folded pieces." : ".")); const bad = troubles(books, sb, seen, now, es); if (kept) bad.push(kept + " pieces could not be read and are kept (not understood: " + top(Object.assign({}, seen.sb.odd, seen.es.odd), 4) + ")");
   if (WRITE) await store.save(PREFIX + "now.json", { v: 1, at: now, next, wrong: bad.map((w) => w.wait || w) }); return bad;
 }

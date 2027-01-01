@@ -50,7 +50,7 @@ const now = Date.UTC(2027, 0, 2, 12), before = Date.UTC(2026, 11, 31, 12);
     ou: { pick: "Over 2.5", p: 0.6, x: 1.8, b: 0.02, e: 0.08, g: "C", play: 1, won: true, void: false, at: before } }, now);
   ok(r.ou.regrade === "pass" && r.ou.regradeGoals === "ratings_goals" && r.ou.won === true && !("x" in r.ou) && !("fw" in r), "record row corrected", r);
   const n = numbers([r.ou]);
-  ok(n.n === 1 && n.won === 1 && n.money === null && n.beat === null, "learner numbers price-free, not NaN", n); }
+  ok(n.n === 1 && n.won === 1 && !("money" in n) && !("beat" in n), "learner numbers carry no money/beat (LOCKED #50)", n); }
 /* server tracked pick: new shape accepted without price, old shape corrected, hand stands */
 { const t = now + 864e5, base = { id: "9", t, m: "btts", pick: "Yes", p: 0.7, h: "A", a: "B", at: now - 3600e3 };
   const fresh = cleanPick(Object.assign({}, base, { e: 20, u: 0.2, g: "A", play: true, f: "fb-3.0" }), now);

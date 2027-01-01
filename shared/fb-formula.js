@@ -247,7 +247,7 @@
     });
     if (g.few) warn.push("Little is known about these teams: this projection is little more than the average of the league.");
     else if (!x.solid) warn.push("No team ratings for these teams: this projection comes from their last five games, which is weaker.");
-    return { ok: true, v: VERSION, receipt: { hash: codeId([VERSION, String(cat.at), cat.boxes.join(","), bb.boxes.join(","), String(g.li || ""), (g.fn || []).join(",")]), catalogueBoxes: cat.boxes, catalogueAt: cat.at, bangbetBoxes: bb.boxes, league: g.li || null, form: g.fn || null },
+    return { ok: true, v: VERSION, /* LOCKED #50: no receipt is made */
       src: x.src, from: SOURCE[x.src], w: [pr.hw, pr.dr, pr.aw], goals: zg, rt: x.rt, markets: markets, list: MARKETS.map(function (k) { return markets[k]; }), warn: warn };
   }
   function altWinPush(gr, market, pick, line) { if (!isFinite(line)) return null; var win=0,push=0;
@@ -269,9 +269,9 @@
      no projection (ou/tt/ah tracked rows), the edge cannot be worked out honestly from the
      chance alone: the row is marked unproven, its old EV edge is deleted, and its grade/play
      stand until a projection is known. SportyBet/Bangbet listing is only judged when the
-     saved row (or its receipt) proves which boxes were listed; unknown is said, not guessed. */
+     saved row proves which boxes were listed; unknown is said, not guessed. */
   var RULE_AT = Date.UTC(2027, 0, 1, 18, 23);
-  var PRICE_FIELDS = ["x", "price", "odds", "paid", "shadowPrice", "ev", "evMargin", "priceReceipt", "closingPrice", "clv", "b", "by", "fw", "ft"];
+  var PRICE_FIELDS = ["x", "price", "odds", "paid", "shadowPrice", "ev", "evMargin", "priceReceipt", "closingPrice", "clv", "b", "by", "fw", "ft", "evidence", "receipt"]; /* strip list only: old saved fields are deleted, never written (LOCKED #50) */
   function regradeSaved(row, opts) {
     opts = opts || {}; if (!row || typeof row !== "object") return row;
     var out = Object.assign({}, row), m = opts.market || out.m || out.market;

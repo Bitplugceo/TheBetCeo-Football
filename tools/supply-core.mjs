@@ -2,9 +2,8 @@
    formula already knew how to read but nothing supplied: alternate ladder -> g.alt,
    calibration fitted rows -> settings.calib, context inputs (rest/congestion from the
    last-5 form already stored; neutral/weather/injuries labelled unknown/placeholder
-   when not supplied, never guessed), evidence retention. SportyBet-listed only:
-   Bangbet fills a price inside the SportyBet list, never introduces a line. Price is
-   carried for the rule only, never shown (receipts carry no price). */
+   when not supplied, never guessed). SportyBet-listed only: Bangbet lines only
+   inside the SportyBet list, never introduces a line. No receipt is kept (LOCKED #50). */
 import F from "../shared/fb-formula.js";
 const MIN = 6e4, DAY = 864e5;
 /* stored ladder: book.ol = [minute, [[line, over x1000, under x1000], ...]] (lines-core).
@@ -57,7 +56,6 @@ export function calibrationSettings(rows) {
   }
   return { calib, report, state: Object.keys(calib).length ? "fitted_some" : "identity_thin", note: "rows are settled price-rule legs only (selection-biased, labelled); holdout-gated" };
 }
-export const pruneEvidence = (rows, now) => (rows || []).filter((r) => r && isFinite(r.t) && now - r.t <= F.RETENTION.predictions * DAY);
 export const supplyState = (games, settings, freeState, now) => ({ v: 1, at: now, schedule: "engine-job on the existing clock (hourly + every-ten); calibration in past-job learner (daily)",
   alt: { games: games.filter((g) => g.alt && g.alt.length).length, lines: games.reduce((s, g) => s + (g.alt ? g.alt.length : 0), 0), ah: "placeholder_not_stored", tt: "placeholder_not_stored" },
   calibration: settings && settings.calib && Object.keys(settings.calib).length ? { state: "fitted_some", markets: Object.keys(settings.calib) } : { state: "identity_thin" },

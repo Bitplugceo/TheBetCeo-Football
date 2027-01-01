@@ -55,7 +55,7 @@ const game=(o={})=>Object.assign({id:"1",t:now+5*36e5,c:"England",l:"Premier Lea
   ok(!out.ou&&!out.d&&!out.s,"record drops <4 pick and draw/CS "+JSON.stringify(Object.keys(out))); }
 /* trust: void is not a loss and does not count */
 { const n=T.numbers([{x:2,p:.6,won:false,void:true,b:.1},{x:2,p:.6,won:true,b:.1}]);
-  ok(n.n===1&&n.money===1,"void excluded "+JSON.stringify(n)); }
+  ok(n.n===1&&!("money" in n),"void excluded, no money measure (LOCKED #50) "+JSON.stringify(n)); }
 /* inputs: ICC excluded; merge newest; formByName venue */
 { const ev=(id,li)=>({id:String(id),uid:`s:600~l:${li}~e:${id}`,date:"2026-12-20T15:00Z",competitions:[{status:{type:{name:"STATUS_FULL_TIME",completed:true,state:"post"}},competitors:[{homeAway:"home",score:"2",team:{id:"10",displayName:"Alpha"}},{homeAway:"away",score:"1",team:{id:"20",displayName:"Beta"}}]}]});
   const p=G.packGames({events:[ev(1,8307),ev(2,700)]});

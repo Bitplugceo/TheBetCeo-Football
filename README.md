@@ -23,7 +23,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 | 20 | **Files that all six engines share** | [`shared`](shared) | 15 |
 | 21 | **Server: its other files** | [`worker`](worker) | 24 |
 | 22 | **App: service worker and small pages** | front folder | 1 |
-| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 32 |
+| 23 | **Jobs and tools that run on GitHub** | [`tools`](tools) | 33 |
 | 24 | **Timers on GitHub** | [`.github/workflows`](.github/workflows) | 7 |
 
 ### Every file
@@ -252,7 +252,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 </details>
 
 <details>
-<summary><b>23. Jobs and tools that run on GitHub</b> (32)</summary>
+<summary><b>23. Jobs and tools that run on GitHub</b> (33)</summary>
 
 - [tools/audit.mjs](tools/audit.mjs)
 - [tools/backtest-core.mjs](tools/backtest-core.mjs)
@@ -286,6 +286,7 @@ Every subject stands alone in its own folder. Tap a folder to open it, or tap a 
 - [tools/supply-core.mjs](tools/supply-core.mjs)
 - [tools/team-names.mjs](tools/team-names.mjs)
 - [tools/trust-core.mjs](tools/trust-core.mjs)
+- [tools/value-core.mjs](tools/value-core.mjs)
 
 </details>
 

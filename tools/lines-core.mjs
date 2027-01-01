@@ -165,12 +165,12 @@ function joinBook(st, K) {
 }
 
 /* did this book ever show an open home, draw, away price? */
-export const open = (w) => !!(w && w[1] && w[2] && w[3]), priced = (b) => !!b && (b.w || []).some(open);
-/* how much of a finished day is really covered. both: SportyBet's price and a fair one, ESPN's or Bangbet's */
+export const open = (w) => !!(w && w[1] && w[2] && w[3]);
+/* how much of a finished day is really covered: games, result score, last reads. No priced count (LOCKED #50) */
 export function coverage(games, now) {
   const over = Object.values(games).filter((g) => g.t < now - 4 * HOUR), all = over.filter((g) => g.sb || g.bb || g.es), pct = (n, of) => (of ? Math.round(1000 * n / of) / 10 : null), mid = (l) => (l.length ? Math.round(l.sort((x, y) => x - y)[l.length >> 1]) : null);
   const book = (k) => { const b = all.filter((g) => g[k]); return { games: b.length, first: pct(b.filter((g) => g[k].first && g.t - g[k].first >= OPEN_BEFORE_MS).length, b.length), last: pct(b.filter((g) => g[k].last && g.t >= g[k].last && g.t - g[k].last <= CLOSE_WITHIN_MS).length, b.length), lastMin: mid(b.filter((g) => g[k].last).map((g) => (g.t - g[k].last) / MIN)) }; };
-  return { games: all.length, of: over.length, both: all.filter((g) => priced(g.sb) && (priced(g.es) || priced(g.bb))).length, sb: book("sb"), bb: book("bb"), es: book("es"), score: pct(over.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, over.length) /* of every finished game, with prices or not */, extra: all.filter((g) => g.r && g.r.extra).length };
+  return { games: all.length, of: over.length, sb: book("sb"), bb: book("bb"), es: book("es"), score: pct(over.filter((g) => g.r || g.void || (g.st && g.st[0] === 60)).length, over.length) /* of every finished game */, extra: all.filter((g) => g.r && g.r.extra).length };
 }
 export function pieceCount() { const c = () => ({ pieces: 0, looks: 0, ids: new Set(), mk: {}, odd: {}, note: {} }); return { sb: c(), bb: c(), es: c(), sr: c() }; }
 export function countPiece(all, p) { const c = all[p.src]; if (!c) return; c.pieces++; for (const g of p.g) { c.looks++; c.ids.add(g.i); if (g.m) { for (const k of ["w", "o", "t"]) if (g.m[k]) c.mk[k] = (c.mk[k] || 0) + 1; for (const k of Object.keys(g.m.mk || {})) c.mk[k] = (c.mk[k] || 0) + 1; } } for (const [k, n] of Object.entries(p.odd || {})) c.odd[k] = (c.odd[k] || 0) + n; for (const [k, n] of Object.entries(p.note || {})) c.note[k] = Math.max(c.note[k] || 0, n); }

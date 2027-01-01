@@ -22,9 +22,9 @@ async function health(env) {
 }
 /* what the status page (index.html) shows: counts and times, never a price */
 async function status(env) {
-  const h = await health(env); if (!h.store) return h; const list = env.FB_BUCKET.list ? await env.FB_BUCKET.list({ prefix: PREFIX + "report/" }).catch(() => null) : null, last = ((list && list.objects) || []).map((o) => o.key).sort().pop();
-  const [now, cov, rep] = await Promise.all([file(env, PREFIX + "now.json"), file(env, PREFIX + "coverage.json"), last ? file(env, last) : null]), days = (cov && cov.days) || {}, gaps = (cov && cov.gaps && cov.gaps.days) || {}, keys = Object.keys(days).sort();
-  return Object.assign(h, { at: Date.now(), job: now, since: keys[0] || null, recorded: keys.length, games: keys.reduce((n, d) => n + (days[d].games || 0), 0), days: keys.slice(-10).reverse().map((d) => ({ day: d, games: days[d].games, both: days[d].both, score: days[d].score, silence: gaps[d] || null })), report: rep });
+  const h = await health(env); if (!h.store) return h; /* no weekly price report is read or shown (LOCKED #50) */
+  const [now, cov] = await Promise.all([file(env, PREFIX + "now.json"), file(env, PREFIX + "coverage.json")]), days = (cov && cov.days) || {}, gaps = (cov && cov.gaps && cov.gaps.days) || {}, keys = Object.keys(days).sort();
+  return Object.assign(h, { at: Date.now(), job: now, since: keys[0] || null, recorded: keys.length, games: keys.reduce((n, d) => n + (days[d].games || 0), 0), days: keys.slice(-10).reverse().map((d) => ({ day: d, games: days[d].games, score: days[d].score, silence: gaps[d] || null })) });
 }
 /* Design (owner's order of 30 December 2026: the latest line counts): a game that is opened, played or booked is asked for at Bangbet at that moment. A read younger than a minute is good enough;
    when nobody answers, the kept one of the last 90 minutes counts, with its own time */

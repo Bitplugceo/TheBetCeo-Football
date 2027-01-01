@@ -4,7 +4,7 @@ Written by `node tools/audit.mjs --write`. Do not change it by hand.
 
 The audit goes from number 1 to the last number. A file is finished after two clean audits in a row. When the file is changed, it opens again by itself.
 
-172 files, 0 finished.
+173 files, 0 finished.
 
 - **Works with**: the numbers of the files it shares names with, the closest first. Look at them when a fault leaves the file.
 - 🔒: it holds a LOCKED INPUT part, which is changed only when the owner asks for it.
@@ -25,7 +25,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 6 | `parts/03-leagues-and-teams/01-league-picker-02.js` | 101 | measure, jump, startLabelPolling, open, close, letterAtY, d, b and 7 more | 7, 13, 27, 44, 99 | open |
+| 6 | `parts/03-leagues-and-teams/01-league-picker-02.js` | 101 | measure, jump, startLabelPolling, open, close, letterAtY, d, b and 7 more | 7, 13, 27, 28, 44, 99 | open |
 | 7 | `parts/03-leagues-and-teams/01-league-picker-03.js` | 89 | go, L, i, t, bbLeaguePicker | 6, 11, 100 | open |
 | 8 | `parts/03-leagues-and-teams/01-league-picker.js` | 84 | init, opts, letterOf, label, render, sel, existingBtn, existingValue and 13 more | 99, 108 | open |
 
@@ -59,11 +59,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 18 | `parts/10-tracked-picks/01-own-picks.js` | 43 | cleanStored, save, sync, put, gone, look, ownPicks, picks and 1 more | 11, 17, 23, 59, 95, 99, 108 | open |
 | 19 | `parts/10-tracked-picks/01-page-card.html` | 2 | #sheet, #sheetCard | 140 | open |
-| 20 | `parts/10-tracked-picks/01-page-tracker.html` | 48 | #trackerModal, #trackerHeadTitle, #trackerStatusLabel, #trackerAutoParlayBtn, #trackerMilitaryRaidBtn, #trackerConfigBtn, #trackerCopyDataBtn, #engineHealthBatteryWrap and 26 more | 140 | open |
+| 20 | `parts/10-tracked-picks/01-page-tracker.html` | 47 | #trackerModal, #trackerHeadTitle, #trackerStatusLabel, #trackerAutoParlayBtn, #trackerMilitaryRaidBtn, #trackerConfigBtn, #trackerCopyDataBtn, #trackerCloseBtn and 23 more | 140 | open |
 | 21 | `parts/10-tracked-picks/02-draw-picks.js` | 23 | statusCell, trackerEmptyText, drawPicks | 3, 11, 17, 22, 24, 108 | open |
 | 22 | `parts/10-tracked-picks/03-settle-by-hand.js` | 11 | hand, settleTap, ask, asked, custom, customEnd, customOk | 3, 4, 21, 108 | open |
 | 23 | `parts/10-tracked-picks/04-backup-and-notes.js` | 21 | saveBanner, shareBackup, toast, sheet, unsheet | 3, 4, 11, 18, 41, 47 | open |
-| 24 | `parts/10-tracked-picks/05-live-clock.js` | 74 | liveRow, espnRow, halves, liveClock, liveOf, liveBlock, liveWanted, livePull and 2 more | 3, 11, 21, 27, 95, 99, 108 | open |
+| 24 | `parts/10-tracked-picks/05-live-clock.js` | 74 | liveRow, espnRow, halves, liveClock, liveOf, liveBlock, liveWanted, livePull and 2 more | 3, 11, 21, 95, 99, 108 | open |
 
 ## 12. Learner
 
@@ -71,8 +71,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 25 | `parts/12-learner/01-learning-page-help.js` | 99 | textOf, style, build, show, close, decorate, queue, install and 1 more | 99, 100, 108, 140 | open |
 | 26 | `parts/12-learner/01-page-edge-lab.html` | 2 | #edgeLab, #elClose, #elTabs, #elBody |  | open |
-| 27 | `parts/12-learner/02-learn-parts.js` | 32 | marketRows, learnParts, drawLearn | 3, 6, 11, 17, 24, 28, 49, 95, 97, 99 | open |
-| 28 | `parts/12-learner/03-draw-lab.js` | 37 | drawHealth, stats, drawLab, copy, file, plain, learnText, csv and 1 more | 3, 4, 11, 17, 27, 49, 95, 99, 102, 108 | open |
+| 27 | `parts/12-learner/02-learn-parts.js` | 32 | marketRows, learnParts, drawLearn | 3, 6, 11, 17, 28, 49, 95, 97, 99 | open |
+| 28 | `parts/12-learner/03-draw-lab.js` | 36 | drawHealth, stats, drawLab, copy, file, plain, learnText, csv and 1 more | 3, 4, 6, 11, 17, 27, 49, 95, 99, 102 | open |
 
 ## 14. Auto Parlay
 
@@ -225,48 +225,49 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 134 | `tools/audit.mjs` | 70 | files, links, paths, map, front, at, SUBJECTS, PATHS and 4 more | 136 | open |
 | 135 | `tools/backtest-core.mjs` | 27 | parseCsv, backtest, readSeasons | 95, 146, 152, 154 | open |
-| 136 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 134, 166, 167, 168, 169, 170, 171, 172 | open |
+| 136 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 134, 167, 168, 169, 170, 171, 172, 173 | open |
 | 137 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 138 | open |
-| 138 | `tools/clock.mjs` | 23 | late, main | 137, 167 | open |
+| 138 | `tools/clock.mjs` | 23 | late, main | 137, 168 | open |
 | 139 | `tools/engine-job.mjs` | 76 | compact, regradeRecord, picksOf, learning, linesTell, main, DAY, KEEP and 3 more | 95, 123, 143, 147, 154, 155, 156, 161, 163, 165 | open |
 | 140 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 3, 11, 19, 20, 25, 56, 74, 99, 108 | open |
 | 141 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 144, 147, 154 | open |
-| 142 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 167 | open |
+| 142 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 168 | open |
 | 143 | `tools/free-sources.mjs` | 38 | parseMet, fetchFree, SOURCES, adapter, parseFootballData, parseOddsApi | 139 | open |
 | 144 | `tools/games-core.mjs` | 48 | dedupRows, packGames, addDay, missing, readDay, BASE, dayOf, whole | 141, 154 | open |
 | 145 | `tools/graduation-core.mjs` | 81 | ledger, effective, figures, gates, block, market, G, PLAYED and 7 more | 165 | open |
 | 146 | `tools/learn-core.mjs` | 36 | loss, learn, LL, compare | 95, 135, 154 | open |
 | 147 | `tools/lines-core.mjs` 🔒 | 178 | sportyMarkets, packSporty, packBangbet, american, packEspn, packScores, flipMk, newStore and 25 more | 110, 123, 139, 141, 148, 151, 153, 154, 159, 164 | open |
-| 148 | `tools/lines-job.mjs` | 66 | troubles, gaps, readScores, coming, main, HOUR, scoreDays, ago and 1 more | 109, 117, 121, 123, 130, 147, 155, 166, 167 | open |
+| 148 | `tools/lines-job.mjs` | 67 | troubles, gaps, readScores, coming, main, HOUR, scoreDays, ago and 1 more | 109, 117, 121, 123, 130, 147, 155, 167, 168 | open |
 | 149 | `tools/lock-inputs.mjs` 🔒 | 30 | read, lockedFiles, unread, check, root, sha, skip |  | open |
 | 150 | `tools/locked-notes.mjs` | 63 | check, markdown, ROOT, at, load, bare, bareOf | 162 | open |
-| 151 | `tools/look.mjs` | 57 | get, sporty, soon, radar, past, season, rest, UA | 147, 169 | open |
+| 151 | `tools/look.mjs` | 57 | get, sporty, soon, radar, past, season, rest, UA | 147, 170 | open |
 | 152 | `tools/market.mjs` | 14 | british, parse, readFiles, DIVS, season | 135 | open |
 | 153 | `tools/ninety.mjs` 🔒 | 14 | ninety, whole | 123, 147 | open |
 | 154 | `tools/past-job.mjs` | 67 | packTeams, vote, idsOf, mergeForm, formByName, ownTest, main, DAY | 95, 123, 135, 139, 141, 144, 146, 147, 155, 156 | open |
 | 155 | `tools/r2-store.mjs` | 26 | openStore | 139, 148, 154 | open |
 | 156 | `tools/ratings-core.mjs` | 43 | fit, expect, forms, meetings, venueForms, HALF, r3, pack and 3 more | 96, 139, 154, 159 | open |
-| 157 | `tools/report.mjs` | 3 |  | 171 | open |
+| 157 | `tools/report.mjs` | 3 |  | 172 | open |
 | 158 | `tools/season-core.mjs` | 23 | packSeason, readSeasons, seasonRows, DAY, SEASONS, badSeason, seasonNames | 154 | open |
-| 159 | `tools/slate-core-01.mjs` | 107 | snapshot, lands, landOf, fixtures, slate, shownOf, record, AHEAD and 9 more | 95, 101, 147, 156, 160, 161, 163, 164 | open |
+| 159 | `tools/slate-core-01.mjs` | 106 | snapshot, lands, landOf, fixtures, slate, shownOf, record, AHEAD and 9 more | 95, 101, 147, 156, 160, 161, 163, 164 | open |
 | 160 | `tools/slate-core-02.mjs` | 6 | marketOf, outcome | 95, 159, 161 | open |
 | 161 | `tools/slate-core.mjs` | 4 |  | 139, 159, 160 | open |
 | 162 | `tools/split-text.mjs` | 26 | readSplit, ROOT | 150 | open |
-| 163 | `tools/supply-core.mjs` | 65 | altFromBooks, contextOf, calibrationRows, calibrationSettings, MIN, ll, pruneEvidence, supplyState | 95, 139, 154, 159 | open |
+| 163 | `tools/supply-core.mjs` | 63 | altFromBooks, contextOf, calibrationRows, calibrationSettings, MIN, ll, supplyState | 95, 139, 154, 159 | open |
 | 164 | `tools/team-names.mjs` | 60 | near, nameScore, candidates, findSame, set, CLUB, OTHER, JUNIOR and 13 more | 147, 154, 159 | open |
 | 165 | `tools/trust-core.mjs` | 34 | numbers, fitZ, judge, mean, clearly | 139, 145 | open |
+| 166 | `tools/value-core.mjs` | 2 |  |  | open |
 
 ## 24. Timers on GitHub
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 166 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
-| 167 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
-| 168 | `.github/workflows/deploy-fb-worker.yml` | 157 |  | 136 | open |
-| 169 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
-| 170 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
-| 171 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 172 | `.github/workflows/tests.yml` | 237 |  | 136 | open |
+| 167 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
+| 168 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
+| 169 | `.github/workflows/deploy-fb-worker.yml` | 155 |  | 136 | open |
+| 170 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
+| 171 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
+| 172 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
+| 173 | `.github/workflows/tests.yml` | 237 |  | 136 | open |
 
 ## The paths between the files
 

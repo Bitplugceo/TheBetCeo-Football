@@ -579,5 +579,16 @@
   "has": [
    "var MAIN_LINES = { ou: 2.5, tt: 1.5, ah: 0.5 };"
   ]
+ },
+ {
+  "n": 50,
+  "title": "Price receipt deleted entirely (owner, 2 Jan 2027)",
+  "was": "LOCKED #48 deleted price from decisions, but a receipt/evidence was still made by predict and stored on every record, priced/both-prices counts stood in the status and health pages, a weekly price report was read and shown, and money/against-the-last-price measures stood in the Edge Lab, the tracker battery, league pauses and stored numbers.",
+  "now": "Owner order 2 Jan 2027: remove the price receipt entirely. predict makes no receipt; no evidence/receipt/priceReceipt/shadowPrice/closingPrice is written to storage, and an old saved one is deleted on record after the one regrade that reads its boxes. No priced, both-prices or weekly-price-report count is made, shown or stored; coming/coverage counts are listed games and result score only. No money or against-the-last-price (CLV) measure stands in the UI, in league pauses, or in stored numbers; the tracker battery is deleted. Settlement and results are untouched. Football only; each engine stands alone.",
+  "test": "tests/no-price-receipt.test.mjs",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "no receipt is made"
+  ]
  }
 ]

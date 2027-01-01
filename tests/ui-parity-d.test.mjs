@@ -120,7 +120,7 @@ has(/Recorder/, "learning glance: recorder tile, named for the job it reads");
 has(/Paused leagues \+ markets|Paused leagues and markets/, "learning glance: paused leagues/markets tile");
 has(/Learned changes live|live learned changes/i, "learning glance: live learned changes tile");
 has(/Edge buckets/, "report: edge bucket card");
-has(/CLV|Against the last price/, "report: CLV card");
+ok(!/Against the last price|Money a pick/.test(src), "no CLV/money card (LOCKED #50)");
 has(/Tracker impact/, "report: tracker impact card or honest note");
 has(/Overall status/, "health: overall status light");
 has(/Storage used/, "health: storage used");
@@ -164,10 +164,10 @@ if (stats) {
   ok(!/NaN|Infinity/.test(JSON.stringify(badStats)), "malformed p/x/b: no NaN or Infinity leaves stats: " + JSON.stringify(badStats));
   ok(badStats.n === 3 && badStats.w === 2, "settled win/loss still counted");
   ok(badStats.due === null, "a settled pick without a real chance: promised is unknown, not NaN or a short sum");
-  ok(badStats.money === 2 && badStats.beat === 0.1 && badStats.bn === 1 && badStats.good === 1, "money/CLV use only real numbers");
-  ok(JSON.stringify(stats(null)) === JSON.stringify({ n: 0, w: 0, due: 0, money: null, beat: null, bn: 0, good: 0 }), "stats(null) does not crash");
+  ok(!("money" in badStats) && !("beat" in badStats), "no money/CLV measure (LOCKED #50)");
+  ok(JSON.stringify(stats(null)) === JSON.stringify({ n: 0, w: 0, due: 0 }), "stats(null) does not crash");
   const cleanStats = stats([{ resultStatus: "win", p: 0.4, x: 3, b: 0.1 }, { resultStatus: "loss", p: 0.6, x: 2, b: -0.1 }]);
-  ok(cleanStats.due === 1 && cleanStats.money === 0.5 && cleanStats.beat === 0, "clean stats unchanged");
+  ok(cleanStats.due === 1 && cleanStats.n === 2 && cleanStats.w === 1, "clean stats: settled counts only");
 }
 ok(!/"Settler"|armed/.test(src), "no settler tile armed by the recorder job");
 has(/hourly price job/, "the recorder tile says which job it is");

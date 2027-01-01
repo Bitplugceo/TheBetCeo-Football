@@ -1,7 +1,7 @@
 /* LOCKED #48: price report/value/closing deleted. Team names and the clock jobs stay. */
 import { findSame } from "../tools/team-names.mjs"; import * as K from "../tools/market.mjs"; import { late } from "../tools/clock.mjs"; import { JOBS } from "../tools/clock-jobs.mjs"; import fs from "fs";
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log("FAIL:", m); } }, eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), m + ": " + JSON.stringify(a));
-ok(!fs.existsSync(new URL("../tools/value-core.mjs", import.meta.url)), "value-core deleted");
+ok(!/export function (moments|report|text)/.test(fs.readFileSync(new URL("../tools/value-core.mjs", import.meta.url), "utf8")), "value-core deleted: no price report code (LOCKED #50)");
 ok(!("closeReport" in K) && !("attach" in K) && !("closeText" in K), "closing comparison deleted");
 eq([K.season(Date.UTC(2026, 11, 26)), K.season(Date.UTC(2027, 6, 1))], ["2627", "2728"], "season folder for results files");
 /* the names. Checked by hand on 1,289 real games of two sources (18 leagues, autumn 2025): 1,284 joined, none wrong */

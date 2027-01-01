@@ -17,8 +17,7 @@ const stale=slate.snapshot("1",{...g,sb:{...g.sb,ol:[min-200,[[3,3400,1300]]]},b
 ok(!stale.alt,"no alt ladder stands",stale.alt);
 // alt pick survives record whitelist
 const rec=slate.record(null,"1",g,now,{settings:null,trust:open,forms:()=>({fo:[Array(5).fill([1,1,3,1]),Array(5).fill([1,0,1,1])],ve:[[],[]],me:[]})});
-ok(rec.p&&rec.evidence?.hash&&!("price" in rec.evidence),"evidence receipt persisted on record, no price",rec.evidence);
-ok(rec.evidence?.catalogueAt>0&&rec.evidence?.settingsV!==undefined,"evidence carries catalogue time + settings version",rec.evidence);
+ok(rec.p&&!("evidence" in rec)&&!("receipt" in rec),"no receipt persisted on record (LOCKED #50)",Object.keys(rec));
 // 2 calibration fitted rows producer
 const supply=await import("../tools/supply-core.mjs");
 const rows=[]; for(let i=0;i<400;i++){const win=i%5<3;rows.push({t:now-400*H+i*H,li:"17",fn:[5,5],r:win?[2,1]:[0,1],ou:{pick:"Over 2.5",p:0.8,x:1.4,won:win}});}
@@ -45,12 +44,12 @@ ok(b1.state==="backoff"&&b2.state==="backoff"&&called===0&&b2.retryAt>now,"429 b
 const capState={met:{day:new Date(now).toISOString().slice(0,10),calls:src.adapter("met-norway").dailyCap}};
 const capped=await src.fetchFree("met-norway",{lat:1,lon:2,at:now},{fetchImpl:fakeFetch,now,state:capState});
 ok(capped.state==="budget","daily budget cap enforced",capped);
-// 4 evidence/closing persistence + scheduling
+// 4 closing persistence + scheduling
 const sm=Math.floor((now-2*H)/MIN)-30, shift=(b)=>({...b,s:[sm],w:b.w?.map(x=>[sm,...x.slice(1)]),o:b.o?.map(x=>[sm,...x.slice(1)]),t:b.t?.map(x=>[sm,...x.slice(1)]),mk:b.mk?.map(x=>[sm,x[1]]),ol:b.ol?[sm,b.ol[1]]:undefined}); const started={...g,t:now-2*H,sb:shift(g.sb),bb:shift(g.bb),es:shift(g.es)}; const rec2=slate.record(null,"1",started,now,{settings:{v:7},trust:open,fn:[5,5]});
 ok(!rec2.last,"closing/CLV deleted, nothing frozen (LOCKED #48)",rec2.last);
 const eng=fs.readFileSync("tools/engine-job.mjs","utf8");
 ok(/supply/.test(eng)&&/K\.supply/.test(eng),"engine-job persists supply state on existing clock schedule");
-ok(supply.pruneEvidence([{t:now-800*864e5},{t:now}],now).length===1,"retention prune by RETENTION cap");
+ok(!("pruneEvidence" in supply),"no evidence retention helper (LOCKED #50)");
 // 5 context inputs: rest/congestion from last-5 form, neutral/weather/injuries unknown labelled + wider
 const fo=[[[Math.floor((now-3*24*H)/MIN),1,2,0],[Math.floor((now-10*24*H)/MIN),1,1,1]],[[Math.floor((now-6*24*H)/MIN),0,1,2]]];
 const ctx=supply.contextOf({t:now+5*H,fo,fn:[5,5]});

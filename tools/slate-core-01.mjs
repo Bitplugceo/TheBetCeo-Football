@@ -64,7 +64,7 @@ export function shownOf(s, p, was, at) {
     o[d.market] = Object.assign({ at: old && old.pick === d.pick ? old.at : at, pick: d.pick, g: d.grade, play: d.play, why: d.why && d.why[0], no: against(s, d) }, small(p, d)); }
   return o;
 }
-export const small = (p, m) => ({ p: r4(m.chance), k: p.src, e: r4(m.edgePct), u: r4(m.edgeUnits) }); /* no price receipt (LOCKED #48) */
+export const small = (p, m) => ({ p: r4(m.chance), k: p.src, e: r4(m.edgePct), u: r4(m.edgeUnits) }); /* no price receipt (LOCKED #48/#50) */
 /* one game of the record: ou/btts/dc/ah/tt are the picks (or missing), p what the prediction said at the last look before the start */
 export function record(row, id, g, now, ctx) {
   const o = row || { t: g.t, h: g.h, a: g.a, l: g.l || "", c: g.c || "", li: String(g.li ?? "") }, started = now >= g.t, at = Math.min(now, g.t - 1), say = (when) => F.predict(snapshot(id, g, when, ctx), ctx.settings, ctx.trust, when);
@@ -75,11 +75,10 @@ export function record(row, id, g, now, ctx) {
     /* a pick made before the inputs were corrected does not survive: proven kind, or proven fewer than 5 form games.
        Unknown form (source missing) never deletes; missing prices never mask it; ended rows too. */
     if (F.odd(s0) || (s0.fo && s0.fn.some((n) => n > 0 && !(Number.isInteger(n) && n >= 4 && n <= 5))) || (s0.fnKnown && s0.fn.some((n) => !(Number.isInteger(n) && n >= 4 && n <= 5)))) for (const m of F.MARKETS) { delete o[m]; delete o["b" + m]; if (o.sh) delete o.sh[m]; } }
-  delete o.last; /* closing price / CLV deleted (LOCKED #48) */
+  delete o.last; delete o.priceReceipt; delete o.shadowPrice; delete o.closingPrice; /* closing/shadow price deleted (LOCKED #48/#50) */
   if (!o.end) {
     const s = snapshot(id, g, at, ctx), p = F.predict(s, ctx.settings, ctx.trust, at);
     if (p.ok) o.p = { at: Math.round(at / MIN), k: p.src, w: p.w.map(r4), z: p.goals.map(r4), mk: Object.fromEntries(p.list.map((m) => [m.market, { pick: m.pick, p: r4(m.chance), e: r4(m.edgePct), u: r4(m.edgeUnits), why: m.why && m.why[0] }])), few: s.few, rt: p.rt ? p.rt.map(r4) : null, z2: s.rt && !s.few ? s.rt.slice(0,2).map(r4) : null, fo: s.fo || null, ve: s.ve || null, me: s.me || null, fn: s.fn || null };
-    if (p.ok && p.receipt && !o.evidence) o.evidence = Object.assign({}, p.receipt, { settingsV: ctx.settings && ctx.settings.v !== undefined ? ctx.settings.v : 1, at, altLines: s.alt ? s.alt.length : 0, context: s.context ? { restDays: s.context.restDays, neutral: s.context.neutral, weather: s.context.weather.state, injuries: s.context.injuries } : null }); /* frozen first receipt, no price */
     o.sh = started && o.sh ? o.sh : shownOf(s, p, o.sh, at);
     /* every look since the last two runs, so a good price between two runs is not lost. The first that holds is the pick */
     const need = () => ["ou","btts","dc","ah","tt"].some((m) => !o[m] || (ctx.candidate && !o["b" + m])) && !g.void;
@@ -100,7 +99,7 @@ export function record(row, id, g, now, ctx) {
       if (o.p && o.p.mk && o.p.mk[m]) { const was = o.p.mk[m], r = F.regradeSaved(Object.assign({ at: (o.p.at || 0) * MIN, play: was.why ? 0 : 1 }, was), { market: m, goals, now, catalogueBoxes: cat, bangbetBoxes: bb });
         r.why = r.regrade === "fail" ? String(r.regradeWhy || "edge").split(";")[0] : (["edge", "price", "old", "shadow", "value"].includes(was.why) ? null : was.why || null);
         o.p.mk[m] = r; }
-    } }
+    } delete o.evidence; delete o.receipt; } /* LOCKED #50: the receipt is deleted after the one regrade that read its boxes; settlement below is untouched */
   /* the score after ninety minutes only (tools/ninety.mjs) */
   if (g.void) { o.r = "void"; } else if (g.r && g.r.ft) o.r = g.r.ft.slice(0, 2); else if (o.r) delete o.r; return o;
 }
