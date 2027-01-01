@@ -1,7 +1,9 @@
 /* === SLIP-BOOK BEGIN === */
 /* Design (owner's order of 23 Dec 2026): SportyBet refuses a whole slip when it does not take one single leg, and does not say which. So the slip is sent as it is, and only when it is refused
    the leg is looked for: half of the games, then half of the half that was refused, and so on, then all the others together. A leg that is refused is asked for on the bookmaker's other
-   lines of the same market first (its line has moved); only a game SportyBet takes on none of them is left out and named. Every question goes through the server's own queue with its pauses,
+   lines of the same market first (its line has moved); only a game SportyBet takes on none of them is left out and named.
+   LOCKED #49 (owner, 2 Jan 2027) supersedes the moved-line part for football: main line only, no alternate low line is ever chased;
+   lines()/others()/shift()/moved() below return nothing and run() never retries another line — a refused/gone main line is left out and named. Every question goes through the server's own queue with its pauses,
    never more than MAX, and a refused leg is remembered for half an hour, so the next tap goes to the other line at once. The same in all five engines. */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory(); else root.SlipBook = factory();
@@ -48,23 +50,7 @@
   /* the other lines the bookmaker offers now for the same market and side: x = { book, markets: [{ id, specifier, status, suspended, favourite, cbMain, outcomes: [{ id, odds, … }] }],
      want: the line of the pick when the saved selection stands on an older one }. The line of the pick first, then the main line, then the nearest to it. Never a line that is closed or that
      belongs to another market, and a whole number for a pick on a .5 line only when no .5 line is offered. Returns [{ book, line, from }] */
-  function lines(x) {
-    var k = x && x.book || {}, from = lineIn(k.specifier), base = bare(k.specifier), want = x && x.want == null ? NaN : Number(x.want), half = !(Math.abs(from - Math.round(from)) < 1e-9), rows = [];
-    if (!k.marketId || !k.outcomeId || !isFinite(from)) return [];
-    (x.markets || []).forEach(function (m) {
-      if (!m || String(m.id) !== String(k.marketId) || m.suspended === true || m.derived === true || m.status != null && Number(m.status) !== 0 || bare(m.specifier) !== base) return;
-      var line = lineIn(m.specifier), outs = m.outcomes || m.outcomeList || m.selections || [], me = outs.filter(function (o) { return o && String(o.id) === String(k.outcomeId); })[0], live = outs.filter(on), q = live.map(function (o) { return Number(o.odds) > 1 ? 1 / o.odds : NaN; });
-      if (!isFinite(line) || !on(me) || live.length < 2) return;
-      rows.push({ line: line, m: m, own: Number(m.favourite) === 1, cb: m.cbMain === true || m.main === true, gap: q.length === 2 && isFinite(q[0]) && isFinite(q[1]) ? Math.abs(q[0] - q[1]) : Infinity });
-    });
-    if (half && rows.some(function (r) { return r.line % 1 !== 0; })) rows = rows.filter(function (r) { return r.line % 1 !== 0; });
-    rows = rows.filter(function (r, i) { return rows.findIndex(function (q) { return q.line === r.line; }) === i; });
-    var best = function (a) { return a.slice().sort(function (p, q) { return p.gap === q.gap ? p.line - q.line : p.gap - q.gap; })[0]; }, sorted = rows.slice().sort(function (p, q) { return p.line - q.line; });
-    var main = best(rows.filter(function (r) { return r.own; })) || best(rows.filter(function (r) { return r.gap < Infinity; })) || best(rows.filter(function (r) { return r.cb; })) || sorted[Math.floor((sorted.length - 1) / 2)];
-    return rows.filter(function (r) { return Math.abs(r.line - from) > 1e-9; }).sort(function (p, q) {
-      return (Math.abs(q.line - want) < 1e-9) - (Math.abs(p.line - want) < 1e-9) || Math.abs(p.line - main.line) - Math.abs(q.line - main.line) || Math.abs(p.line - from) - Math.abs(q.line - from);
-    }).map(function (r) { return { line: r.line, from: from, book: { eventId: k.eventId, marketId: k.marketId, specifier: String(r.m.specifier).replace(/&/g, "|"), outcomeId: k.outcomeId } }; });
-  }
+  function lines(x) { return []; /* LOCKED #49: no alternate lines */ }
   function turnedOf(b, from) { var was = Number(b.line), p = b.providerLine; return p != null && p !== "" ? Math.abs(Number(p) - was) > 1e-9 : Math.abs(from + was) < Math.abs(from - was); }
   /* the win chance of a pick on another line, out of the engine's own number and the chance it had: the farther the number stands from the line, the surer it is. On an easier line the old chance is the least it is worth;
      on a harder one, without a number of our own, nobody knows it (NaN), and a pick without a chance is no pick */
@@ -80,34 +66,17 @@
   /* the game with its pick on that line; null when the engine's own number stands on the other side of it, or when the
      meetings or the last five games do not back it with 60% on that line, because then it is no pick any more. A handicap may be written from the other
      team's side (providerLine): the pick's line then moves the other way. */
-  function shift(g, r) {
-    var b = g.best, was = b.line == null || b.line === "" ? NaN : Number(b.line), hcp = /handicap|hcp/i.test(String(b.marketKey || "")), turned = hcp && turnedOf(b, r.from);
-    var now = hcp && turned ? -r.line : r.line, side = /\bOVER\b/i.test(String(b.pick)) ? 1 : /\bUNDER\b/i.test(String(b.pick)) ? -1 : 0, own = b.projection == null || b.projection === "" ? NaN : Number(b.projection);
-    if (!hcp && side && isFinite(own) && side * (own - now) <= 0) return null;
-    /* the 60% must hold on that line too: reach = [up, down] of shared/one-rule.js, in the lines of this pick; left out in Normal, null when nobody has counted it (then no harder line is taken) */
-    var who = String(b.side || "").toLowerCase(), h = side || (/^(over|b|away|team_b|team b)$/.test(who) ? 1 : /^(under|a|home|team_a|team a)$/.test(who) ? -1 : 0), cap = h && b.reach ? Number(b.reach[h > 0 ? 0 : 1]) : NaN;
-    if (hcp && h && isFinite(own) && h * (/^(over|under)$/.test(who) ? now - own : own + now) >= 0) return null; /* own is the home margin. With HOME or AWAY, now is the home line: together they are the edge of the home team; with OVER or UNDER it is the margin that must be beaten */
-    if (h && b.reach !== undefined && (isFinite(cap) ? h * (now - cap) > 1e-9 : h * (now - was) > 1e-9)) return null;
-    var text = String(b.pick || ""), at = /[+-]?\d+(?:\.\d+)?(?!.*\d)/.exec(text), said = at ? Number(at[0]) : NaN, tell = hcp ? (Math.abs(said - was) < 1e-9 ? now : -now) : now;
-    var best = Object.assign({}, b, { line: now, pick: at ? text.slice(0, at.index) + (hcp && tell > 0 ? "+" : "") + tell + text.slice(at.index + at[0].length) : text, push: now % 1 ? 0 : was % 1 ? null : b.push, pushProbability: now % 1 ? 0 : was % 1 ? null : b.pushProbability, pPush: now % 1 ? 0 : was % 1 ? null : b.pPush, back: !(now % 1), book: r.book, movedFrom: b.movedFrom || text });
-    if (b.evp !== undefined) { var far = function (l) { return hcp && !/^(over|under)$/.test(who) ? -h * (own + l) : h * (own - l); }; best.evp = h && isFinite(own) ? chanceOn(b.evp, far(was), far(now)) : h * (was - now) >= 0 && h ? chanceOn(b.evp, 0, 0) : NaN; } /* without our own number only an easier line keeps its chance */
-    if (b.providerLine != null && b.providerLine !== "") best.providerLine = r.line;
-    return Object.assign({}, g, { best: best });
-  }
+  function shift(g, r) { return null; /* LOCKED #49: a pick never moves to another line */ }
   /* the legs of a game on its other lines, the best one first. leg(game, row) makes the engine's own leg */
-  function others(g, markets, leg) {
-    var b = g.best, want = b.line == null || b.line === "" ? null : Number(b.line);
-    if (want !== null && /handicap|hcp/i.test(String(b.marketKey || ""))) want = b.providerLine != null && b.providerLine !== "" ? Number(b.providerLine) : turnedOf(b, lineIn(b.book && b.book.specifier)) ? -want : want;
-    return lines({ book: b.book, markets: markets, want: want }).map(function (r) { var n = shift(g, r); return n && leg(n, r); }).filter(Boolean);
-  }
+  function others(g, markets, leg) { return []; /* LOCKED #49 */ }
   /* what was changed, for the text under the code */
-  function moved(legs, name) { return (legs || []).filter(function (v) { return v && v.game && v.game.best && v.game.best.movedFrom; }).map(function (v) { return name(v) + ": " + v.game.best.movedFrom + " → " + v.game.best.pick + (v.game.best.back ? " (money back when it lands exactly on it)" : ""); }); }
+  function moved(legs, name) { return []; /* LOCKED #49: nothing moves */ }
   /* list: [{ book, … }]; o = { send(part) -> the code or { code, dropped: [{ eventId }] }, name(v), sure(v): SportyBet's own line was read, others(v): the same game on its other lines, say(text) }
      Returns { code, legs: the booked ones, out: the names of the others with the reason }. Throws what send threw when nothing could be booked. */
   async function run(list, o) {
     var now = Date.now(), out = [], tries = 0, best = null, first = null, leave = function (v, why) { out.push(o.name(v) + " (" + why + ")"); };
     bad.forEach(function (t, k) { if (t < now) bad.delete(k); });
-    var others = function (v) { var l = []; try { l = o.others && o.others(v) || []; } catch (_o) {} l = l.filter(function (x) { return !bad.has(keyOf(x)); }); var own = function (x) { return !!(o.sure && o.sure(x)); }; return l.filter(own).concat(l.filter(function (x) { return !own(x); })); }; /* the lines SportyBet shows itself come first */
+    var others = function (v) { return []; }; /* LOCKED #49: main line only, never another line */
     var legs = list.map(function (v) { if (!bad.has(keyOf(v))) return v; var x = others(v)[0]; if (!x) leave(v, WHY); return x; }).filter(Boolean);
     if (!legs.length) { var none = new Error("SportyBet does not take any of these selections now"); none.out = out; throw none; }
     if (legs.length > LIMIT) throw new Error(FULL + " (this slip has " + legs.length + ")");

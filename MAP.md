@@ -169,7 +169,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 94 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 2, 33 | open |
-| 95 | `shared/fb-formula.js` | 369 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 29 more | 18, 112, 125, 135, 139, 146, 154, 159, 160, 163 | open |
+| 95 | `shared/fb-formula.js` | 373 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 29 more | 18, 112, 125, 135, 139, 146, 154, 159, 160, 163 | open |
 | 96 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 156 | open |
 | 97 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 27, 95, 108 | open |
 | 98 | `shared/look.css` | 87 |  | 11, 106, 108 | open |
@@ -179,10 +179,10 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 102 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 11, 28, 95, 106, 108, 140 | open |
 | 103 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 59, 99 | open |
 | 104 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 11, 51, 108 | open |
-| 105 | `shared/slip-bangbet.js` | 76 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 36, 106, 108 | open |
-| 106 | `shared/slip-book.js` | 152 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 11, 15, 33, 39, 41, 59, 67, 70, 75, 108 | open |
+| 105 | `shared/slip-bangbet.js` | 72 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 36, 106, 108 | open |
+| 106 | `shared/slip-book.js` | 121 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 11, 15, 33, 39, 41, 59, 67, 70, 75, 79 | open |
 | 107 | `shared/slip-mix.js` | 53 | num, allows, worth, pick, table, take, said, box and 4 more | 30, 32, 33, 34, 44, 99 | open |
-| 108 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 5, 11, 21, 35, 40, 46, 62, 63, 106, 140 | open |
+| 108 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 1, 5, 11, 21, 35, 40, 46, 62, 63, 140 | open |
 
 ## 21. Server: its other files
 
@@ -262,11 +262,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 166 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
 | 167 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
-| 168 | `.github/workflows/deploy-fb-worker.yml` | 156 |  | 136 | open |
+| 168 | `.github/workflows/deploy-fb-worker.yml` | 157 |  | 136 | open |
 | 169 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
 | 170 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
 | 171 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 172 | `.github/workflows/tests.yml` | 234 |  | 136 | open |
+| 172 | `.github/workflows/tests.yml` | 237 |  | 136 | open |
 
 ## The paths between the files
 

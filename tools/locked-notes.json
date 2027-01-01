@@ -568,5 +568,16 @@
   "has": [
    "var EDGE_PCT = { ou: 8, tt: 10, ah: 8, btts: 5, dc: 15 };"
   ]
+ },
+ {
+  "n": 49,
+  "title": "Main line only, no alternate low-line chase (owner, 2 Jan 2027)",
+  "was": "Prediction already stood on the fixed lines, but booking chased alternates: book() accepted any line (Over 0.5/1.5/3 etc.) and a gone main line moved to Bangbet's other line of the market (slip-book lines/others/shift, slip-bangbet fallback), so a pick could end up on a low alternate line Diana never approved.",
+  "now": "Main line only: the mid lines Over/Under 2.5, team total 1.5, Asian handicap 0.5 (MAIN_LINES) are the only lines predicted or booked. If the main line fails its percentage edge, is not listed on SportyBet (market-level, LOCKED #48), has no Bangbet line, or is gone/refused at booking, that market is NO PLAY / that leg is left out and named — never a drop to Over 0.5/1.5 or any alternate. book() returns null for alternate lines; slip-book lines/others/shift/moved return nothing and run() never retries another line; Bangbet booking takes the exact main line only, max 50, converted by Diana to SportyBet. Settlement of old saved picks on other lines is untouched. Football only; each engine stands alone.",
+  "test": "tests/main-line-only.test.mjs",
+  "file": "shared/fb-formula.js",
+  "has": [
+   "var MAIN_LINES = { ou: 2.5, tt: 1.5, ah: 0.5 };"
+  ]
  }
 ]

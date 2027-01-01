@@ -4,7 +4,9 @@
    LOCKED #48 (owner, 1 Jan 2027): odds/price are deleted from every decision — no value door, no EV, no price receipt, no closing/CLV, no price display or setting.
    Odds may only identify a line transiently and fill the Bangbet booking payload. Superbet is deleted entirely. Lines are Bangbet's only; the booking code is Bangbet's
    (max 50, the owner converts it to SportyBet). Before a market is predicted, the cached SportyBet catalogue is checked at market level: a market SportyBet does not
-   list, or a stale/absent catalogue, is NO PLAY for that market only. Chances come from our own ratings and last-five form only: Poisson with the low scores
+   list, or a stale/absent catalogue, is NO PLAY for that market only. LOCKED #49 (owner, 2 Jan 2027): main line only — the mid lines Over/Under 2.5,
+   team total 1.5, Asian handicap 0.5. No alternate low line (0.5/1.5 goals etc.) is chased when the main line fails its edge, is unlisted, or is gone
+   at booking: that market/leg is NO PLAY / left out. Chances come from our own ratings and last-five form only: Poisson with the low scores
    corrected (rho) and a table measured on 197,915 past games. A pick must clear a percentage edge threshold against its line/base, units shown. */
 (function (root, make) { var m = make(); if (typeof module === "object" && module.exports) module.exports = m; root.FBFormula = m; })(typeof window !== "undefined" ? window : globalThis, function () {
   "use strict";
@@ -16,6 +18,8 @@
      (8% of a 2.6-goal game = 0.21 goals); btts/dc have no line, so edge is percentage points of chance above 50 (btts 5 = 55%, dc 15 = 65%).
      The same % in every league: a league with more goals clears it with more goal units, which are shown beside the %. */
   var EDGE_PCT = { ou: 8, tt: 10, ah: 8, btts: 5, dc: 15 };
+  /* LOCKED #49: the main (mid) line of each lined market; the only line predicted or booked */
+  var MAIN_LINES = { ou: 2.5, tt: 1.5, ah: 0.5 };
   var TABLE = [[0.96, 1.01, 0.93, 0.94, 0.95], [1.05, 1.02, 1.03, 0.97, 0.95], [0.94, 1.08, 1.14, 1.05, 0.93], [0.94, 0.97, 1.12, 1.16, 1.02], [0.88, 0.93, 0.98, 1.08, 1.12]];
   /* what the learner may move: rho, table strength, ratings mix, draw-probability calibration, and form/venue/H2H weight (0 until proven) */
   var SETTINGS = { v: 1, rho: -0.06, table: 1, draw: 0, form: 0 };
@@ -348,11 +352,11 @@
   function book(id, market, pick) {
     var x, o = function (m, s, k) { return { eventId: "sr:match:" + id, marketId: m, specifier: s, outcomeId: k }; }; pick = String(pick);
     if (!/^\d{1,12}$/.test(String(id))) return null;
-    if (market === "ou" && (x = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) return o("18", "total=" + x[2], x[1] === "Over" ? "12" : "13");
-    if (market === "tt" && (x = /^(Home|Away) (Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) return o(x[1] === "Home" ? "19" : "20", "total=" + x[3], x[2] === "Over" ? "12" : "13");
+    if (market === "ou" && (x = /^(Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) return Number(x[2]) === MAIN_LINES.ou ? o("18", "total=" + MAIN_LINES.ou, x[1] === "Over" ? "12" : "13") : null; /* LOCKED #49: no alternate line */
+    if (market === "tt" && (x = /^(Home|Away) (Over|Under) (\d+(?:\.\d+)?)$/.exec(pick))) return Number(x[3]) === MAIN_LINES.tt ? o(x[1] === "Home" ? "19" : "20", "total=" + MAIN_LINES.tt, x[2] === "Over" ? "12" : "13") : null;
     if (market === "btts" && /^(Yes|No)$/.test(pick)) return o("29", "", pick === "Yes" ? "74" : "76");
     if (market === "dc" && { "1X": 1, "12": 1, X2: 1 }[pick]) return o("10", "", { "1X": "9", "12": "10", X2: "11" }[pick]);
-    if (market === "ah" && (x = /^(Home|Away) ([+-]\d+(?:\.\d+)?)$/.exec(pick))) { var hv=(x[1]==="Home")?Number(x[2]):-Number(x[2]); return o("16", "hcp=" + String(hv), x[1] === "Home" ? "1714" : "1715"); }
+    if (market === "ah" && (x = /^(Home|Away) ([+-]\d+(?:\.\d+)?)$/.exec(pick))) { if (Math.abs(Number(x[2])) !== MAIN_LINES.ah) return null; var hv=(x[1]==="Home")?Number(x[2]):-Number(x[2]); return o("16", "hcp=" + String(hv), x[1] === "Home" ? "1714" : "1715"); }
     return null;
   }
   /* Design: every prediction carries the version of the formula that made it: a number, and a code made from the formula's own text, so no change goes unseen. The
@@ -364,6 +368,6 @@
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
   VERSION = plus("fb-3.0", [RULE, EDGE_PCT, SETTINGS, TABLE, clamp, cleanSettings, grid, sums, threeOf, chances, formSide, formBlend, String(ODD), String(SECOND), odd, grade, gate, edgeOf, boxOfPick, formGoals, predict, settle, newest, box, BOXES, sportyCatalogue, bangbetBoxes, sportyGuard, regradeSaved], "odds-deleted");
-  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, EDGE_PCT: EDGE_PCT, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, edgeOf: edgeOf, predict: predict, settle: settle, book: book, check: check, follow: follow, newest: newest, shows: function (x, b) { return !!box(x, b); }, withRead: withRead, sportyCatalogue: sportyCatalogue, bangbetBoxes: bangbetBoxes, sportyGuard: sportyGuard, bangbetWanted: bangbetWanted, sportyBudget: sportyBudget, fitCalibration: fitCalibration, RETENTION: RETENTION, BOOK: BOOK, regradeSaved: regradeSaved, RULE_AT: RULE_AT };
+  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, EDGE_PCT: EDGE_PCT, MAIN_LINES: MAIN_LINES, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, edgeOf: edgeOf, predict: predict, settle: settle, book: book, check: check, follow: follow, newest: newest, shows: function (x, b) { return !!box(x, b); }, withRead: withRead, sportyCatalogue: sportyCatalogue, bangbetBoxes: bangbetBoxes, sportyGuard: sportyGuard, bangbetWanted: bangbetWanted, sportyBudget: sportyBudget, fitCalibration: fitCalibration, RETENTION: RETENTION, BOOK: BOOK, regradeSaved: regradeSaved, RULE_AT: RULE_AT };
 });
 /* === FB-FORMULA END === */

@@ -7,5 +7,5 @@ ok(r.markets.ou.grade===(F.grade(r.markets.ou.edgePct,r.markets.ou.needPct)||"C"
 const alt=F.predict(game({alt:[{market:"ou",pick:"Over 3",line:3,price:3.4,sporty:true}]}),null,open,now);
 ok(!alt.markets.ou.options.some(o=>o.pick==="Over 3"),"alternate priced lines deleted; fixed Bangbet lines only (LOCKED #48)",alt.markets.ou.options);
 ok(F.settle("ou","Over 3",[2,1])==="push"&&F.settle("ou","Over 2.25",[1,1])==="half-loss"&&F.settle("ou","Over 2.75",[2,1])==="half-win","push settlement");
-ok(F.book("123","ou","Over 3")?.specifier==="total=3","book alternate line");
+ok(F.book("123","ou","Over 3")===null&&F.book("123","ou","Over 1.5")===null&&F.book("123","ou","Over 2.5")?.specifier==="total=2.5","main line only: alternate not bookable (LOCKED #49)");
 console.log(`batch2 ${p} passed, ${f} failed`);process.exit(f?1:0);
