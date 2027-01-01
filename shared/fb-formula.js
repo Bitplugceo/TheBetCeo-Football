@@ -257,6 +257,62 @@
   function bangbetWanted(games) { return (games||[]).filter(function(g){return g.sporty&&Array.isArray(g.sporty.boxes)&&g.sporty.boxes.length;}); }
   function sportyBudget(cap) { var used={},day=null; return { take:function(lane,now){var d=new Date(now).toISOString().slice(0,10);if(day!==d){day=d;used={};}var total=Object.values(used).reduce(function(a,b){return a+b;},0);if(total>=(cap||150))return false;used[lane]=(used[lane]||0)+1;return true;}, state:function(){return used;} }; }
   var RETENTION={predictions:730,coverage:400,records:400};
+  /* Saved-prediction correction to LOCKED #48 (owner, 1 Jan 2027): a pick saved under the
+     price rule is re-evaluated under the percentage edge rule, every price field is removed,
+     and the row is marked with the correction date. The original settlement (hand result,
+     score, won/void, settled time) is never touched. A row that passed before and fails now
+     says so in regradeWhy, so it can be investigated one by one. Where the saved row carries
+     no projection (ou/tt/ah tracked rows), the edge cannot be worked out honestly from the
+     chance alone: the row is marked unproven, its old EV edge is deleted, and its grade/play
+     stand until a projection is known. SportyBet/Bangbet listing is only judged when the
+     saved row (or its receipt) proves which boxes were listed; unknown is said, not guessed. */
+  var RULE_AT = Date.UTC(2027, 0, 1, 18, 23);
+  var PRICE_FIELDS = ["x", "price", "odds", "paid", "shadowPrice", "ev", "evMargin", "priceReceipt", "closingPrice", "clv", "b", "by", "fw", "ft"];
+  function regradeSaved(row, opts) {
+    opts = opts || {}; if (!row || typeof row !== "object") return row;
+    var out = Object.assign({}, row), m = opts.market || out.m || out.market;
+    var hadPrice = PRICE_FIELDS.some(function (k) { return k in out; });
+    var byWas = out.by || out.k || "";
+    PRICE_FIELDS.forEach(function (k) { delete out[k]; });
+    var at = Number(out.at) || 0, fresh = at >= RULE_AT && !hadPrice && isFinite(Number(out.e)) && isFinite(Number(out.u));
+    if (fresh && !out.correctedAt) return out; /* made under the new rule already */
+    if (out.correctedAt && !hadPrice && out.regrade) return out; /* corrected once, stands */
+    var now = Number(opts.now) || Date.now();
+    if (out.wasGrade === undefined) out.wasGrade = out.g || "";
+    if (out.wasPlay === undefined) out.wasPlay = out.play ? 1 : 0;
+    if (/^(es|bb|cb|sb|superbet)$/.test(String(out.k || ""))) out.k = ""; /* fair-price source, not a decision source any more */
+    var chance = isFinite(Number(out.p)) ? Number(out.p) : Number(out.chance);
+    var goals = opts.goals || out.z || out.goals, edge = null;
+    if (m && out.pick && isFinite(chance) && (m === "btts" || m === "dc" || (Array.isArray(goals) && goals.length >= 2 && goals.every(function (v) { return isFinite(Number(v)); }))))
+      edge = edgeOf(m, out.pick, chance, Array.isArray(goals) ? goals.map(Number) : [0, 0]);
+    else if (isFinite(Number(out.e)) && isFinite(Number(out.u)) && (out.correctedAt || String(out.f || "").indexOf("fb-3") === 0))
+      edge = { pct: Number(out.e), units: Number(out.u), need: EDGE_PCT[m] };
+    if (edge && opts.goalsSource) out.regradeGoals = opts.goalsSource;
+    var box = out.pick ? boxOfPick(out.pick) : null, cat = opts.catalogueBoxes, bb = opts.bangbetBoxes;
+    out.regradeCatalogue = Array.isArray(cat) ? (cat.indexOf(box) >= 0 ? "listed" : "not_listed") : "unknown_saved_row";
+    if (Array.isArray(bb)) out.regradeBangbet = bb.indexOf(box) >= 0 ? "listed" : "not_listed";
+    var fail = null;
+    if (/superbet/i.test(String(byWas))) fail = "superbet_deleted";
+    else if (out.regradeCatalogue === "not_listed") fail = "not_listed_sportybet";
+    else if (out.regradeBangbet === "not_listed") fail = "no_bangbet_line";
+    if (edge && isFinite(edge.pct)) {
+      out.e = Math.round(edge.pct * 1e4) / 1e4; out.u = Math.round(edge.units * 1e4) / 1e4; out.need = edge.need;
+      var pass = !fail && edge.pct >= edge.need - 1e-9;
+      out.rulePass = pass ? 1 : 0;
+      out.g = pass ? grade(edge.pct, edge.need) || "C" : "";
+      out.play = pass && out.wasPlay ? 1 : 0;
+      out.regrade = pass ? "pass" : "fail";
+      out.regradeWhy = pass ? "" : (fail || "edge_below_" + edge.need + "pct") + (out.wasPlay || out.wasGrade ? ";passed_before_failed_now" : "");
+    } else {
+      delete out.e; delete out.u;
+      out.rulePass = null; out.regrade = "unproven_no_projection";
+      out.regradeWhy = fail || "no_projection_saved_edge_cannot_be_reworked";
+      if (fail) { out.g = ""; out.play = 0; out.rulePass = 0; out.regrade = "fail"; }
+    }
+    if (!out.correctedAt) out.correctedAt = now;
+    out.regradedAt = out.correctedAt;
+    return out;
+  }
   /* after ninety minutes: "win", "loss", "void" or null while nothing is known */
   function settle(market, pick, r) { if (!r) return null; if (r === "void" || r.void) return "void"; var h = r[0], a = r[1]; if (!Number.isInteger(h) || !Number.isInteger(a) || h < 0 || a < 0) return null;
     var mm; if ((mm=/^(Over|Under) (\d+(?:\.\d+)?)$/.exec(pick)) && market==="ou") { var v=mm[1]==="Over"?h+a-Number(mm[2]):Number(mm[2])-(h+a); return v>0.25?"win":v===0.25?"half-win":v===0?"push":v===-0.25?"half-loss":"loss"; }
@@ -307,7 +363,7 @@
     return h.toString(36);
   }
   function plus(id, more, known) { var c = codeId(more); return c === known ? id : id + "." + c; }
-  VERSION = plus("fb-3.0", [RULE, EDGE_PCT, SETTINGS, TABLE, clamp, cleanSettings, grid, sums, threeOf, chances, formSide, formBlend, String(ODD), String(SECOND), odd, grade, gate, edgeOf, boxOfPick, formGoals, predict, settle, newest, box, BOXES, sportyCatalogue, bangbetBoxes, sportyGuard], "odds-deleted");
-  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, EDGE_PCT: EDGE_PCT, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, edgeOf: edgeOf, predict: predict, settle: settle, book: book, check: check, follow: follow, newest: newest, shows: function (x, b) { return !!box(x, b); }, withRead: withRead, sportyCatalogue: sportyCatalogue, bangbetBoxes: bangbetBoxes, sportyGuard: sportyGuard, bangbetWanted: bangbetWanted, sportyBudget: sportyBudget, fitCalibration: fitCalibration, RETENTION: RETENTION, BOOK: BOOK };
+  VERSION = plus("fb-3.0", [RULE, EDGE_PCT, SETTINGS, TABLE, clamp, cleanSettings, grid, sums, threeOf, chances, formSide, formBlend, String(ODD), String(SECOND), odd, grade, gate, edgeOf, boxOfPick, formGoals, predict, settle, newest, box, BOXES, sportyCatalogue, bangbetBoxes, sportyGuard, regradeSaved], "odds-deleted");
+  return { VERSION: VERSION, MARKETS: MARKETS, RULE: RULE, EDGE_PCT: EDGE_PCT, SETTINGS: SETTINGS, SOURCE: SOURCE, TABLE: TABLE, cleanSettings: cleanSettings, fair: fair, grid: grid, sums: sums, goals: goals, threeOf: threeOf, learned: learned, chances: chances, odd: odd, grade: grade, gate: gate, edgeOf: edgeOf, predict: predict, settle: settle, book: book, check: check, follow: follow, newest: newest, shows: function (x, b) { return !!box(x, b); }, withRead: withRead, sportyCatalogue: sportyCatalogue, bangbetBoxes: bangbetBoxes, sportyGuard: sportyGuard, bangbetWanted: bangbetWanted, sportyBudget: sportyBudget, fitCalibration: fitCalibration, RETENTION: RETENTION, BOOK: BOOK, regradeSaved: regradeSaved, RULE_AT: RULE_AT };
 });
 /* === FB-FORMULA END === */

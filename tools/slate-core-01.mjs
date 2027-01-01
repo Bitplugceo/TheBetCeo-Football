@@ -88,6 +88,19 @@ export function record(row, id, g, now, ctx) {
       if (ctx.candidate) { const bq = F.predict(snap, ctx.candidate, ctx.trust, when); if (bq.ok) for (const mk of bq.list) if (!o["b" + mk.market] && mk.rule) o["b" + mk.market] = Object.assign({ at: when, pick: mk.pick, g: mk.grade, play: 0, brain: 1 }, small(bq, mk)); } }
     if (started) o.end = 1;
   }
+  /* Saved-prediction correction (LOCKED #48): shadow, shown, brain and last-look rows saved
+     under the price rule are re-evaluated on the percentage edge from the saved projection,
+     price fields are removed and the correction date is marked. The score/settlement below
+     is worked out exactly as before and is never changed by the correction. */
+  { const goals = o.p && Array.isArray(o.p.z) ? o.p.z : null, cat = o.evidence && o.evidence.catalogueBoxes, bb = o.evidence && o.evidence.bangbetBoxes;
+    if (o.p) { delete o.p.fw; delete o.p.ft; }
+    for (const m of F.MARKETS) {
+      for (const k of [m, "b" + m]) if (o[k]) o[k] = F.regradeSaved(o[k], { market: m, goals, now, catalogueBoxes: cat, bangbetBoxes: bb });
+      if (o.sh && o.sh[m]) o.sh[m] = F.regradeSaved(o.sh[m], { market: m, goals, now, catalogueBoxes: cat, bangbetBoxes: bb });
+      if (o.p && o.p.mk && o.p.mk[m]) { const was = o.p.mk[m], r = F.regradeSaved(Object.assign({ at: (o.p.at || 0) * MIN, play: was.why ? 0 : 1 }, was), { market: m, goals, now, catalogueBoxes: cat, bangbetBoxes: bb });
+        r.why = r.regrade === "fail" ? String(r.regradeWhy || "edge").split(";")[0] : (["edge", "price", "old", "shadow", "value"].includes(was.why) ? null : was.why || null);
+        o.p.mk[m] = r; }
+    } }
   /* the score after ninety minutes only (tools/ninety.mjs) */
   if (g.void) { o.r = "void"; } else if (g.r && g.r.ft) o.r = g.r.ft.slice(0, 2); else if (o.r) delete o.r; return o;
 }

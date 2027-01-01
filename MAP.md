@@ -120,7 +120,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 55 | `parts/17-phone-app/01-refresh-on-open-02.js` | 15 | __refreshOnOpen | 56 | open |
-| 56 | `parts/17-phone-app/01-refresh-on-open.js` | 101 | touched, busy, held, offer, typing, reloadOnce, askWorker, check | 30, 44, 51, 55, 99, 140 | open |
+| 56 | `parts/17-phone-app/01-refresh-on-open.js` | 101 | touched, busy, held, offer, typing, reloadOnce, askWorker, check | 30, 44, 51, 55, 95, 99, 140 | open |
 | 57 | `parts/17-phone-app/02-refresh-fab.js` | 94 | clamp, vw, vh, place, saved, save, wait, refreshToNewest and 2 more | 100, 108 | open |
 | 58 | `parts/17-phone-app/03-app-notify-02.js` | 31 | appNotifyPanel | 3, 51, 59, 99, 108 | open |
 | 59 | `parts/17-phone-app/03-app-notify.js` | 101 | cfg, saveCfg, txt, perm, swReg, show, api, keyBytes and 13 more | 11, 17, 18, 34, 58, 103, 106 | open |
@@ -169,7 +169,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 94 | `shared/data-quality.js` | 25 | make, count, pack, level, why, html, DataQuality | 2, 33 | open |
-| 95 | `shared/fb-formula.js` | 313 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 28 more | 27, 112, 125, 135, 139, 146, 154, 159, 160, 163 | open |
+| 95 | `shared/fb-formula.js` | 369 | cleanSettings, fair, grid, sums, goals, tableOf, threeOf, learned and 29 more | 18, 112, 125, 135, 139, 146, 154, 159, 160, 163 | open |
 | 96 | `shared/games-used.js` | 51 | day, last, apart, rest, playedSince, season, recent, label and 7 more | 156 | open |
 | 97 | `shared/learner-honest.js` | 22 | last, lines, html, brain, LearnerHonest | 27, 95, 108 | open |
 | 98 | `shared/look.css` | 87 |  | 11, 106, 108 | open |
@@ -204,7 +204,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 122 | `worker/fb-worker.js` | 96 | ready, health, status, now1, ownPagesOnly, appMirrorRoute, BUILD, CORS and 7 more | 110, 112, 117, 120, 121, 123, 124, 125, 129, 130 | open |
 | 123 | `worker/lines-sport.js` 🔒 | 11 | PREFIX, BLOCKED, SPORTY, ENDED | 121, 122, 124, 139, 147, 148, 153, 154 | open |
 | 124 | `worker/lines.js` | 21 | linesPage, linesBooks, JSON_TYPE, piece, whole, BOOK_SRC | 122, 123, 130 | open |
-| 125 | `worker/picks.js` | 53 | userOf, cleanPick, picksPost, picksGet, settleTick, DAY, newer | 95, 122, 129, 131 | open |
+| 125 | `worker/picks.js` | 59 | userOf, cleanPick, picksPost, picksGet, settleTick, DAY, newer | 95, 122, 129, 131 | open |
 | 126 | `worker/push-01.js` | 89 | pushBucket, pushB64u, pushUnb64u, pushCat, pushHmac, pushLoad, pushChange, pushKeysOk and 11 more | 127, 128, 129 | open |
 | 127 | `worker/push-02.js` | 77 | pushSendAll, pushSettledMessage, pushSettled, pushOut, pushRetry, pushCleanSub, pushRenew, PUSH_ICON and 1 more | 126, 128, 129 | open |
 | 128 | `worker/push-03.js` | 42 | pushRoute, pushItemOf | 126, 127, 129 | open |
@@ -228,7 +228,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 136 | `tools/build.mjs` | 38 | pieces, lost, where, ROOT, read, targets, bodyOf, build | 134, 166, 167, 168, 169, 170, 171, 172 | open |
 | 137 | `tools/clock-jobs.mjs` | 3 | HOUR, JOBS | 138 | open |
 | 138 | `tools/clock.mjs` | 23 | late, main | 137, 167 | open |
-| 139 | `tools/engine-job.mjs` | 69 | compact, picksOf, learning, linesTell, main, DAY, KEEP, VALID and 2 more | 95, 123, 143, 147, 154, 155, 156, 161, 163, 165 | open |
+| 139 | `tools/engine-job.mjs` | 76 | compact, regradeRecord, picksOf, learning, linesTell, main, DAY, KEEP and 3 more | 95, 123, 143, 147, 154, 155, 156, 161, 163, 165 | open |
 | 140 | `tools/engine-lock.client.js` | 173 | load, tok, save, clearTok, until, newer, open, css and 24 more | 1, 3, 11, 19, 20, 25, 56, 74, 99, 108 | open |
 | 141 | `tools/espn-leagues.mjs` 🔒 | 216 | LEAGUES, badLeague, badTeamName | 144, 147, 154 | open |
 | 142 | `tools/every-ten.mjs` | 19 | loop, EVERY_S, nextAt, run | 167 | open |
@@ -248,13 +248,13 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 156 | `tools/ratings-core.mjs` | 43 | fit, expect, forms, meetings, venueForms, HALF, r3, pack and 3 more | 96, 139, 154, 159 | open |
 | 157 | `tools/report.mjs` | 3 |  | 171 | open |
 | 158 | `tools/season-core.mjs` | 23 | packSeason, readSeasons, seasonRows, DAY, SEASONS, badSeason, seasonNames | 154 | open |
-| 159 | `tools/slate-core-01.mjs` | 94 | snapshot, lands, landOf, fixtures, slate, shownOf, record, AHEAD and 9 more | 95, 101, 147, 156, 160, 161, 163, 164 | open |
+| 159 | `tools/slate-core-01.mjs` | 107 | snapshot, lands, landOf, fixtures, slate, shownOf, record, AHEAD and 9 more | 95, 101, 147, 156, 160, 161, 163, 164 | open |
 | 160 | `tools/slate-core-02.mjs` | 6 | marketOf, outcome | 95, 159, 161 | open |
 | 161 | `tools/slate-core.mjs` | 4 |  | 139, 159, 160 | open |
 | 162 | `tools/split-text.mjs` | 26 | readSplit, ROOT | 150 | open |
 | 163 | `tools/supply-core.mjs` | 65 | altFromBooks, contextOf, calibrationRows, calibrationSettings, MIN, ll, pruneEvidence, supplyState | 95, 139, 154, 159 | open |
 | 164 | `tools/team-names.mjs` | 60 | near, nameScore, candidates, findSame, set, CLUB, OTHER, JUNIOR and 13 more | 147, 154, 159 | open |
-| 165 | `tools/trust-core.mjs` | 33 | numbers, fitZ, judge, mean, clearly | 139, 145 | open |
+| 165 | `tools/trust-core.mjs` | 34 | numbers, fitZ, judge, mean, clearly | 139, 145 | open |
 
 ## 24. Timers on GitHub
 
@@ -262,11 +262,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 166 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
 | 167 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
-| 168 | `.github/workflows/deploy-fb-worker.yml` | 155 |  | 136 | open |
+| 168 | `.github/workflows/deploy-fb-worker.yml` | 156 |  | 136 | open |
 | 169 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
 | 170 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
 | 171 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 172 | `.github/workflows/tests.yml` | 231 |  | 136 | open |
+| 172 | `.github/workflows/tests.yml` | 234 |  | 136 | open |
 
 ## The paths between the files
 
