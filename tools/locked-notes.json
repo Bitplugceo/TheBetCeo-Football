@@ -590,5 +590,16 @@
   "has": [
    "no receipt is made"
   ]
+ },
+ {
+  "n": 51,
+  "title": "Bangbet picks booked on SportyBet directly, one code, odds display only (owner, 2 Jan 2027)",
+  "was": "LOCKED #48/#49: booking made a Bangbet code (max 50) which Diana converted to SportyBet herself; the server SportyBet booking lane was deleted and odds were shown nowhere.",
+  "now": "Owner 2 Jan 2027 supersedes the booking part of #48/#49: the Bangbet picks are translated to SportyBet's own catalogue numbers (eventId of its list, marketId/specifier/outcomeId of the main line only) and booked on SportyBet directly — one SportyBet code only, max 50, no Bangbet code and no converter; no Bangbet code is made. The server checks each leg against its own newest prediction before asking SportyBet for the share code (market listed on SportyBet at market level, LOCKED #48, lined by Bangbet, percentage edge passed, main line only, LOCKED #49); a market not listed or a refused/gone main line is NO PLAY / that leg left out and named, never an alternate line. Odds are booking display only: the Bangbet odds of each leg and their total stand beside the booked code, labelled display only (SportyBet odds may differ); they decide nothing, are in no payload, and are stored nowhere. It never places a bet. Football only; each engine stands alone.",
+  "test": "tests/sportybet-booking.test.mjs",
+  "file": "worker/book.js",
+  "has": [
+   "LOCKED #51 (owner, 2 Jan 2027): Bangbet picks are translated to SportyBet and booked"
+  ]
  }
 ]

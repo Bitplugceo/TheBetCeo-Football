@@ -35,15 +35,22 @@ async function validateLegs(candidates, skipped) {
 /* the warnings of the games that are on the code, and of no others */
 function warnsOf(legs) { return (legs || []).filter(function (v) { return v && v.warn && v.warn.length; }).map(function (v) { return legName(v.game) + ": " + v.warn.join("; "); }); }
 function warnHtmlOf(w) { return w && w.length ? '<div class="apMuted" style="padding:6px 0">Booked with a change (check these in the code): ' + w.map(esc).join(" · ") + "</div>" : ""; }
-/* LOCKED #48: the booking code is Bangbet's only (max 50 legs; the owner converts it to SportyBet).
-   Bangbet names each leg it does not take; that leg is left out and named, the others are booked.
-   Odds enter only the Bangbet payload, transiently, as Bangbet itself writes them. */
+/* LOCKED #51 (owner, 2 Jan 2027): the Bangbet picks are booked on SportyBet directly —
+   one SportyBet code only (max 50), no Bangbet code, no converter. SportyBet refuses a
+   whole slip for one leg it does not take; that leg is looked for, left out and named,
+   and the others are booked (SlipBook). A refused main line is never chased to an
+   alternate line (LOCKED #49). The odds handed back with the code are display only. */
 async function bookSafe(accepted, skipped, say) {
-  if (accepted.length > 50) throw new Error("one Bangbet code holds at most 50 games. Use Split into codes");
+  if (accepted.length > 50) throw new Error("one SportyBet code holds at most 50 games. Use Split into codes");
   try {
-    var r = await root.BangBook.make(accepted, { sport: 1, name: function (v) { return legName(v.game); } });
+    var r = await root.SlipBook.run(accepted, { send: async function (part) { return await postBook(part); }, name: function (v) { return legName(v.game); }, sure: function (v) { return v.sure === true; }, others: function () { return []; }, say: function (t) { if (say) say.innerHTML = '<div class="apMuted">' + esc(t) + "</div>"; } });
     (r.out || []).forEach(function (t) { skipped.push(t); });
-    if (!r.legs.length) throw new Error("Bangbet left out every game; nothing is on a code");
-    return { code: r.code, legs: r.legs, moved: r.moved || [], checked: r.checked };
+    if (!r.legs.length) throw new Error("SportyBet left out every game; nothing is on a code");
+    return { code: r.code, legs: r.legs, moved: [], odds: r.odds || [], totalOdds: r.totalOdds || null, url: r.url || "" };
   } catch (e) { (e && e.out || []).forEach(function (t) { skipped.push(t); }); throw e; }
 }
+/* LOCKED #51: odds beside the booked code, display only — the Bangbet odds of each leg
+   as the server handed them back; SportyBet's own odds may differ. Nothing is decided by them. */
+function oddsOf(booked) { var m = {}; (booked && booked.odds || []).forEach(function (o) { if (o && o.odds > 1) m[String(o.id)] = o.odds; }); return m; }
+function legLineOdds(g, odds) { var o = odds && odds[String(g && g.value)]; return legLine(g) + (o ? " @ " + Number(o).toFixed(2) : ""); }
+function oddsHtmlOf(booked) { return booked && booked.totalOdds ? '<div class="apMuted" style="padding:2px 0">Bangbet odds ' + Number(booked.totalOdds).toFixed(2) + ' (display only; SportyBet odds may differ)</div>' : ""; }

@@ -10,9 +10,9 @@ const SAME = {
   "one-rule.js": "7f70465b1ecba475",
   "push-all.js": "542b988a6f60b6cb",
   "raid.js": "0892f5dbef2e2fa6",
-  "slip-bangbet.js": "e00b5ee60c0b718e", /* LOCKED #48/#49 football-only */
+  "slip-bangbet.js": "e00b5ee60c0b718e", /* LOCKED #51: in the page file but never used; booking is SportyBet only */
   "slip-mix.js": "7ec0a28605d15ed9", /* LOCKED #48 football-only: EV deleted, ranked by chance; other engines untouched */
-  "slip-book.js": "0378ed9437ae5bbb", /* LOCKED #48/#49 football-only */
+  "slip-book.js": "d69115d4630dfaf0", /* LOCKED #48/#49/#51 football-only */
   "table-view.js": "7b47a3bc29ece8cc",
 };
 const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); let bad = 0;

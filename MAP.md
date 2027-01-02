@@ -85,9 +85,9 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 33 | `parts/14-auto-parlay/05-table-02.js` | 37 | isLocked, row | 30, 31, 34, 35, 94, 106, 107, 108 | open |
 | 34 | `parts/14-auto-parlay/05-table.js` | 100 | dirOfCand, candKey, pickLabel, marketLabel, fmtPct, lineOf, renderAllGames, candidates and 3 more | 11, 17, 30, 31, 32, 33, 35, 36, 38, 39 | open |
 | 35 | `parts/14-auto-parlay/06-slip.js` | 59 | makeSlipSnapshot, slipSnapshotKey, slipSel, renderBook, slipStats, parlayText | 11, 30, 31, 32, 33, 34, 38, 40, 41, 108 | open |
-| 36 | `parts/14-auto-parlay/07-check-the-legs.js` | 49 | legName, usedAlready, bookIdOf, movedHtmlOf, skipHtmlOf, onceEach, preflightLegs, validateLegs and 3 more | 17, 30, 34, 37, 38, 39, 40, 41, 43, 105 | open |
+| 36 | `parts/14-auto-parlay/07-check-the-legs.js` | 56 | legName, usedAlready, bookIdOf, movedHtmlOf, skipHtmlOf, onceEach, preflightLegs, validateLegs and 6 more | 17, 30, 34, 37, 38, 39, 40, 41, 43, 106 | open |
 | 37 | `parts/14-auto-parlay/08-book-slip-02.js` | 54 | bkClean, bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset and 4 more | 36, 38, 40, 41, 108 | open |
-| 38 | `parts/14-auto-parlay/08-book-slip.js` | 78 | fetchT, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow | 17, 30, 34, 35, 36, 37, 39, 40, 41 | open |
+| 38 | `parts/14-auto-parlay/08-book-slip.js` | 94 | fetchT, postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow | 11, 17, 30, 34, 35, 36, 37, 39, 40, 106 | open |
 | 39 | `parts/14-auto-parlay/09-split-codes-02.js` | 31 | runSplit | 30, 34, 36, 38, 40, 41, 106 | open |
 | 40 | `parts/14-auto-parlay/09-split-codes.js` | 86 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 11 more | 34, 35, 36, 37, 38, 39, 41, 44, 108 | open |
 | 41 | `parts/14-auto-parlay/10-random-codes.js` | 76 | runRandom, bindMulti, copyText, fallback | 23, 34, 35, 36, 37, 38, 39, 40, 43, 106 | open |
@@ -179,8 +179,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 102 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 11, 28, 95, 106, 108, 140 | open |
 | 103 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 59, 99 | open |
 | 104 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 11, 51, 108 | open |
-| 105 | `shared/slip-bangbet.js` | 72 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 36, 106, 108 | open |
-| 106 | `shared/slip-book.js` | 121 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 11, 15, 33, 39, 41, 59, 67, 70, 75, 79 | open |
+| 105 | `shared/slip-bangbet.js` | 72 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 106, 108 | open |
+| 106 | `shared/slip-book.js` | 122 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 11, 15, 33, 36, 38, 39, 41, 59, 67, 70 | open |
 | 107 | `shared/slip-mix.js` | 53 | num, allows, worth, pick, table, take, said, box and 4 more | 30, 32, 33, 34, 44, 99 | open |
 | 108 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 1, 5, 11, 21, 35, 40, 46, 62, 63, 140 | open |
 
@@ -190,13 +190,13 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 109 | `worker/aim.js` 🔒 | 29 | soonAnswer, soonTell, H, SOON, hoursOf, soonPath, soonMay, soonNext and 2 more | 130, 148 | open |
 | 110 | `worker/bb-lines.js` | 14 | boxesOf, readOf, P | 112, 122, 147 | open |
-| 111 | `worker/book-log.js` | 23 | bookEntry, bookNote, bookTell, KEEP, text |  | open |
-| 112 | `worker/book.js` | 11 | legs, stop, bookPost, MAX | 95, 110, 122 | open |
+| 111 | `worker/book-log.js` | 23 | bookEntry, bookNote, bookTell, KEEP, text | 112 | open |
+| 112 | `worker/book.js` | 50 | legs, stop, displayOdds, lane, bookPost, MAX, HEAD | 95, 110, 111, 117, 122, 130, 131 | open |
 | 113 | `worker/books-01.js` | 71 | keep, bangbetPrices, bangbetGames, ask, nextGames, MIN, BOOKS, BOOKS_PREFIX and 12 more | 114, 116, 117 | open |
 | 114 | `worker/books-02.js` | 94 | round, store, booksMeta, booksNow, booksTick, booksLast, booksRead, booksHealth and 2 more | 113, 116, 117 | open |
 | 115 | `worker/books-03.js` | 3 | SHADOW_PRICE_DELETED | 117 | open |
 | 116 | `worker/books-sport.js` | 9 | OU, PREFIX, AHEAD_H, MARKETS, FULL | 113, 114 | open |
-| 117 | `worker/books.js` | 5 |  | 113, 114, 115, 122, 148 | open |
+| 117 | `worker/books.js` | 5 |  | 112, 113, 114, 115, 122, 148 | open |
 | 118 | `worker/engine-lock-01.js` | 26 | sha256Hex, hmacHex, sameHex, shortText, callerOf, soundCount, TTL_MS, enc and 1 more | 119, 120 | open |
 | 119 | `worker/engine-lock-02.js` | 85 | createEngineLock, key, makeToken, valid, route, gate | 118, 120 | open |
 | 120 | `worker/engine-lock.js` | 4 |  | 118, 119, 122 | open |
@@ -209,8 +209,8 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 127 | `worker/push-02.js` | 77 | pushSendAll, pushSettledMessage, pushSettled, pushOut, pushRetry, pushCleanSub, pushRenew, PUSH_ICON and 1 more | 126, 128, 129 | open |
 | 128 | `worker/push-03.js` | 42 | pushRoute, pushItemOf | 126, 127, 129 | open |
 | 129 | `worker/push.js` | 5 |  | 122, 125, 126, 127, 128 | open |
-| 130 | `worker/sporty.js` 🔒 | 50 | nextPage, ask, sportyTick, GAP_MS, STATE, HEADERS, pagePath, limited and 1 more | 109, 122, 124, 148 | open |
-| 131 | `worker/store.js` | 18 | getJson, update, PREFIX, putJson | 125 | open |
+| 130 | `worker/sporty.js` 🔒 | 50 | nextPage, ask, sportyTick, GAP_MS, STATE, HEADERS, pagePath, limited and 1 more | 109, 112, 122, 124, 148 | open |
+| 131 | `worker/store.js` | 18 | getJson, update, PREFIX, putJson | 112, 125 | open |
 | 132 | `worker/usage.js` | 41 | readUsage, usageRoute, backgroundAllowed, USAGE_CACHE_S, FREE_DAILY, BACKGROUND_CAP | 122 | open |
 
 ## 22. App: service worker and small pages
@@ -263,11 +263,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 167 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
 | 168 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
-| 169 | `.github/workflows/deploy-fb-worker.yml` | 155 |  | 136 | open |
+| 169 | `.github/workflows/deploy-fb-worker.yml` | 159 |  | 136 | open |
 | 170 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
 | 171 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
 | 172 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 173 | `.github/workflows/tests.yml` | 237 |  | 136 | open |
+| 173 | `.github/workflows/tests.yml` | 240 |  | 136 | open |
 
 ## The paths between the files
 

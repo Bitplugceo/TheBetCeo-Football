@@ -50,13 +50,12 @@ const game = (o = {}) => Object.assign({ id: "61000001", t: now + 5 * HOUR, c: "
   ok(!("ev" in SlipMix), "slip EV deleted");
   const t = SlipMix.table([{ g: { league: "A" }, main: { marketKey: "ou", win: 0.62, book: { eventId: "1", marketId: "18", outcomeId: "12" } }, picks: [{ marketKey: "ou", win: 0.62, book: { eventId: "1", marketId: "18", outcomeId: "12" } }] }], 8, false);
   ok(t[0].main && !t[0].off, "slip table keeps priceless pick"); }
-/* Superbet deleted from worker code; Bangbet booking only, max 50 */
+/* Superbet deleted from worker code; booking is one SportyBet code only, max 50 (LOCKED #51) */
 { const src = ["worker/books-01.js", "worker/books-02.js", "worker/books-03.js", "worker/lines.js", "worker/books-sport.js"]
     .map((f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8")).join("\n");
   ok(!/superbetPrices|superbetGames|BOOKS\.superbet|production-superbet|\"superbet\"/.test(src), "Superbet code deleted from worker");
   const book = fs.readFileSync(new URL("../parts/14-auto-parlay/08-book-slip.js", import.meta.url), "utf8");
-  ok(!/SportyBet booking code|Book on SportyBet|postBook|\/fb\/book/.test(book) && /Bangbet code/.test(book), "booking is Bangbet code only");
-  const bb = fs.readFileSync(new URL("../shared/slip-bangbet.js", import.meta.url), "utf8");
-  ok(/LIMIT = 50/.test(bb), "Bangbet code max 50"); }
+  ok(/Book on SportyBet|postBook|\/fb\/book/.test(book) && !/BangBook/.test(book), "booking is SportyBet code only, no Bangbet code");
+  ok(!fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").includes("BangBook.make"), "no Bangbet code is made (LOCKED #51)"); }
 console.log((fail ? "FAIL" : "PASS") + " diana odds delete: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

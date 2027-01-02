@@ -5,7 +5,7 @@
    SportyBet market-level check (LOCKED #48) verified again here. */
 import { createRequire } from "node:module";
 import F from "../shared/fb-formula.js";
-const need = createRequire(import.meta.url), B = need("../shared/slip-bangbet.js"), S = need("../shared/slip-book.js");
+const need = createRequire(import.meta.url), S = need("../shared/slip-book.js");
 let pass = 0, fail = 0; const ok = (c, m, d) => { if (c) pass++; else { fail++; console.log("FAIL " + m + (d !== undefined ? " | " + JSON.stringify(d).slice(0, 300) : "")); } };
 const MIN = 6e4, HOUR = 36e5, now = 1798300000000;
 const BOXES = ["ou", "btts", "dc", "ah-", "ah+", "tth", "tta"];
@@ -41,19 +41,8 @@ ok(S.others({ best: { line: 2.5, pick: "Over 2.5", book: { marketId: "18", speci
 ok(S.shift({ best: { line: 2.5, pick: "Over 2.5" } }, { line: 1.5, from: 2.5, book: {} }) === null, "slip-book shift refuses an alternate line");
 ok(S.moved([{ game: { best: { movedFrom: "Over 2.5", pick: "Over 1.5" } } }], () => "g").length === 0, "no moved-line reporting");
 
-/* Bangbet booking: main line gone, alternate present = leg left out and named, never chased */
-{ const rows = [{ id: "18", specifiers: "total=1.5&", active: true, outcomes: [{ id: "12", odds: 1.3, active: true }, { id: "13", odds: 3.2, active: true }] },
-                { id: "29", specifiers: "", active: true, outcomes: [{ id: "74", odds: 1.9, active: true }, { id: "76", odds: 1.9, active: true }] }];
-  const f = async (u, r) => { const path = u.split("/api/bet/")[1], js = (x) => ({ status: 200, json: async () => x });
-    if (path === "match/odds") { const q = JSON.parse(r.body); return js({ result: 1, data: { id: q.matchId, betradarId: q.matchId, producer: 3, marketList: [{ id: "x", markets: rows }] } }); }
-    if (path === "share") { f.items = JSON.parse(r.body).items; return js({ result: 1, info: "success", data: "Mmain" }); }
-    return js({ result: 1, data: { items: f.items } }); };
-  const leg = (marketId, specifier, outcomeId, pick) => ({ book: { eventId: "sr:match:77", marketId, specifier, outcomeId }, game: { n: 77, best: { marketKey: "ou", side: "OVER", pick, line: 2.5, projection: 3.4 } } });
-  const r = await B.make([leg("18", "total=2.5", "12", "Over 2.5"), leg("29", "", "74", "Yes")], { sport: 1, name: (v) => "game " + v.game.n + " " + v.game.best.pick, fetch: f, slip: S }).catch((e) => ({ error: e.message, out: e.out }));
-  ok(r.code === "Mmain" && r.legs.length === 1 && r.legs[0].book.marketId === "29", "only the exact main-line leg books; alternate 1.5 not taken", r);
-  ok(/Over 2\.5 \(Bangbet does not have this line now\)/.test((r.out || []).join()), "main-line leg left out and named", r.out);
-  ok(!f.items.some((x) => /total=1\.5/.test(x.specifiers)), "no alternate line in the Bangbet payload", f.items);
-  ok(!r.moved || r.moved.length === 0, "nothing reported as moved", r.moved); }
+/* SportyBet booking (LOCKED #51): a gone/refused main line is left out, never chased —
+   covered with the refusal hunt in tests/sportybet-booking.test.mjs */
 
 /* LOCKED #48 verify: SportyBet market-only — one market unlisted/stale = NO PLAY that market only */
 { const p = F.predict(game({ sporty: { at: now - 5 * MIN, boxes: BOXES.filter((b) => b !== "ou") } }), null, null, now);

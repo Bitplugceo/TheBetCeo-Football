@@ -2,8 +2,8 @@
 /* Design: The football formula, one text for the page and for the hourly job: shared/fb-formula.js, copied into index.html as it is (tools/build.mjs).
    Five markets: over/under goals, both teams to score, double chance, Asian handicap, team total goals. Draw, correct score and winner are deleted. All count ninety minutes.
    LOCKED #48 (owner, 1 Jan 2027): odds/price are deleted from every decision — no value door, no EV, no price receipt, no closing/CLV, no price display or setting.
-   Odds may only identify a line transiently and fill the Bangbet booking payload. Superbet is deleted entirely. Lines are Bangbet's only; the booking code is Bangbet's
-   (max 50, the owner converts it to SportyBet). Before a market is predicted, the cached SportyBet catalogue is checked at market level: a market SportyBet does not
+   Odds may only identify a line transiently, and stand beside a booked code for display only (LOCKED #51). Superbet is deleted entirely. Lines are Bangbet's only;
+   the picks are translated to SportyBet's catalogue numbers and booked there directly, one SportyBet code only (max 50, LOCKED #51). Before a market is predicted, the cached SportyBet catalogue is checked at market level: a market SportyBet does not
    list, or a stale/absent catalogue, is NO PLAY for that market only. LOCKED #49 (owner, 2 Jan 2027): main line only — the mid lines Over/Under 2.5,
    team total 1.5, Asian handicap 0.5. No alternate low line (0.5/1.5 goals etc.) is chased when the main line fails its edge, is unlisted, or is gone
    at booking: that market/leg is NO PLAY / left out. Chances come from our own ratings and last-five form only: Poisson with the low scores

@@ -3,6 +3,7 @@
    the leg is looked for: half of the games, then half of the half that was refused, and so on, then all the others together. A leg that is refused is asked for on the bookmaker's other
    lines of the same market first (its line has moved); only a game SportyBet takes on none of them is left out and named.
    LOCKED #49 (owner, 2 Jan 2027) supersedes the moved-line part for football: main line only, no alternate low line is ever chased;
+   LOCKED #51 (owner, 2 Jan 2027): this SportyBet code is the only code (no Bangbet code); the odds the server hands back with it are display only and pass through untouched.
    lines()/others()/shift()/moved() below return nothing and run() never retries another line — a refused/gone main line is left out and named. Every question goes through the server's own queue with its pauses,
    never more than MAX, and a refused leg is remembered for half an hour, so the next tap goes to the other line at once. The same in all five engines. */
 (function (root, factory) {
@@ -82,7 +83,7 @@
     if (legs.length > LIMIT) throw new Error(FULL + " (this slip has " + legs.length + ")");
     var ask = async function (part) {
       tries++; if (tries > 1 && o.say) o.say("SportyBet refused a game in this slip. Looking for it: " + tries + " of at most " + MAX + "…");
-      try { var r = await o.send(part), code = r && typeof r === "object" ? r.code : r; if (typeof code !== "string" && !(typeof code === "number" && isFinite(code)) || !String(code).trim()) throw new Error("the server made no code"); best = { code: String(code).trim(), legs: part, dropped: r && Array.isArray(r.dropped) ? r.dropped : [] }; return true; }
+      try { var r = await o.send(part), code = r && typeof r === "object" ? r.code : r; if (typeof code !== "string" && !(typeof code === "number" && isFinite(code)) || !String(code).trim()) throw new Error("the server made no code"); best = { code: String(code).trim(), legs: part, dropped: r && Array.isArray(r.dropped) ? r.dropped : [], odds: r && Array.isArray(r.odds) ? r.odds : [], totalOdds: r && r.totalOdds > 1 ? r.totalOdds : null, url: r && typeof r.url === "string" ? r.url : "" }; return true; }
       catch (e) { if (!e || e.refused !== true) throw noAnswer(e); first = first || e; return false; }
     };
     if (!await ask(legs)) {
@@ -114,7 +115,7 @@
     }
     /* a game the server left out because it knows no SportyBet number for it is not on the code */
     var gone = {}; best.dropped.forEach(function (d) { var n = idOf(d && d.eventId); if (n) gone[n] = 1; });
-    return { code: best.code, tries: tries, out: out, legs: best.legs.filter(function (v) { if (!gone[idOf(v.book && v.book.eventId)]) return true; leave(v, "SportyBet has no number for this game yet"); return false; }) };
+    return { code: best.code, tries: tries, out: out, odds: best.odds, totalOdds: best.totalOdds, url: best.url, legs: best.legs.filter(function (v) { if (!gone[idOf(v.book && v.book.eventId)]) return true; leave(v, "SportyBet has no number for this game yet"); return false; }) };
   }
   return { chanceOn: chanceOn, run: run, lines: lines, shift: shift, others: others, moved: moved, refused: refused, no: no, say: say, why: why, noAnswer: noAnswer, MAX: MAX, LIMIT: LIMIT, forget: function () { bad.clear(); } };
 });
