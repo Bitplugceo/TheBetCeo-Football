@@ -23,20 +23,20 @@ export function pushSettledMessage(cfg, items) {
   const line = (x) => (PUSH_ICON[x.st] || "") + " " + (x.pk || "pick") + (x.mt ? " · " + x.mt : "") + (x.sc ? " (" + x.sc + ")" : "");
   if (items.length === 1) {
     const x = items[0], word = { win: "WIN", loss: "LOSS", push: "PUSH", void: "VOID", final: "FINAL", off: "NOT PLAYED" }[x.st] || "";
-    return { title: (PUSH_ICON[x.st] || "") + " " + word + " · " + (x.pk || cfg.name), body: (x.mt || "") + (x.sc ? " · " + x.sc : ""), tag: cfg.engine + "-settled-" + Date.now() };
+    return { title: cfg.name + " · " + (PUSH_ICON[x.st] || "") + " " + word + " · " + (x.pk || "pick"), body: (x.mt || "") + (x.sc ? " · " + x.sc : ""), tag: cfg.engine + "-settled" }; /* own name first (⚽ Football), one standing tag: a new message replaces the old, never stacks into a flood */
   }
   const c = (k) => items.filter((x) => x.st === k).length;
   const parts = [["win", "✅"], ["loss", "❌"], ["push", "➖"], ["void", "⚪"], ["final", "🏁"], ["off", "⏸"]].filter(([k]) => c(k)).map(([k, ic]) => c(k) + " " + ic);
   const shown = items.slice(0, 5).map(line); if (items.length > 5) shown.push("… and " + (items.length - 5) + " more in Tracked Picks");
-  return { title: cfg.name + " · " + items.length + " settled: " + parts.join(" "), body: shown.join("\n"), tag: cfg.engine + "-settled-" + Date.now() };
+  return { title: cfg.name + " · " + items.length + " settled: " + parts.join(" "), body: shown.join("\n"), tag: cfg.engine + "-settled" };
 }
 /* Design (as in the owner's VCF app): a message is written down before it goes out, and it stays there until every phone has it: tried again after 1, 4, 16 and 64 minutes and then every two hours, for twelve hours.
    Each phone gets it once. A message that found no phone waits for one in the same time */
 export const PUSH_KEEP_MS = 12 * 36e5, PUSH_OUT_MAX = 20;
 export async function pushSettled(env, cfg, items) {
   try {
-    const msg = pushSettledMessage(cfg, items); if (!msg) return null; const now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8);
-    await pushChange(env, (x) => { x.out = x.out.concat({ id, at: now, next: now + 6e4, n: 0, had: [], msg }).slice(-PUSH_OUT_MAX); }); return await pushOut(env, cfg, id);
+    const clean = [...new Map((items || []).filter(Boolean).map((x) => [x.st + "|" + x.pk + "|" + x.mt, x])).values()]; if (!clean.length) return null; const now = Date.now(); let id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+    await pushChange(env, (x) => { const old = x.out.find((m) => Array.isArray(m.items) && !m.had.length && now - m.at <= PUSH_KEEP_MS); if (old) { old.items = [...new Map(old.items.concat(clean).map((y) => [y.st + "|" + y.pk + "|" + y.mt, y])).values()]; old.msg = pushSettledMessage(cfg, old.items); old.next = now; id = old.id; } else x.out = x.out.concat({ id, at: now, next: now + 6e4, n: 0, had: [], items: clean, msg: pushSettledMessage(cfg, clean) }).slice(-PUSH_OUT_MAX); }); return await pushOut(env, cfg, id); /* still-undelivered news is folded into one message, never queued as a flood */
   } catch (e) { return { error: String(e && e.message || e) }; }
 }
 export async function pushOut(env, cfg, id) {

@@ -2,7 +2,7 @@
 /* Design: Notifications also arrive with the app closed; the bell sits before the gold title of the debug page. */
 (function () {
   "use strict";
-  var P = "fb", NAME = "Football", W = "https://thebetceo-football.thebetceo-football.workers.dev";
+  var P = "fb", NAME = "⚽ Football", W = "https://thebetceo-football.thebetceo-football.workers.dev";
   var KEY = P.toUpperCase() + "_NOTIFY_V1", SUBKEY = P.toUpperCase() + "_PUSH_SUB_V2";
   function cfg() { var o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_e) {} return Object.assign({ settled: true, ap: true }, o && typeof o === "object" && !Array.isArray(o) ? o : {}); }
   function saveCfg(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_e) {} }
@@ -14,8 +14,8 @@
       if (kind !== "test" && !cfg()[kind]) return false;
       if (perm() !== "granted") return false;
       var reg = await swReg();
-      if (reg && reg.showNotification) { try { await reg.showNotification(title, { body: body, tag: tag || kind, icon: "icons/app-192.png" }); return true; } catch (_e) { /* no active worker yet: the page notification below still shows it */ } }
-      new Notification(title, { body: body, tag: tag || kind }); return true;
+      if (reg && reg.showNotification) { try { await reg.showNotification(title, { body: body, tag: tag || kind, icon: "icons/app-192.png", renotify: true }); return true; } catch (_e) { /* no active worker yet: the page notification below still shows it */ } }
+      new Notification(title, { body: body, tag: tag || kind, renotify: true }); return true;
     } catch (_e) { return false; }
   }
   window[P + "Notify"] = show;
@@ -70,26 +70,26 @@
   var seen = null, owed = {};
   /* a message that could not be shown (not allowed yet) is tried again for an hour */
   function tell(k, title, body) { owed[k] = { at: Date.now(), title: title, body: body }; pay(k); }
-  function pay(k) { var o = owed[k]; if (!o || o.busy) return; if (Date.now() - o.at > 36e5 || !cfg().settled) { delete owed[k]; return; } o.busy = true; show("settled", o.title, o.body, P + "-settled-" + k).then(function (ok) { o.busy = false; if (ok && owed[k] === o) delete owed[k]; }); }
+  function pay(k) { var o = owed[k]; if (!o || o.busy) return; if (Date.now() - o.at > 36e5 || !cfg().settled) { delete owed[k]; return; } o.busy = true; show("settled", o.title, o.body, P + "-settled").then(function (ok) { o.busy = false; if (ok && owed[k] === o) delete owed[k]; }); }
   function settledWatch() {
     try {
-      if (push.on) { seen = null; owed = {}; return; }
+      if (push.on || (perm() === "granted" && !push.checked)) { seen = null; owed = {}; return; } /* server push is the teller; while it is still being checked on opening, nothing is told here a second time */
       Object.keys(owed).forEach(pay);
-      var cur = {}, first = seen === null;
+      var cur = {}, first = seen === null, news = [], word = function (st) { return st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH"; };
       picks().forEach(function (p) {
         if (!p || p.lean) return;
         var k = keyOf(p), st = statusOf(p); cur[k] = st;
-        if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) tell(k, (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p));
-        else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st) tell(k, "Corrected: " + (st === "win" ? "✅ WIN" : st === "loss" ? "❌ LOSS" : "➖ PUSH") + " · " + pickLabel(p), matchLabel(p) + " · the final score changed an early result");
+        if (!first && seen[k] === "pending" && /^(win|loss|push)$/.test(st)) news.push([k, NAME + " · " + word(st) + " · " + pickLabel(p), matchLabel(p)]);
+        else if (!first && /^(win|loss|push)$/.test(String(seen[k])) && /^(win|loss|push)$/.test(st) && seen[k] !== st) news.push([k, NAME + " · Corrected: " + word(st) + " · " + pickLabel(p), matchLabel(p) + " · the final score changed an early result"]);
       });
-      seen = cur;
+      if (news.length === 1) tell(news[0][0], news[0][1], news[0][2]); else if (news.length > 1) tell("batch", NAME + " · " + news.length + " settled", news.slice(0, 5).map(function (x) { return x[1].replace(NAME + " · ", "") + (x[2] ? " · " + x[2] : ""); }).join("\n") + (news.length > 5 ? "\n… and " + (news.length - 5) + " more in Tracked Picks" : "")); seen = first && !Object.keys(cur).length ? null : cur; /* one message, never a flood on opening; an empty first look is no baseline */
     } catch (_e) {}
   }
   setInterval(settledWatch, 30000); setTimeout(function () { settledWatch(); }, 4000);
   window[P + "ApDone"] = function (body) { show("ap", NAME + " Auto Parlay finished", String(body || "Run finished"), P + "-ap-done"); };
   setTimeout(function () { if (perm() === "granted") ensurePush(false); }, 6000);
   /* a sign-up that did not work is tried again each minute, and one that did is told to the server again twice a day */
-  if (window.PushAll) window.PushAll.each(function () { var s0 = saved(); if (perm() === "granted" && push.checked && !atWork && (!push.on || !s0 || Date.now() - s0.at > 12 * 36e5)) ensurePush(false); });
+  if (window.PushAll) window.PushAll.each(function () { var s0 = saved(); if (perm() === "granted" && push.checked && !atWork && (!push.on || !s0 || Date.now() - s0.at > 36e5)) ensurePush(false); }); /* told to the server again every hour, so a lost subscription is healed the same day */
   function panel() {
     var old = document.getElementById("appNotifyPanel"); if (old) { if (old._shut) old._shut(); else old.remove(); redraw = null; return; }
     var c = cfg(), d = document.createElement("div");

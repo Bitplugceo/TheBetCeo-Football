@@ -262,12 +262,12 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 167 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
-| 168 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
-| 169 | `.github/workflows/deploy-fb-worker.yml` | 161 |  | 136 | open |
+| 168 | `.github/workflows/clock.yml` | 93 |  | 136, 138, 139, 142, 148 | open |
+| 169 | `.github/workflows/deploy-fb-worker.yml` | 163 |  | 136 | open |
 | 170 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
 | 171 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
 | 172 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 173 | `.github/workflows/tests.yml` | 242 |  | 136 | open |
+| 173 | `.github/workflows/tests.yml` | 247 |  | 136 | open |
 
 ## The paths between the files
 

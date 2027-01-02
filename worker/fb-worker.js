@@ -3,7 +3,7 @@
    are stored, keeps the owner's own picks, sends the notifications and makes SportyBet codes once a market is open. Everything but the counts is behind the PIN. */
 import { linesBooks } from "./lines.js"; import { booksLast, booksMeta, booksNow } from "./books.js"; import { readOf } from "./bb-lines.js"; import { PREFIX } from "./lines-sport.js"; import { sportyTick, STATE } from "./sporty.js"; import { espnTick, STATE as ESPN } from "./espn.js"; import { usageRoute, backgroundAllowed } from "./usage.js";
 import { createEngineLock } from "./engine-lock.js"; import { pushRoute, pushRenew, pushRetry, pushSettled } from "./push.js"; import { picksGet, picksPost, settleTick } from "./picks.js"; import { bookPost } from "./book.js";
-export const BUILD = "fb-engine-1.0.0"; const LOCK = createEngineLock({ pinVars: ["FB_ENGINE_PIN"], salt: "fb", bucket: (env) => env && env.FB_BUCKET }), PUSH = { engine: "fb", name: "Football", subject: "https://bitplugceo.github.io/TheBetCeo-Football/" };
+export const BUILD = "fb-engine-1.0.0"; const LOCK = createEngineLock({ pinVars: ["FB_ENGINE_PIN"], salt: "fb", bucket: (env) => env && env.FB_BUCKET }), PUSH = { engine: "fb", name: "⚽ Football", subject: "https://bitplugceo.github.io/TheBetCeo-Football/" };
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, If-None-Match, X-FB-Key, X-Engine-Proxy-Token", "Access-Control-Expose-Headers": "ETag" };
 /* the ready files, by the address they are asked at */
 export const FILES = { "/fb/slate": "slate/slate.json", "/fb/auto": "slate/picks.json", "/fb/results": "slate/results.json", "/fb/learning": "slate/learning.json", "/fb/trust": "trust/trust.json" };

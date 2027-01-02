@@ -84,6 +84,6 @@ export async function pushEncrypt(p256dh, authSecret, plaintext, fixed) {
 export async function pushSendOne(sub, msg, vapid, subject) {
   const body = await pushEncrypt(sub.keys.p256dh, sub.keys.auth, pushTxt(JSON.stringify(msg)));
   const jwt = await pushJwt(sub.endpoint, vapid, subject);
-  const r = await fetch(sub.endpoint, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "86400", Urgency: "high", Authorization: "vapid t=" + jwt + ", k=" + vapid.pub }, body: body });
+  const r = await fetch(sub.endpoint, { method: "POST", signal: AbortSignal.timeout(10000), headers: { "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: "14400", Urgency: "high" /* four hours at the push service: older news is not delivered in a flood when the phone comes back; the outbox below retries it fresh */, Authorization: "vapid t=" + jwt + ", k=" + vapid.pub }, body: body });
   return r.status;
 }
