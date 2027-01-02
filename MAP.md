@@ -18,7 +18,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 1 | `parts/ORDER-index.html` | 185 | #time-limit-v1, #look-css, #look-js, #headerErrorBtn, #trackerToggleBtn, #afdbBtn, #engineRelockBtn, #copy-confirm-v1 and 6 more | 11, 95, 99, 108, 140 | open |
 | 2 | `parts/01-start/01-words-and-log.js` | 21 | sendLog, replayLog, note, paintFault, fault | 4, 5, 47, 94, 95, 108 | open |
 | 3 | `parts/01-start/02-screens.js` | 12 | draw, show, closeAll, raid, inputsText, outText | 4, 11, 16, 17, 21, 22, 23, 24, 27, 28 | open |
-| 4 | `parts/01-start/03-taps.js` | 23 | pickGame, triggerTrackerMilitaryRaid, openVisualReportFromDebug | 2, 3, 11, 15, 16, 22, 23, 28, 47, 51 | open |
+| 4 | `parts/01-start/03-taps.js` | 24 | pickGame, triggerTrackerMilitaryRaid, openVisualReportFromDebug | 2, 3, 9, 11, 15, 16, 22, 23, 28, 51 | open |
 | 5 | `parts/01-start/04-boot.js` | 8 | start, again, FBApp | 2, 10, 16, 17, 46, 47, 99, 108 | open |
 
 ## 03. Leagues and teams
@@ -33,7 +33,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
-| 9 | `parts/04-data-sources/01-read-files.js` | 18 | keep, kept, pull, tell | 10, 11, 95, 99, 108 | open |
+| 9 | `parts/04-data-sources/01-read-files.js` | 37 | keep, kept, pull, tell, manualRelease, manualReleasedLeagues, releaseScope, applyManualRelease | 4, 10, 11, 27, 38, 95, 99, 108 | open |
 | 10 | `parts/04-data-sources/02-prices-now.js` | 17 | readAgain, priceNow, pricesNow, linesFrom | 5, 9, 11, 13, 16, 95, 108 | open |
 
 ## 05. Games of the day and betting lines
@@ -71,7 +71,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 25 | `parts/12-learner/01-learning-page-help.js` | 99 | textOf, style, build, show, close, decorate, queue, install and 1 more | 99, 100, 108, 140 | open |
 | 26 | `parts/12-learner/01-page-edge-lab.html` | 2 | #edgeLab, #elClose, #elTabs, #elBody |  | open |
-| 27 | `parts/12-learner/02-learn-parts.js` | 32 | marketRows, learnParts, drawLearn | 3, 6, 11, 17, 28, 49, 95, 97, 99 | open |
+| 27 | `parts/12-learner/02-learn-parts.js` | 32 | marketRows, learnParts, drawLearn | 3, 6, 9, 11, 17, 28, 49, 95, 97, 99 | open |
 | 28 | `parts/12-learner/03-draw-lab.js` | 36 | drawHealth, stats, drawLab, copy, file, plain, learnText, csv and 1 more | 3, 4, 6, 11, 17, 27, 49, 95, 99, 102 | open |
 
 ## 14. Auto Parlay
@@ -84,16 +84,16 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 32 | `parts/14-auto-parlay/04-run-and-status.js` | 99 | acquireWake, releaseWake, runLoop, pauseRun, counts, render, markSeg | 11, 30, 31, 34, 35, 43, 99, 107, 108 | open |
 | 33 | `parts/14-auto-parlay/05-table-02.js` | 37 | isLocked, row | 30, 31, 34, 35, 94, 106, 107, 108 | open |
 | 34 | `parts/14-auto-parlay/05-table.js` | 100 | dirOfCand, candKey, pickLabel, marketLabel, fmtPct, lineOf, renderAllGames, candidates and 3 more | 11, 17, 30, 31, 32, 33, 35, 36, 38, 39 | open |
-| 35 | `parts/14-auto-parlay/06-slip.js` | 71 | makeSlipSnapshot, slipSnapshotKey, slipSel, renderBook, slipStats, parlayText | 11, 30, 31, 32, 33, 34, 38, 40, 41, 108 | open |
+| 35 | `parts/14-auto-parlay/06-slip.js` | 83 | makeSlipSnapshot, slipSnapshotKey, slipSel, renderBook, slipStats, parlayText | 11, 30, 31, 32, 33, 34, 38, 40, 41, 108 | open |
 | 36 | `parts/14-auto-parlay/07-check-the-legs.js` | 56 | legName, usedAlready, bookIdOf, movedHtmlOf, skipHtmlOf, onceEach, preflightLegs, validateLegs and 6 more | 17, 30, 34, 37, 38, 39, 40, 41, 43, 106 | open |
-| 37 | `parts/14-auto-parlay/08-book-slip-02.js` | 55 | bkClean, bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset and 4 more | 36, 38, 40, 41, 108 | open |
-| 38 | `parts/14-auto-parlay/08-book-slip.js` | 115 | fetchT, postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow and 2 more | 11, 17, 30, 34, 35, 36, 37, 39, 40, 106 | open |
+| 37 | `parts/14-auto-parlay/08-book-slip-02.js` | 55 | bkClean, bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset and 4 more | 36, 38, 40, 41, 44, 108 | open |
+| 38 | `parts/14-auto-parlay/08-book-slip.js` | 143 | fetchT, postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow and 3 more | 9, 11, 17, 30, 34, 35, 36, 37, 39, 106 | open |
 | 39 | `parts/14-auto-parlay/09-split-codes-02.js` | 31 | runSplit | 30, 34, 36, 38, 40, 41, 106 | open |
 | 40 | `parts/14-auto-parlay/09-split-codes.js` | 86 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 11 more | 34, 35, 36, 37, 38, 39, 41, 44, 108 | open |
 | 41 | `parts/14-auto-parlay/10-random-codes.js` | 76 | runRandom, bindMulti, copyText, fallback | 23, 34, 35, 36, 37, 38, 39, 40, 43, 106 | open |
 | 42 | `parts/14-auto-parlay/11-leagues.js` | 41 | setLeague, openLeagues, closeLeagues, apLetter, drawLeagues | 31, 44 | open |
 | 43 | `parts/14-auto-parlay/12-taps-02.js` | 22 | init, BBAutoParlay | 3, 31, 32, 35, 36, 41, 44 | open |
-| 44 | `parts/14-auto-parlay/12-taps.js` | 99 | emptied, clearAll, forgetAll, openPanel, closePanel, bind, setLegs, setDay and 4 more | 6, 30, 31, 40, 42, 43, 56, 100, 107, 108 | open |
+| 44 | `parts/14-auto-parlay/12-taps.js` | 99 | emptied, clearAll, forgetAll, openPanel, closePanel, bind, setLegs, setDay and 4 more | 6, 30, 31, 37, 40, 42, 43, 56, 100, 107 | open |
 
 ## 15. Results by match and reports
 
@@ -176,7 +176,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 99 | `shared/look.js` | 253 | $, esc, get, put, chosen, phoneDark, isDark, mark and 42 more | 1, 6, 11, 16, 28, 31, 45, 56, 100, 140 | open |
 | 100 | `shared/match-list.js` | 60 | games, head, loading, known, row, draw, settle, choose and 4 more | 4, 7, 25, 44, 57, 60, 65, 89, 90, 99 | open |
 | 101 | `shared/one-rule.js` | 58 | num, need, count, form, agree, reach, hard, paint and 2 more | 11, 16, 17, 34, 95, 106, 159 | open |
-| 102 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 11, 28, 95, 106, 108, 140 | open |
+| 102 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 11, 28, 35, 95, 106, 108, 140 | open |
 | 103 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 59, 99 | open |
 | 104 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 11, 51, 108 | open |
 | 105 | `shared/slip-bangbet.js` | 72 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 38, 106, 108 | open |
@@ -262,12 +262,12 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | No. | File | Lines | What stands in it | Works with | Audit |
 |---|---|---|---|---|---|
 | 167 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
-| 168 | `.github/workflows/clock.yml` | 93 |  | 136, 138, 139, 142, 148 | open |
-| 169 | `.github/workflows/deploy-fb-worker.yml` | 163 |  | 136 | open |
+| 168 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
+| 169 | `.github/workflows/deploy-fb-worker.yml` | 154 |  | 136 | open |
 | 170 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
 | 171 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
 | 172 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 173 | `.github/workflows/tests.yml` | 247 |  | 136 | open |
+| 173 | `.github/workflows/tests.yml` | 249 |  | 136 | open |
 
 ## The paths between the files
 

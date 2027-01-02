@@ -38,7 +38,19 @@ function renderBook() {
       tg.onclick = function () { ctx.fullView = ctx.fullView !== true; render(); };
     }
     if (!sel.length) { if (sum) sum.textContent = ""; return; }
-    if (sum) sum.textContent = "Slip · " + snapshot.length + " leg" + (snapshot.length === 1 ? "" : "s");
+    /* Owner 2 Jan 2027: header exactly 'Slip · 3 Legs · Odds 5.29' — odds before
+       booking, Bangbet leg odds, display only; omitted when missing, never invented. */
+    if (ctx.slipOddsKey !== key) {
+      ctx.slipOddsKey = key; ctx.slipOdds = null;
+      try {
+        var quoteLegs = snapshot.map(function (g) { return { game: g, book: g.best && g.best.book }; });
+        if (typeof slipQuoteOdds === "function" && quoteLegs.every(function (v) { return v.book && v.book.eventId && v.book.marketId && v.book.outcomeId; })) {
+          slipQuoteOdds(quoteLegs).then(function (odds) { if (ctx.slipOddsKey === key && Number(odds) > 1) { ctx.slipOdds = Number(odds); renderBook(); } }).catch(function () {});
+        }
+      } catch (_e) {}
+    }
+    var slipOddsNow = Number(ctx.slipOdds) > 1 ? Number(ctx.slipOdds) : null;
+    if (sum) sum.textContent = "Slip · " + snapshot.length + " Leg" + (snapshot.length === 1 ? "" : "s") + (slipOddsNow ? " · Odds " + slipOddsNow.toFixed(2) : "");
     var bk = $("apBook");
     if (bk && ctx.bookBusy && !bk.disabled) { bk.disabled = true; bk.textContent = "Checking the legs…"; } /* made anew while a booking runs */
     if (bk) bk.onclick = function () {

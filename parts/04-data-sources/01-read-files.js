@@ -13,6 +13,25 @@
       return d.js;
     })().finally(function () { busy[k] = null; }));
   }
-  var js = function (k) { return (data[k] && data[k].js) || null; }, games = function () { return ((js("slate") || {}).games || []).filter(function (g) { return g.t > Date.now(); }); }, trust = function () { return (js("slate") || {}).trust || null; }, settings = function () { return (js("slate") || {}).settings || F.SETTINGS; }, gameOf = function (id) { return ((js("slate") || {}).games || []).find(function (g) { return g.id === id; }) || null; };
+  var js = function (k) { return (data[k] && data[k].js) || null; }, games = function () { return ((js("slate") || {}).games || []).filter(function (g) { return g.t > Date.now(); }); }, trust = function () { return applyManualRelease((js("slate") || {}).trust || null); }, settings = function () { return (js("slate") || {}).settings || F.SETTINGS; }, gameOf = function (id) { return ((js("slate") || {}).games || []).find(function (g) { return g.id === id; }) || null; };
   var said = new Map(); function tell(g) { var k = g.id + "|" + (js("slate") || {}).at + "|" + Math.floor(Date.now() / MIN); if (said.has(k)) return said.get(k); if (said.size > 900) said.clear(); var p = F.predict(g, settings(), trust(), Date.now()); said.set(k, p); return p; }
   var dqOf = function (g) { return g && g.fo ? DQ.count(Math.min(g.fo[0].length, g.fo[1].length), (g.me || []).length > 0) : DQ.make("insufficient", 0); };
+
+  /* Owner 2 Jan 2027: manual Release button (Learning page) for a paused league/market.
+     The release is kept on this phone with its moment; a league paused before that
+     moment stands released (a later pause, with a newer since, pauses it again), a
+     released market stands on probation, and a released kill switch is lifted.
+     Shadow learning/settlement continue; auto-pause can re-trigger on new evidence. */
+  var RELEASE_KEY = "FB_MANUAL_RELEASE_V1";
+  function manualRelease() { try { var x = JSON.parse(localStorage.getItem(RELEASE_KEY) || "{}"); return x && typeof x === "object" ? { leagues: x.leagues || {}, markets: x.markets || {} } : { leagues: {}, markets: {} }; } catch (_e) { return { leagues: {}, markets: {} }; } }
+  function manualReleasedLeagues() { var r = manualRelease(), t = (js("slate") || {}).trust || {}, out = []; Object.keys(r.leagues).forEach(function (li) { var L = t.leagues && t.leagues[li]; if (L && L.state === "paused" && Number(r.leagues[li]) > (Number(L.since) || 0)) out.push(String(li)); }); return out; }
+  function releaseScope(kind, id) { var r = manualRelease(); if (kind === "league") r.leagues[String(id)] = Date.now(); else if (kind === "market") r.markets[String(id)] = Date.now(); else return false; try { localStorage.setItem(RELEASE_KEY, JSON.stringify(r)); } catch (_e) {} return true; }
+  function applyManualRelease(t) {
+    if (!t || typeof t !== "object") return t;
+    var r = manualRelease(); if (!Object.keys(r.leagues).length && !Object.keys(r.markets).length) return t;
+    var out = Object.assign({}, t);
+    if (t.leagues) { out.leagues = Object.assign({}, t.leagues); Object.keys(r.leagues).forEach(function (li) { var L = out.leagues[li]; if (L && L.state === "paused" && Number(r.leagues[li]) > (Number(L.since) || 0)) out.leagues[li] = Object.assign({}, L, { state: "ok", why: "", releasedAt: Number(r.leagues[li]) }); }); }
+    if (t.markets) { out.markets = Object.assign({}, t.markets); Object.keys(r.markets).forEach(function (m) { var M = out.markets[m]; if (M && !/^(open|probation)$/.test(M.state)) out.markets[m] = Object.assign({}, M, { state: "probation", releasedAt: Number(r.markets[m]) }); }); }
+    if (t.kill && t.kill.markets) { var km = Object.assign({}, t.kill.markets); Object.keys(r.markets).forEach(function (m) { delete km[m]; }); out.kill = Object.assign({}, t.kill, { markets: km }); }
+    return out;
+  }

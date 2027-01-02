@@ -3,8 +3,8 @@
   function emptied() { S.games = {}; ctx.tableSel = []; ctx.bookKey = ""; ctx.lastErr = ""; ["apBookOut", "apSplitOut"].forEach(function (i) { var e = $(i); if (e) e.innerHTML = ""; }); if (multiMode) setMultiMode(multiMode); /* closes its panel. A booking that is still running keeps its place until it is done */ save(); render(); }
   function clearAll() { ctx.want = false; S.cfg = freshCfg(); S.run.forgot = 0; emptied(); }
   function forgetAll() {
-    if (!root.confirm("Delete ALL saved predictions? The table is empty then, and stays empty until you tap Predict or choose leagues. Your selected leagues, settings and booking codes stay. (Your tracker is not touched.)")) return;
-    ctx.want = false; S.run.forgot = 1; emptied();
+    if (!root.confirm("Delete ALL saved predictions? The table is empty then, and stays empty until you tap Predict or choose leagues. Your booking codes are deleted too. Your selected leagues and settings stay. (Your tracker is not touched.)")) return;
+    ctx.want = false; S.run.forgot = 1; if (typeof bkReset === "function") bkReset(); if (typeof rndReset === "function") rndReset(); emptied(); /* owner 2 Jan 2027: Forget all predictions clears the booking codes too */
   }
   function openPanel() {
     var m = $("apModal"); if (!m) return;

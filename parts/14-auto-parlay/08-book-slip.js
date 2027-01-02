@@ -15,7 +15,7 @@ async function postBook(accepted) {
   var wait = 4200 - (Date.now() - (postBook.last || 0)); if (wait > 0) await sleep(wait); postBook.last = Date.now(); /* the server takes one slip every four seconds */
   var lastErr = "", refused = false;
   try {
-    var res = await fetchT(APP.base + "/fb/book", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ selections: accepted.map(function (v) { return { id: v.game.value, m: v.game.best.marketKey, pick: v.game.best.own }; }) }), cache: "no-store" }, 60000);
+    var res = await fetchT(APP.base + "/fb/book", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ selections: accepted.map(function (v) { return { id: v.game.value, m: v.game.best.marketKey, pick: v.game.best.own }; }), released: (typeof manualReleasedLeagues === "function" ? manualReleasedLeagues() : []) }), cache: "no-store" }, 60000);
     var js = await res.json().catch(function () { return null; });
     if (res.ok && js && js.ok && js.code) return { code: String(js.code), odds: Array.isArray(js.odds) ? js.odds : [], totalOdds: js.totalOdds > 1 ? js.totalOdds : null, url: typeof js.url === "string" ? js.url : "" };
     if (js && js.error === "not_open") { var bad = accepted.filter(function (v) { return String(v.game.value) === String(js.id); })[0]; refused = true; lastErr = "not possible now" + (bad ? " for " + legName(bad.game) : "") + ": " + String(js.reason || "").replace(/^no_play:/, "no play, ").replace(/_/g, " "); }
@@ -109,7 +109,35 @@ async function bangCode(legs, label, batch) {
   try {
     var r = await root.BangBook.make(legs, { sport: 1, name: function (v) { return legName(v.game); } });
     bkAdd(r.code, label, sortByKickoff(r.legs, function (v) { return v.game; }).map(function (v) { return legLine(v.game); }), batch, r.out, r.moved, warnsOf(r.legs));
-    return "Bangbet code " + r.code + " holds " + r.legs.length + " of " + legs.length + " games";
+    return "Bangbet code holds " + r.legs.length + " of " + legs.length + " games · code is in Booked codes below"; /* code shown once only, in Booked codes */
   } catch (e) { return "No Bangbet code: " + String(e && e.message || e) + (e && e.out && e.out.length ? " · " + e.out.slice(0, 5).join(" · ") : ""); }
 }
 function bangHtml(t) { return t ? '<div class="apMuted" data-bang="1" style="padding:2px 0">' + esc(t) + "</div>" : ""; }
+
+/* Header odds before booking (owner 2 Jan 2027), football sr:sport:1: product of the
+   legs' Bangbet odds of now, read six games at a time. Display only, never a decision;
+   null when any leg has no odds, so no odds are ever invented. Nothing is booked. */
+async function slipQuoteOdds(list) {
+  if (!list || !list.length || list.length > 50 || !root.BangBook) return null;
+  var idOf = function (v) { return (/(\d{1,12})$/.exec(String(v == null ? "" : v)) || [])[1] || ""; };
+  var ids = list.map(function (v) { return idOf(v.book && v.book.eventId); });
+  if (ids.some(function (v) { return !v; })) return null;
+  var uniq = ids.filter(function (v, i) { return ids.indexOf(v) === i; }), read = {}, next = 0;
+  await Promise.all(Array.from({ length: Math.min(6, uniq.length) }, async function () {
+    while (next < uniq.length) {
+      var n = uniq[next++];
+      try {
+        var r = await root.fetch("https://bet-api.bangbet.com/api/bet/match/odds", { method: "POST", credentials: "omit", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ sportId: "sr:sport:1", matchId: "sr:match:" + n, producer: 3 }) });
+        var js = await r.json().catch(function () { return null; }), d = js && js.data;
+        read[n] = d && idOf(d.betradarId || d.id) === n ? root.BangBook.lines(js) : null;
+      } catch (_e) { read[n] = null; }
+    }
+  }));
+  var total = 1;
+  for (var i = 0; i < list.length; i++) {
+    var rows = read[ids[i]], hit = rows && root.BangBook.find(rows, list[i].book);
+    if (!hit || hit.why || !(Number(hit.odds) > 1)) return null;
+    total *= Number(hit.odds);
+  }
+  return total > 1 ? total : null;
+}
