@@ -37,5 +37,5 @@ if (fs.existsSync(at("shared/line-watch.js"))) {
   ok("main line only: a total never shifts to another line (LOCKED #49)", at({}, 165.5) === null && at({}, 158.5) === null && at({ pick: "UNDER 160.5", projection: 150.5 }, 155.5) === null);
   const h = (x, line, from) => at(Object.assign({ marketKey: "handicap", side: "home", pick: "TEAM A -3.5", line: -3.5, projection: 13.5, providerLine: -3.5 }, x), line, from);
   ok("main line only: a handicap never shifts either (LOCKED #49)", h({}, -8.5, -3.5) === null && h({}, -2.5, -3.5) === null);
-  const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); ok("the page books a SportyBet code only (LOCKED #51)", page.includes("/fb/book") && !page.includes("BangBook.make")); }
+  const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8"); ok("single tap SportyBet only, double tap Bangbet only (LOCKED #52)", page.includes("/fb/book") && page.includes("BangBook.make") && page.includes('"bangbet"')); }
 console.log("slip mix: " + pass + " passed, " + fail + " failed"); process.exit(fail ? 1 : 0);

@@ -79,11 +79,11 @@ const ODDS = { "18|2.5": [1.85, 1.95], "29|": [1.8, 1.9], "10|": [1.3, 1.6, 1.4]
     "refused leg left out and named, the rest booked once", r);
   ok(r.totalOdds === 1.85 && r.odds.length === 1 && r.odds[0].id === "71", "display odds of the booked legs pass through", r); }
 
-/* the page books on SportyBet directly; no Bangbet code anywhere */
+/* single tap books on SportyBet directly; Bangbet only on double tap (LOCKED #52) */
 { const page = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   ok(page.includes("Book on SportyBet") && page.includes('"/fb/book"') && page.includes("SportyBet code"), "page books a SportyBet code directly");
-  ok(!page.includes("BangBook.make") && !page.includes("Book on Bangbet") && !page.includes("ready for the converter"), "no Bangbet code and no converter on the page");
-  ok(!page.includes("BangBook.make"), "the Bangbet booking module is never called");
+  ok(page.includes("BangBook.make") && !page.includes("Book on Bangbet") && !page.includes("ready for the converter"), "Bangbet code on double tap only, no converter on the page");
+  ok(page.includes("bangbetOnly") && page.includes("double-tap the same button to book on Bangbet instead"), "double-tap Bangbet is the only Bangbet path");
   ok(/display only/.test(page) && /Bangbet odds/.test(page), "odds are shown beside the code, labelled display only"); }
 
 console.log((fail ? "FAIL" : "PASS") + " sportybet booking: " + pass + " passed, " + fail + " failed");

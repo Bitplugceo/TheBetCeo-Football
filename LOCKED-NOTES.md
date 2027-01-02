@@ -309,3 +309,9 @@ Before: LOCKED #48/#49: booking made a Bangbet code (max 50) which Diana convert
 Now: Owner 2 Jan 2027 supersedes the booking part of #48/#49: the Bangbet picks are translated to SportyBet's own catalogue numbers (eventId of its list, marketId/specifier/outcomeId of the main line only) and booked on SportyBet directly — one SportyBet code only, max 50, no Bangbet code and no converter; no Bangbet code is made. The server checks each leg against its own newest prediction before asking SportyBet for the share code (market listed on SportyBet at market level, LOCKED #48, lined by Bangbet, percentage edge passed, main line only, LOCKED #49); a market not listed or a refused/gone main line is NO PLAY / that leg left out and named, never an alternate line. Odds are booking display only: the Bangbet odds of each leg and their total stand beside the booked code, labelled display only (SportyBet odds may differ); they decide nothing, are in no payload, and are stored nowhere. It never places a bet. Football only; each engine stands alone.  
 Where: `worker/book.js`  
 Behaviour test: `tests/sportybet-booking.test.mjs`
+
+**#52 Single tap SportyBet only, double tap Bangbet (owner, 2 Jan 2027)**  
+Before: LOCKED #51: booking made one SportyBet code only, max 50, and no Bangbet code was made at all.  
+Now: Owner 2 Jan 2027 supersedes the no-Bangbet-code part of #51: a single tap on Book on SportyBet books SportyBet only and shows only SportyBet's own code; double-tapping the same button (350ms window) books Bangbet only instead, exact main line only (LOCKED #49), max 50. No Bangbet backup is made automatically, including Split and Random, and a booking code shows once, never duplicated. Football only; each engine stands alone.  
+Where: `parts/14-auto-parlay/08-book-slip.js`  
+Behaviour test: `tests/double-tap-booking.test.mjs`

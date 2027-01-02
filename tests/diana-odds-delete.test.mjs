@@ -55,7 +55,7 @@ const game = (o = {}) => Object.assign({ id: "61000001", t: now + 5 * HOUR, c: "
     .map((f) => fs.readFileSync(new URL("../" + f, import.meta.url), "utf8")).join("\n");
   ok(!/superbetPrices|superbetGames|BOOKS\.superbet|production-superbet|\"superbet\"/.test(src), "Superbet code deleted from worker");
   const book = fs.readFileSync(new URL("../parts/14-auto-parlay/08-book-slip.js", import.meta.url), "utf8");
-  ok(/Book on SportyBet|postBook|\/fb\/book/.test(book) && !/BangBook/.test(book), "booking is SportyBet code only, no Bangbet code");
-  ok(!fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").includes("BangBook.make"), "no Bangbet code is made (LOCKED #51)"); }
+  ok(/Book on SportyBet|postBook|\/fb\/book/.test(book) && /bangbetOnly/.test(book), "single tap SportyBet only, double tap Bangbet only (LOCKED #52)");
+  ok(fs.readFileSync(new URL("../index.html", import.meta.url), "utf8").includes("BangBook.make"), "Bangbet code only on double tap (LOCKED #52)"); }
 console.log((fail ? "FAIL" : "PASS") + " diana odds delete: " + pass + " passed, " + fail + " failed");
 process.exit(fail ? 1 : 0);

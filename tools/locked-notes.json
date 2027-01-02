@@ -601,5 +601,16 @@
   "has": [
    "LOCKED #51 (owner, 2 Jan 2027): Bangbet picks are translated to SportyBet and booked"
   ]
+ },
+ {
+  "n": 52,
+  "title": "Single tap SportyBet only, double tap Bangbet (owner, 2 Jan 2027)",
+  "was": "LOCKED #51: booking made one SportyBet code only, max 50, and no Bangbet code was made at all.",
+  "now": "Owner 2 Jan 2027 supersedes the no-Bangbet-code part of #51: a single tap on Book on SportyBet books SportyBet only and shows only SportyBet's own code; double-tapping the same button (350ms window) books Bangbet only instead, exact main line only (LOCKED #49), max 50. No Bangbet backup is made automatically, including Split and Random, and a booking code shows once, never duplicated. Football only; each engine stands alone.",
+  "test": "tests/double-tap-booking.test.mjs",
+  "file": "parts/14-auto-parlay/08-book-slip.js",
+  "has": [
+   "single tap SportyBet only, double tap Bangbet only"
+  ]
  }
 ]

@@ -84,10 +84,10 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 32 | `parts/14-auto-parlay/04-run-and-status.js` | 99 | acquireWake, releaseWake, runLoop, pauseRun, counts, render, markSeg | 11, 30, 31, 34, 35, 43, 99, 107, 108 | open |
 | 33 | `parts/14-auto-parlay/05-table-02.js` | 37 | isLocked, row | 30, 31, 34, 35, 94, 106, 107, 108 | open |
 | 34 | `parts/14-auto-parlay/05-table.js` | 100 | dirOfCand, candKey, pickLabel, marketLabel, fmtPct, lineOf, renderAllGames, candidates and 3 more | 11, 17, 30, 31, 32, 33, 35, 36, 38, 39 | open |
-| 35 | `parts/14-auto-parlay/06-slip.js` | 59 | makeSlipSnapshot, slipSnapshotKey, slipSel, renderBook, slipStats, parlayText | 11, 30, 31, 32, 33, 34, 38, 40, 41, 108 | open |
+| 35 | `parts/14-auto-parlay/06-slip.js` | 71 | makeSlipSnapshot, slipSnapshotKey, slipSel, renderBook, slipStats, parlayText | 11, 30, 31, 32, 33, 34, 38, 40, 41, 108 | open |
 | 36 | `parts/14-auto-parlay/07-check-the-legs.js` | 56 | legName, usedAlready, bookIdOf, movedHtmlOf, skipHtmlOf, onceEach, preflightLegs, validateLegs and 6 more | 17, 30, 34, 37, 38, 39, 40, 41, 43, 106 | open |
-| 37 | `parts/14-auto-parlay/08-book-slip-02.js` | 54 | bkClean, bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset and 4 more | 36, 38, 40, 41, 108 | open |
-| 38 | `parts/14-auto-parlay/08-book-slip.js` | 94 | fetchT, postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow | 11, 17, 30, 34, 35, 36, 37, 39, 40, 106 | open |
+| 37 | `parts/14-auto-parlay/08-book-slip-02.js` | 55 | bkClean, bkLoad, codesLostHtml, bkSave, bkKeep, bkCut, bkAdd, bkReset and 4 more | 36, 38, 40, 41, 108 | open |
+| 38 | `parts/14-auto-parlay/08-book-slip.js` | 115 | fetchT, postBook, sortByKickoff, splitIsCorrect, legLine, bindCopyBox, bookSlip, bookSlipNow and 2 more | 11, 17, 30, 34, 35, 36, 37, 39, 40, 106 | open |
 | 39 | `parts/14-auto-parlay/09-split-codes-02.js` | 31 | runSplit | 30, 34, 36, 38, 40, 41, 106 | open |
 | 40 | `parts/14-auto-parlay/09-split-codes.js` | 86 | rndLoad, rndSave, rndReset, multiKey, multiN, askGone, setMultiN, updateMultiHint and 11 more | 34, 35, 36, 37, 38, 39, 41, 44, 108 | open |
 | 41 | `parts/14-auto-parlay/10-random-codes.js` | 76 | runRandom, bindMulti, copyText, fallback | 23, 34, 35, 36, 37, 38, 39, 40, 43, 106 | open |
@@ -179,7 +179,7 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 | 102 | `shared/phone-room.js` | 169 | open, rows, missing, noted, read, newest, mark, write and 11 more | 11, 28, 95, 106, 108, 140 | open |
 | 103 | `shared/push-all.js` | 51 | get, put, bytes, pathOf, own, awake, note, ask and 4 more | 59, 99 | open |
 | 104 | `shared/raid.js` | 75 | watch, end, say, wait, run, each, fetch, __fetchLimit and 1 more | 3, 11, 51, 108 | open |
-| 105 | `shared/slip-bangbet.js` | 72 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 106, 108 | open |
+| 105 | `shared/slip-bangbet.js` | 72 | id, bare, lines, find, ask, pool, rowsForBook, keyOf and 2 more | 11, 38, 106, 108 | open |
 | 106 | `shared/slip-book.js` | 122 | refused, no, say, why, noAnswer, keyOf, idOf, lineIn and 11 more | 11, 15, 33, 36, 38, 39, 41, 59, 67, 70 | open |
 | 107 | `shared/slip-mix.js` | 53 | num, allows, worth, pick, table, take, said, box and 4 more | 30, 32, 33, 34, 44, 99 | open |
 | 108 | `shared/table-view.js` | 88 | shown, num, edge, hcp, team, hcpPick, side, margin and 15 more | 1, 5, 11, 21, 35, 40, 46, 62, 63, 140 | open |
@@ -263,11 +263,11 @@ The big files `index.html` are joined from the parts by `node tools/build.mjs`; 
 |---|---|---|---|---|---|
 | 167 | `.github/workflows/check.yml` | 35 |  | 136, 139, 148 | open |
 | 168 | `.github/workflows/clock.yml` | 91 |  | 136, 138, 139, 142, 148 | open |
-| 169 | `.github/workflows/deploy-fb-worker.yml` | 159 |  | 136 | open |
+| 169 | `.github/workflows/deploy-fb-worker.yml` | 161 |  | 136 | open |
 | 170 | `.github/workflows/look.yml` | 39 |  | 136, 151 | open |
 | 171 | `.github/workflows/past.yml` | 34 |  | 136, 154 | open |
 | 172 | `.github/workflows/report.yml` | 32 |  | 136, 157 | open |
-| 173 | `.github/workflows/tests.yml` | 240 |  | 136 | open |
+| 173 | `.github/workflows/tests.yml` | 242 |  | 136 | open |
 
 ## The paths between the files
 
